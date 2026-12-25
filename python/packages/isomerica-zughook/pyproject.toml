@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "isomerica-zughook"
+version = "1.0.0"
+description = "ZUGFeRD 2.5 / XRechnung / EU e-invoicing & DATEV API"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = []
+
+[project.urls]
+Homepage = "https://zughook.dev"
+Repository = "https://github.com/dnoe/isomerica-sdks"
+OpenAPI = "https://api.zughook.dev/openapi.json"

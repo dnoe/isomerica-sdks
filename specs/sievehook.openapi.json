@@ -1,0 +1,5346 @@
+{
+  "components": {
+    "schemas": {
+      "ActionSuccessResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "type": "object"
+      },
+      "AuthPreset": {
+        "additionalProperties": false,
+        "properties": {
+          "algorithm": {
+            "type": "string"
+          },
+          "header": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "replay_window_sec": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "secret_hint": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "header",
+          "algorithm",
+          "replay_window_sec",
+          "secret_hint",
+          "summary"
+        ],
+        "type": "object"
+      },
+      "AuthPresetListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "presets": {
+            "items": {
+              "$ref": "#/components/schemas/AuthPreset"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "presets",
+          "count"
+        ],
+        "type": "object"
+      },
+      "BillingCheckoutRequest": {
+        "properties": {
+          "bundle": {
+            "oneOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "enum": [
+                  "pipeline",
+                  "webhook_pipeline"
+                ],
+                "type": "string"
+              }
+            ]
+          },
+          "email": {
+            "format": "email",
+            "type": "string"
+          },
+          "interval": {
+            "enum": [
+              "monthly",
+              "annual"
+            ],
+            "type": "string"
+          },
+          "plan": {
+            "enum": [
+              "pro",
+              "scale",
+              "pipeline_pro",
+              "bundle_pro",
+              "pipeline_scale",
+              "bundle_scale"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan"
+        ],
+        "type": "object"
+      },
+      "BillingURLResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "ClearDedupeResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "cleared": {
+            "const": true,
+            "type": "boolean"
+          },
+          "deleted_keys": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cleared",
+          "deleted_keys"
+        ],
+        "type": "object"
+      },
+      "ContractDrift422Response": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "event_id": {
+            "type": "string"
+          },
+          "violations": {
+            "items": {
+              "$ref": "#/components/schemas/ContractViolation"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "error",
+          "event_id",
+          "violations"
+        ],
+        "type": "object"
+      },
+      "ContractGuardConfig": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "mode": {
+            "enum": [
+              "quarantine",
+              "drop",
+              "reject_422",
+              "observe"
+            ],
+            "type": "string"
+          },
+          "quarantine_url": {
+            "type": "string"
+          },
+          "schema": {}
+        },
+        "required": [
+          "enabled"
+        ],
+        "type": "object"
+      },
+      "ContractViolation": {
+        "additionalProperties": false,
+        "properties": {
+          "keyword": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "keyword",
+          "message"
+        ],
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      },
+      "FeedbackRequest": {
+        "properties": {
+          "details": {
+            "maxLength": 4000,
+            "minLength": 10,
+            "type": "string"
+          },
+          "email": {
+            "format": "email",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "feature",
+              "issue"
+            ],
+            "type": "string"
+          },
+          "page_url": {
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 180,
+            "minLength": 3,
+            "type": "string"
+          },
+          "website": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "details"
+        ],
+        "type": "object"
+      },
+      "FilterExpr": {
+        "properties": {
+          "all": {
+            "items": {
+              "$ref": "#/components/schemas/FilterExpr"
+            },
+            "type": "array"
+          },
+          "any": {
+            "items": {
+              "$ref": "#/components/schemas/FilterExpr"
+            },
+            "type": "array"
+          },
+          "max": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "min": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "not": {
+            "$ref": "#/components/schemas/FilterExpr"
+          },
+          "op": {
+            "enum": [
+              "eq",
+              "neq",
+              "ieq",
+              "in",
+              "not_in",
+              "prefix",
+              "suffix",
+              "contains",
+              "icontains",
+              "regex",
+              "gt",
+              "gte",
+              "lt",
+              "lte",
+              "between",
+              "exists",
+              "missing",
+              "is_null",
+              "not_null",
+              "is_empty",
+              "type_is",
+              "len_eq",
+              "len_gt",
+              "len_gte",
+              "len_lt",
+              "len_lte",
+              "array_any",
+              "array_all"
+            ],
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "pattern": {
+            "type": "string"
+          },
+          "sub_expr": {
+            "$ref": "#/components/schemas/FilterExpr"
+          },
+          "value": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "values": {
+            "items": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "FilterRecipe": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "contract_guard": {
+            "$ref": "#/components/schemas/ContractGuardConfig"
+          },
+          "dedupe_header": {
+            "type": "string"
+          },
+          "dedupe_jsonpath": {
+            "type": "string"
+          },
+          "dedupe_window_sec": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "rules": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "summary",
+          "mode",
+          "rules"
+        ],
+        "type": "object"
+      },
+      "FilterRule": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "match": {
+            "$ref": "#/components/schemas/FilterExpr"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "match"
+        ],
+        "type": "object"
+      },
+      "FilterRuleInput": {
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "match": {
+            "$ref": "#/components/schemas/FilterExpr"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "match"
+        ],
+        "type": "object"
+      },
+      "GCSDedupeConfig": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed_buckets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "auth_mode": {
+            "enum": [
+              "signed_url",
+              "sa_impersonation"
+            ],
+            "type": "string"
+          },
+          "bucket_jsonpath": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "forward_content_headers": {
+            "type": "boolean"
+          },
+          "generation_jsonpath": {
+            "type": "string"
+          },
+          "hash_mode": {
+            "enum": [
+              "crc32c_size",
+              "metadata_auto",
+              "sha256_stream"
+            ],
+            "type": "string"
+          },
+          "impersonate_sa": {
+            "type": "string"
+          },
+          "max_chase_bytes": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "missing_policy": {
+            "enum": [
+              "forward",
+              "drop",
+              "fail_upstream"
+            ],
+            "type": "string"
+          },
+          "object_jsonpath": {
+            "type": "string"
+          },
+          "on_error": {
+            "enum": [
+              "fail_upstream",
+              "forward",
+              "drop"
+            ],
+            "type": "string"
+          },
+          "timeout_sec": {
+            "maximum": 15,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "uri_jsonpath": {
+            "type": "string"
+          },
+          "verified_at": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "type": "object"
+      },
+      "GCSSetupInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "impersonation_principal": {
+            "type": "string"
+          },
+          "verify_challenge": {
+            "type": "string"
+          },
+          "verify_endpoint": {
+            "format": "uri",
+            "type": "string"
+          },
+          "verify_object": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "impersonation_principal",
+          "verify_object",
+          "verify_challenge",
+          "verify_endpoint"
+        ],
+        "type": "object"
+      },
+      "GCSVerifyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "buckets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "route_id": {
+            "type": "string"
+          },
+          "verified": {
+            "const": true,
+            "type": "boolean"
+          },
+          "verified_at": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "verified",
+          "verified_at",
+          "route_id",
+          "buckets"
+        ],
+        "type": "object"
+      },
+      "GateErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "ok": {
+            "const": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "error"
+        ],
+        "type": "object"
+      },
+      "HealthzResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "service": {
+            "const": "sievehook",
+            "type": "string"
+          },
+          "status": {
+            "const": "ok",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "service"
+        ],
+        "type": "object"
+      },
+      "IngestBadGatewayResponse": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/IngestForwardErrorResponse"
+          },
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          }
+        ]
+      },
+      "IngestDedupedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "deduped",
+            "type": "string"
+          },
+          "bytes_saved": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "dedupe_key_hash": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "event_id": {
+            "pattern": "^sevt_[0-9a-f]{24}$",
+            "type": "string"
+          },
+          "reason": {
+            "const": "duplicate",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "reason",
+          "dedupe_key_hash",
+          "bytes_saved",
+          "event_id"
+        ],
+        "type": "object"
+      },
+      "IngestDropOutcome": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/IngestDroppedResponse"
+          },
+          {
+            "$ref": "#/components/schemas/IngestDedupedResponse"
+          }
+        ]
+      },
+      "IngestDroppedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "dropped",
+            "type": "string"
+          },
+          "bytes_saved": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "event_id": {
+            "pattern": "^sevt_[0-9a-f]{24}$",
+            "type": "string"
+          },
+          "matched_rule": {
+            "type": "string"
+          },
+          "matched_rule_id": {
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "filter",
+              "missing_dedupe_key",
+              "gcs_unverified",
+              "gcs_ref_error",
+              "gcs_ref_missing",
+              "gcs_fetch_error",
+              "schema_drift"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "reason",
+          "bytes_saved",
+          "event_id"
+        ],
+        "type": "object"
+      },
+      "IngestForwardErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "forward_error",
+            "type": "string"
+          },
+          "error": {
+            "enum": [
+              "upstream_ssrf_blocked",
+              "upstream_timeout",
+              "upstream_http_error",
+              "upstream_connect_failed"
+            ],
+            "type": "string"
+          },
+          "event_id": {
+            "pattern": "^sevt_[0-9a-f]{24}$",
+            "type": "string"
+          },
+          "latency_ms": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "upstream_status": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "action",
+          "upstream_status",
+          "latency_ms",
+          "event_id",
+          "error"
+        ],
+        "type": "object"
+      },
+      "IngestForwardedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "forwarded",
+            "type": "string"
+          },
+          "attempts": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "event_id": {
+            "pattern": "^sevt_[0-9a-f]{24}$",
+            "type": "string"
+          },
+          "latency_ms": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "upstream_status": {
+            "maximum": 299,
+            "minimum": 200,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "action",
+          "upstream_status",
+          "latency_ms",
+          "attempts",
+          "event_id"
+        ],
+        "type": "object"
+      },
+      "IngestOutcome200": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/IngestForwardedResponse"
+          },
+          {
+            "$ref": "#/components/schemas/IngestDroppedResponse"
+          },
+          {
+            "$ref": "#/components/schemas/IngestDedupedResponse"
+          },
+          {
+            "$ref": "#/components/schemas/IngestQuarantinedResponse"
+          }
+        ]
+      },
+      "IngestQuarantinedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "quarantined",
+            "type": "string"
+          },
+          "event_id": {
+            "pattern": "^sevt_[0-9a-f]{24}$",
+            "type": "string"
+          },
+          "reason": {
+            "const": "schema_drift",
+            "type": "string"
+          },
+          "violations": {
+            "items": {
+              "$ref": "#/components/schemas/ContractViolation"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "action",
+          "reason",
+          "event_id",
+          "violations"
+        ],
+        "type": "object"
+      },
+      "PlaygroundEvaluateRequest": {
+        "properties": {
+          "contract_schema": {
+            "type": "object"
+          },
+          "dedupe_header": {
+            "type": "string"
+          },
+          "dedupe_jsonpath": {
+            "type": "string"
+          },
+          "dedupe_missing_policy": {
+            "enum": [
+              "forward",
+              "drop",
+              "body_hash"
+            ],
+            "type": "string"
+          },
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "mode": {
+            "enum": [
+              "filter_out",
+              "allow_only"
+            ],
+            "type": "string"
+          },
+          "payload": {},
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/FilterRuleInput"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "payload"
+        ],
+        "type": "object"
+      },
+      "PlaygroundEvaluateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "forward",
+              "drop"
+            ],
+            "type": "string"
+          },
+          "bytes_saved": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "contract_valid": {
+            "type": "boolean"
+          },
+          "contract_violations": {
+            "items": {
+              "$ref": "#/components/schemas/ContractViolation"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "dedupe_key": {
+            "type": "string"
+          },
+          "dedupe_key_found": {
+            "type": "boolean"
+          },
+          "dedupe_key_hash": {
+            "type": "string"
+          },
+          "matched_rule": {
+            "type": "string"
+          },
+          "matched_rule_id": {
+            "type": "string"
+          },
+          "payload_bytes": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "trace": {
+            "items": {
+              "$ref": "#/components/schemas/RuleTrace"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "action",
+          "matched_rule_id",
+          "matched_rule",
+          "trace",
+          "payload_bytes",
+          "bytes_saved"
+        ],
+        "type": "object"
+      },
+      "RecipeListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "recipes": {
+            "items": {
+              "$ref": "#/components/schemas/FilterRecipe"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "recipes",
+          "count"
+        ],
+        "type": "object"
+      },
+      "Route": {
+        "additionalProperties": false,
+        "properties": {
+          "auth_mode": {
+            "enum": [
+              "bearer",
+              "none",
+              "hmac_hook",
+              "hmac_stripe",
+              "hmac_github",
+              "hmac_shopify",
+              "hmac_twilio",
+              "hmac_slack",
+              "hmac_linear",
+              "hmac_svix"
+            ],
+            "type": "string"
+          },
+          "contract_guard": {
+            "$ref": "#/components/schemas/ContractGuardConfig"
+          },
+          "created_at": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "dedupe_header": {
+            "type": "string"
+          },
+          "dedupe_jsonpath": {
+            "type": "string"
+          },
+          "dedupe_missing_policy": {
+            "enum": [
+              "forward",
+              "drop",
+              "body_hash"
+            ],
+            "type": "string"
+          },
+          "dedupe_window_sec": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "drop_status_code": {
+            "enum": [
+              200,
+              202,
+              204
+            ],
+            "type": "integer"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "forward_dedupe_header": {
+            "type": "boolean"
+          },
+          "forward_headers": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "forward_max_retries": {
+            "maximum": 3,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "gcs_dedupe": {
+            "$ref": "#/components/schemas/GCSDedupeConfig"
+          },
+          "gcs_setup": {
+            "$ref": "#/components/schemas/GCSSetupInfo"
+          },
+          "id": {
+            "pattern": "^rte_[0-9a-f]{24}$",
+            "type": "string"
+          },
+          "inbound_secret": {
+            "type": "string"
+          },
+          "ingest_url": {
+            "format": "uri",
+            "type": "string"
+          },
+          "max_payload_bytes": {
+            "maximum": 262144,
+            "minimum": 1024,
+            "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "filter_out",
+              "allow_only"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/FilterRule"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "signing_secret": {
+            "type": "string"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/RouteStats"
+          },
+          "target_url": {
+            "format": "uri",
+            "type": "string"
+          },
+          "tenant_id": {
+            "pattern": "^ten_[0-9a-f]{20}$",
+            "type": "string"
+          },
+          "updated_at": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "version": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "name",
+          "enabled",
+          "ingest_url",
+          "target_url",
+          "mode",
+          "rules",
+          "max_payload_bytes",
+          "drop_status_code",
+          "dedupe_jsonpath",
+          "dedupe_window_sec",
+          "dedupe_header",
+          "dedupe_missing_policy",
+          "auth_mode",
+          "forward_headers",
+          "forward_max_retries",
+          "forward_dedupe_header",
+          "version",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "RouteCreateRequest": {
+        "properties": {
+          "auth_mode": {
+            "enum": [
+              "bearer",
+              "none",
+              "hmac_hook",
+              "hmac_stripe",
+              "hmac_github",
+              "hmac_shopify",
+              "hmac_twilio",
+              "hmac_slack",
+              "hmac_linear",
+              "hmac_svix"
+            ],
+            "type": "string"
+          },
+          "contract_guard": {
+            "$ref": "#/components/schemas/ContractGuardConfig"
+          },
+          "custom_headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "dedupe_header": {
+            "type": "string"
+          },
+          "dedupe_jsonpath": {
+            "type": "string"
+          },
+          "dedupe_missing_policy": {
+            "enum": [
+              "forward",
+              "drop",
+              "body_hash"
+            ],
+            "type": "string"
+          },
+          "dedupe_window_sec": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "drop_status_code": {
+            "enum": [
+              200,
+              202,
+              204
+            ],
+            "type": "integer"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "forward_dedupe_header": {
+            "type": "boolean"
+          },
+          "forward_headers": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "type": "array"
+          },
+          "forward_max_retries": {
+            "maximum": 3,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "gcs_dedupe": {
+            "$ref": "#/components/schemas/GCSDedupeConfig"
+          },
+          "inbound_secret": {
+            "type": "string"
+          },
+          "max_payload_bytes": {
+            "maximum": 262144,
+            "minimum": 1024,
+            "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "filter_out",
+              "allow_only"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "outbound_secret": {
+            "maxLength": 256,
+            "minLength": 16,
+            "type": "string"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/FilterRuleInput"
+            },
+            "type": "array"
+          },
+          "signing_secret": {
+            "maxLength": 256,
+            "minLength": 16,
+            "type": "string"
+          },
+          "target_url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "target_url"
+        ],
+        "type": "object"
+      },
+      "RouteDeleteResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "deleted": {
+            "const": true,
+            "type": "boolean"
+          },
+          "id": {
+            "pattern": "^rte_[0-9a-f]{24}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deleted",
+          "id"
+        ],
+        "type": "object"
+      },
+      "RouteListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "routes": {
+            "items": {
+              "$ref": "#/components/schemas/Route"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "routes"
+        ],
+        "type": "object"
+      },
+      "RouteStats": {
+        "additionalProperties": false,
+        "properties": {
+          "bytes_egress_saved_total": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "bytes_forwarded_total": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "bytes_ingested_total": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "dropped_dedupe_total": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "dropped_filter_total": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "egress_savings_bps": {
+            "maximum": 10000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "forward_errors_total": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "forwarded_total": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "gcs_bytes_hashed_total": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "gcs_chases_total": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "gcs_errors_total": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ingested_total": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "payload_too_large_total": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "per_rule": {
+            "items": {
+              "$ref": "#/components/schemas/RuleStats"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "quarantined_total": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "route_id": {
+            "type": "string"
+          },
+          "schema_drift_total": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "updated_at": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "route_id",
+          "ingested_total",
+          "dropped_filter_total",
+          "dropped_dedupe_total",
+          "forwarded_total",
+          "forward_errors_total",
+          "payload_too_large_total",
+          "bytes_ingested_total",
+          "bytes_egress_saved_total",
+          "bytes_forwarded_total",
+          "egress_savings_bps",
+          "gcs_chases_total",
+          "gcs_errors_total",
+          "gcs_bytes_hashed_total",
+          "per_rule",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "RouteTestEvalResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "forward",
+              "drop",
+              "quarantine",
+              "reject_422"
+            ],
+            "type": "string"
+          },
+          "contract_mode": {
+            "enum": [
+              "quarantine",
+              "drop",
+              "reject_422",
+              "observe"
+            ],
+            "type": "string"
+          },
+          "contract_valid": {
+            "type": "boolean"
+          },
+          "contract_violations": {
+            "items": {
+              "$ref": "#/components/schemas/ContractViolation"
+            },
+            "type": "array"
+          },
+          "dedupe_key": {
+            "type": "string"
+          },
+          "dedupe_key_found": {
+            "type": "boolean"
+          },
+          "dedupe_key_hash": {
+            "type": "string"
+          },
+          "matched_rule": {
+            "type": "string"
+          },
+          "matched_rule_id": {
+            "type": "string"
+          },
+          "payload_bytes": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "route_id": {
+            "type": "string"
+          },
+          "trace": {
+            "items": {
+              "$ref": "#/components/schemas/RuleTrace"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "route_id",
+          "action",
+          "matched_rule_id",
+          "matched_rule",
+          "trace",
+          "payload_bytes"
+        ],
+        "type": "object"
+      },
+      "RouteTestReject413Response": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "reject_413",
+            "type": "string"
+          },
+          "limit_bytes": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "payload_bytes": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "reason",
+          "payload_bytes",
+          "limit_bytes"
+        ],
+        "type": "object"
+      },
+      "RouteTestRequest": {
+        "properties": {
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "payload": {}
+        },
+        "required": [
+          "payload"
+        ],
+        "type": "object"
+      },
+      "RouteTestResponse": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/RouteTestEvalResponse"
+          },
+          {
+            "$ref": "#/components/schemas/RouteTestReject413Response"
+          }
+        ]
+      },
+      "RouteUpdateRequest": {
+        "properties": {
+          "auth_mode": {
+            "enum": [
+              "bearer",
+              "none",
+              "hmac_hook",
+              "hmac_stripe",
+              "hmac_github",
+              "hmac_shopify",
+              "hmac_twilio",
+              "hmac_slack",
+              "hmac_linear",
+              "hmac_svix"
+            ],
+            "type": "string"
+          },
+          "contract_guard": {
+            "$ref": "#/components/schemas/ContractGuardConfig"
+          },
+          "custom_headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "dedupe_header": {
+            "type": "string"
+          },
+          "dedupe_jsonpath": {
+            "type": "string"
+          },
+          "dedupe_missing_policy": {
+            "enum": [
+              "forward",
+              "drop",
+              "body_hash"
+            ],
+            "type": "string"
+          },
+          "dedupe_window_sec": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "drop_status_code": {
+            "enum": [
+              200,
+              202,
+              204
+            ],
+            "type": "integer"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "forward_dedupe_header": {
+            "type": "boolean"
+          },
+          "forward_headers": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "type": "array"
+          },
+          "forward_max_retries": {
+            "maximum": 3,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "gcs_dedupe": {
+            "$ref": "#/components/schemas/GCSDedupeConfig"
+          },
+          "inbound_secret": {
+            "type": "string"
+          },
+          "max_payload_bytes": {
+            "maximum": 262144,
+            "minimum": 1024,
+            "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "filter_out",
+              "allow_only"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "outbound_secret": {
+            "maxLength": 256,
+            "minLength": 16,
+            "type": "string"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/FilterRuleInput"
+            },
+            "type": "array"
+          },
+          "signing_secret": {
+            "maxLength": 256,
+            "minLength": 16,
+            "type": "string"
+          },
+          "target_url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "RouteWithStats": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Route"
+          },
+          {
+            "required": [
+              "stats"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "RuleStats": {
+        "additionalProperties": false,
+        "properties": {
+          "bytes_saved_total": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "dropped_total": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "route_id": {
+            "type": "string"
+          },
+          "rule_id": {
+            "type": "string"
+          },
+          "rule_name": {
+            "type": "string"
+          },
+          "updated_at": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "route_id",
+          "rule_id",
+          "rule_name",
+          "dropped_total",
+          "bytes_saved_total",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "RuleTrace": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "matched": {
+            "type": "boolean"
+          },
+          "rule_id": {
+            "type": "string"
+          },
+          "rule_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule_id",
+          "rule_name",
+          "enabled",
+          "matched"
+        ],
+        "type": "object"
+      },
+      "SignupClosedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "const": "signups_closed",
+            "type": "string"
+          },
+          "error": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "headline": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "ok": {
+            "const": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "code",
+          "error",
+          "headline",
+          "message"
+        ],
+        "type": "object"
+      },
+      "SignupDeclinedRequest": {
+        "properties": {
+          "interval": {
+            "type": "string"
+          },
+          "page_url": {
+            "type": "string"
+          },
+          "plan": {
+            "type": "string"
+          },
+          "referrer": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SignupDevResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "api_key": {
+            "pattern": "^svk_(test|live)_[0-9a-f]{48}$",
+            "type": "string"
+          },
+          "email": {
+            "format": "email",
+            "type": "string"
+          },
+          "plan": {
+            "enum": [
+              "sandbox",
+              "pro",
+              "scale"
+            ],
+            "type": "string"
+          },
+          "tenant_id": {
+            "pattern": "^ten_[0-9a-f]{20}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "email",
+          "plan",
+          "api_key"
+        ],
+        "type": "object"
+      },
+      "SignupGateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "headline": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "open": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "open"
+        ],
+        "type": "object"
+      },
+      "SignupLiveResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          },
+          "plan": {
+            "enum": [
+              "sandbox",
+              "pro",
+              "scale"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "plan"
+        ],
+        "type": "object"
+      },
+      "SignupRequest": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "type": "string"
+          },
+          "website": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      },
+      "SpendControlsRequest": {
+        "properties": {
+          "alert_webhook_url": {
+            "type": "string"
+          },
+          "spend_cap_cents": {
+            "maximum": 100000000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "SpendControlsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "alert_webhook_url": {
+            "type": "string"
+          },
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          },
+          "spend_cap_cents": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "spend_cap_cents",
+          "alert_webhook_url"
+        ],
+        "type": "object"
+      },
+      "StripeWebhookEvent": {
+        "properties": {
+          "data": {
+            "properties": {
+              "object": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "object"
+            ],
+            "type": "object"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "data"
+        ],
+        "type": "object"
+      },
+      "StripeWebhookResponse": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "const": true,
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "ok"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "ignored": {
+                "const": true,
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "ignored"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "WaitlistRequest": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "type": "string"
+          },
+          "interval": {
+            "type": "string"
+          },
+          "page_url": {
+            "type": "string"
+          },
+          "plan": {
+            "type": "string"
+          },
+          "referrer": {
+            "type": "string"
+          },
+          "website": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "bearerFormat": "SieveHook API Key",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "Zero-retention JSON webhook filter, exact-decimal AST evaluator, JSONPath deduplicator, and GCS object-hash deduplication proxy.",
+    "title": "SieveHook API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/healthz": {
+      "get": {
+        "description": "Returns service health status without touching database state.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthzResponse"
+                }
+              }
+            },
+            "description": "Service healthy",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Service liveness check"
+      }
+    },
+    "/v1/auth-presets": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthPresetListResponse"
+                }
+              }
+            },
+            "description": "Provider auth presets",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List 1-click inbound provider webhook signature verification presets"
+      }
+    },
+    "/v1/billing/checkout": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingCheckoutRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingURLResponse"
+                }
+              }
+            },
+            "description": "Stripe Checkout URL created",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid plan, email, or JSON request",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupClosedResponse"
+                }
+              }
+            },
+            "description": "Signups and checkout are currently closed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "X-Robots-Tag": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Existing paid customer must authenticate with API key",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many checkout attempts",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Billing checkout unavailable",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Billing checkout not configured",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {}
+        ],
+        "summary": "Create a Stripe Checkout session for Pro or Scale plans"
+      }
+    },
+    "/v1/billing/portal": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingURLResponse"
+                }
+              }
+            },
+            "description": "Stripe Billing Portal URL created",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No Stripe customer linked to tenant",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Valid Bearer API key required",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Billing portal unavailable",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create a Stripe Billing Portal session for the authenticated tenant"
+      }
+    },
+    "/v1/billing/spend-controls": {
+      "patch": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpendControlsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpendControlsResponse"
+                }
+              }
+            },
+            "description": "Spend controls updated",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid spend cap or alert webhook URL",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Valid Bearer API key required",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Failed to update spend controls",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update monthly spend cap and alert webhook URL"
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpendControlsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpendControlsResponse"
+                }
+              }
+            },
+            "description": "Spend controls updated",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid spend cap or alert webhook URL",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Valid Bearer API key required",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Failed to update spend controls",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update monthly spend cap and alert webhook URL"
+      }
+    },
+    "/v1/feedback": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionSuccessResponse"
+                }
+              }
+            },
+            "description": "Silent honeypot acceptance",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionSuccessResponse"
+                }
+              }
+            },
+            "description": "Feedback submitted",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid feedback payload",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateErrorResponse"
+                }
+              }
+            },
+            "description": "Submission too large",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateErrorResponse"
+                }
+              }
+            },
+            "description": "Internal submission error",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateErrorResponse"
+                }
+              }
+            },
+            "description": "Upstream tracker error",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateErrorResponse"
+                }
+              }
+            },
+            "description": "Feedback endpoint unconfigured",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Submit a product feature request or issue report"
+      }
+    },
+    "/v1/in/{route_id}": {
+      "parameters": [
+        {
+          "description": "Route identifier (e.g. rte_...)",
+          "in": "path",
+          "name": "route_id",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestOutcome200"
+                }
+              }
+            },
+            "description": "Dropped, deduped, or forwarded",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestDropOutcome"
+                }
+              }
+            },
+            "description": "Dropped or deduped when route drop_status_code is 202",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Dropped or deduped when route drop_status_code is 204",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON payload",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized webhook signature or token",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Plan quota, GCS tier, or monthly spend cap reached",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Route not found",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "POST required",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "GCS bucket ownership not verified",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Payload exceeds max_payload_bytes limit",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractDrift422Response"
+                }
+              }
+            },
+            "description": "Payload failed contract_guard schema validation",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sandbox monthly evaluation quota reached",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal route or dedupe store error",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestBadGatewayResponse"
+                }
+              }
+            },
+            "description": "Upstream webhook delivery failure or GCS resolution failure",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Route disabled or GCS rate limited",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestBadGatewayResponse"
+                }
+              }
+            },
+            "description": "Upstream webhook or GCS request timeout",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "508": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Webhook forwarding cycle or hop limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {}
+        ],
+        "summary": "Ingest and filter a JSON webhook (up to 256 KiB)"
+      }
+    },
+    "/v1/playground/evaluate": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaygroundEvaluateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaygroundEvaluateResponse"
+                }
+              }
+            },
+            "description": "Evaluation decision",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid rules, JSONPath, or payload JSON",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Playground payload exceeds 64 KiB limit",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Dry-run AST filter rules and dedupe key extraction statelessly"
+      }
+    },
+    "/v1/recipes": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeListResponse"
+                }
+              }
+            },
+            "description": "Recipe list",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List curated filter AST and Contract-Guard webhook recipes"
+      }
+    },
+    "/v1/recipes/{recipe_id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilterRecipe"
+                }
+              }
+            },
+            "description": "Recipe configuration",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Recipe not found",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get a curated filter & contract-guard recipe by ID"
+      },
+      "parameters": [
+        {
+          "description": "Filter recipe slug identifier",
+          "in": "path",
+          "name": "recipe_id",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/v1/routes": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteListResponse"
+                }
+              }
+            },
+            "description": "Route list",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Valid Bearer API key required",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Failed to list routes",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List configured filter routes"
+      },
+      "post": {
+        "description": "Configure target_url, mode (filter_out|allow_only), AST rules, dedupe_jsonpath, auth_mode, outbound_secret, and optional gcs_dedupe.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Route"
+                }
+              }
+            },
+            "description": "Route created",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid route configuration",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Valid Bearer API key required",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Plan route quota reached or GCS plan required",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "A route with that name already exists",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request body too large",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Failed to create route",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create a filter & deduplication route"
+      }
+    },
+    "/v1/routes/{route_id}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteDeleteResponse"
+                }
+              }
+            },
+            "description": "Route deleted",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Valid Bearer API key required",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Route not found",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Failed to delete route",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete a route"
+      },
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteWithStats"
+                }
+              }
+            },
+            "description": "Route details and stats",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Valid Bearer API key required",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Route not found",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Failed to load route",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get route configuration and live statistics"
+      },
+      "parameters": [
+        {
+          "description": "Route identifier (e.g. rte_...)",
+          "in": "path",
+          "name": "route_id",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ],
+      "patch": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Route"
+                }
+              }
+            },
+            "description": "Route updated",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid route update",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Valid Bearer API key required",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Plan upgrade required for requested GCS mode",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Route not found",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Route name already exists",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request body too large",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Failed to update route",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update a filter & deduplication route"
+      }
+    },
+    "/v1/routes/{route_id}/dedupe": {
+      "delete": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClearDedupeResponse"
+                }
+              }
+            },
+            "description": "Dedupe window cleared",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Valid Bearer API key required",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Route not found",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Failed to clear dedupe keys",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Reset active dedupe hashes for a route"
+      },
+      "parameters": [
+        {
+          "description": "Route identifier (e.g. rte_...)",
+          "in": "path",
+          "name": "route_id",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/v1/routes/{route_id}/gcs/verify": {
+      "parameters": [
+        {
+          "description": "Route identifier (e.g. rte_...)",
+          "in": "path",
+          "name": "route_id",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GCSVerifyResponse"
+                }
+              }
+            },
+            "description": "GCS bucket verified",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Route not configured for sa_impersonation or verification failed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Valid Bearer API key required",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Route not found",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Verification persistence failed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "GCS resolver unavailable",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Verify GCS bucket access marker for SA impersonation object dedupe"
+      }
+    },
+    "/v1/routes/{route_id}/stats": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteStats"
+                }
+              }
+            },
+            "description": "Route statistics",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Valid Bearer API key required",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Route not found",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Failed to load stats",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Inspect egress bytes saved and per-rule drop counts"
+      },
+      "parameters": [
+        {
+          "description": "Route identifier (e.g. rte_...)",
+          "in": "path",
+          "name": "route_id",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/v1/routes/{route_id}/test": {
+      "parameters": [
+        {
+          "description": "Route identifier (e.g. rte_...)",
+          "in": "path",
+          "name": "route_id",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteTestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteTestResponse"
+                }
+              }
+            },
+            "description": "Test decision",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid test payload",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Valid Bearer API key required",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Route not found",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Test request exceeds size cap",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Failed to evaluate route",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Dry-run stored route rules against sample JSON"
+      }
+    },
+    "/v1/signup": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupDevResponse"
+                }
+              }
+            },
+            "description": "Sandbox tenant created (dev/test mode returns API key directly)",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupLiveResponse"
+                }
+              }
+            },
+            "description": "Signup accepted (live mode emails API key asynchronously)",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON or email address",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupClosedResponse"
+                }
+              }
+            },
+            "description": "Signups are currently closed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "X-Robots-Tag": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Account already exists (dev/test mode)",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Signup rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal signup error",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Onboarding email delivery failed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Provision a free Sandbox tenant and API key"
+      }
+    },
+    "/v1/signup/declined": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignupDeclinedRequest"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionSuccessResponse"
+                }
+              }
+            },
+            "description": "Gate inactive pass-through",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionSuccessResponse"
+                }
+              }
+            },
+            "description": "Analytics event accepted",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request body",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Record signup-closed CTA click analytics"
+      }
+    },
+    "/v1/signup/gate": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupGateResponse"
+                }
+              }
+            },
+            "description": "Signup gate status",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Check current signup gate availability"
+      }
+    },
+    "/v1/signup/waitlist": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WaitlistRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionSuccessResponse"
+                }
+              }
+            },
+            "description": "Waitlist pass-through or silent honeypot acceptance",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionSuccessResponse"
+                }
+              }
+            },
+            "description": "Added to waitlist",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid email or JSON body",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateErrorResponse"
+                }
+              }
+            },
+            "description": "Waitlist rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GateErrorResponse"
+                }
+              }
+            },
+            "description": "Waitlist service unavailable",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Join the signup waitlist when signups are closed"
+      }
+    },
+    "/v1/stripe/webhook": {
+      "post": {
+        "description": "Verifies Stripe-Signature HMAC header and updates tenant plan and API keys.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StripeWebhookEvent"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StripeWebhookResponse"
+                }
+              }
+            },
+            "description": "Webhook event processed or ignored"
+          },
+          "400": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Invalid Stripe signature or JSON body"
+          },
+          "405": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          }
+        },
+        "summary": "Handle signed Stripe subscription and checkout lifecycle webhooks"
+      }
+    }
+  },
+  "servers": [
+    {
+      "description": "Production API",
+      "url": "https://api.sievehook.dev"
+    }
+  ]
+}

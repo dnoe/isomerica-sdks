@@ -1,0 +1,10 @@
+{
+  "name": "zapier-maphook",
+  "version": "0.1.0",
+  "description": "Zapier Platform CLI connector for maphook.dev",
+  "main": "index.js",
+  "license": "MIT",
+  "dependencies": {
+    "zapier-platform-core": "^15.0.0"
+  }
+}

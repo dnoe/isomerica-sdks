@@ -1,0 +1,7340 @@
+{
+  "components": {
+    "schemas": {
+      "APIKey": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "key_hash": {
+            "type": "string"
+          },
+          "prefix": {
+            "type": "string"
+          },
+          "revoked_at": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key_hash",
+          "tenant_id",
+          "prefix",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "BillingOutcome": {
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "type": "string"
+          },
+          "event_type": {
+            "type": "string"
+          },
+          "key_prefix": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_id",
+          "event_type",
+          "outcome"
+        ],
+        "type": "object"
+      },
+      "CheckoutRedirectResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "billing_interval": {
+            "enum": [
+              "monthly",
+              "annual"
+            ],
+            "type": "string"
+          },
+          "plan": {
+            "enum": [
+              "starter_19",
+              "growth_49",
+              "scale_149"
+            ],
+            "type": "string"
+          },
+          "url": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "plan",
+          "billing_interval"
+        ],
+        "type": "object"
+      },
+      "CheckoutRequest": {
+        "properties": {
+          "email": {
+            "description": "Optional prefill email for Stripe Checkout.",
+            "format": "email",
+            "type": "string"
+          },
+          "interval": {
+            "enum": [
+              "monthly",
+              "annual"
+            ],
+            "type": "string"
+          },
+          "plan": {
+            "enum": [
+              "starter",
+              "starter_19",
+              "growth",
+              "growth_49",
+              "scale",
+              "scale_149"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ConversionRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "delivery_attempts": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "duration_ms": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "idempotency_key": {
+            "type": "string"
+          },
+          "invoice_number": {
+            "type": "string"
+          },
+          "issue_date_iso": {
+            "type": "string"
+          },
+          "kosit_status": {
+            "type": "string"
+          },
+          "last_delivery_error": {
+            "type": "string"
+          },
+          "next_retry_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "rule_failures": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "state": {
+            "type": "string"
+          },
+          "stripe_invoice_id": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "string"
+          },
+          "ttl_expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "idempotency_key",
+          "stripe_invoice_id",
+          "tenant_id",
+          "profile",
+          "kosit_status",
+          "duration_ms",
+          "created_at",
+          "ttl_expires_at"
+        ],
+        "type": "object"
+      },
+      "DATEVExportRequest": {
+        "properties": {
+          "chart": {
+            "enum": [
+              "SKR03",
+              "SKR04"
+            ],
+            "type": "string"
+          },
+          "client_no": {
+            "type": "string"
+          },
+          "consultant_no": {
+            "type": "string"
+          },
+          "debtor_account": {
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "outbound",
+              "inbound"
+            ],
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "invoice": {
+            "type": "object"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "xml": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "DATEVExportResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "chart": {
+            "type": "string"
+          },
+          "csv": {
+            "type": "string"
+          },
+          "csv_filename": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string"
+          },
+          "document_xml": {
+            "type": "string"
+          },
+          "grand_total": {
+            "type": "string"
+          },
+          "invoice_number": {
+            "type": "string"
+          },
+          "ledger_xml": {
+            "type": "string"
+          },
+          "row_count": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "chart",
+          "direction",
+          "csv_filename",
+          "csv",
+          "document_xml",
+          "ledger_xml",
+          "row_count",
+          "invoice_number",
+          "currency",
+          "grand_total"
+        ],
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "error": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      },
+      "HealthzResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "kosit_bundle": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "kosit_ok": {
+            "type": "boolean"
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "kosit_ok",
+          "kosit_bundle"
+        ],
+        "type": "object"
+      },
+      "HostKeyFingerprint": {
+        "additionalProperties": false,
+        "properties": {
+          "algorithm": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "algorithm",
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "InboundInvoice": {
+        "additionalProperties": false,
+        "properties": {
+          "buyer": {
+            "$ref": "#/components/schemas/InboundParty"
+          },
+          "buyer_reference": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "currency_exponent": {
+            "type": "integer"
+          },
+          "detected_profile": {
+            "type": "string"
+          },
+          "due_date": {
+            "type": "string"
+          },
+          "extracted_filename": {
+            "type": "string"
+          },
+          "invoice_number": {
+            "type": "string"
+          },
+          "issue_date": {
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/InboundLineItem"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "order_reference": {
+            "type": "string"
+          },
+          "preceding_invoice_ref": {
+            "type": "string"
+          },
+          "profile_id": {
+            "type": "string"
+          },
+          "schema": {
+            "type": "string"
+          },
+          "seller": {
+            "$ref": "#/components/schemas/InboundParty"
+          },
+          "source_sha256": {
+            "type": "string"
+          },
+          "syntax": {
+            "type": "string"
+          },
+          "tax_breakdowns": {
+            "items": {
+              "$ref": "#/components/schemas/InboundTaxBreakdown"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "totals": {
+            "$ref": "#/components/schemas/InboundTotals"
+          },
+          "type_code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "syntax",
+          "detected_profile",
+          "invoice_number",
+          "type_code",
+          "issue_date",
+          "currency",
+          "currency_exponent",
+          "seller",
+          "buyer",
+          "totals",
+          "tax_breakdowns",
+          "lines",
+          "source_sha256"
+        ],
+        "type": "object"
+      },
+      "InboundJSONRequest": {
+        "properties": {
+          "filename": {
+            "type": "string"
+          },
+          "pdf_b64": {
+            "type": "string"
+          },
+          "webhook_secret": {
+            "type": "string"
+          },
+          "webhook_url": {
+            "type": "string"
+          },
+          "xml": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "InboundLineItem": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "line_total": {
+            "type": "string"
+          },
+          "line_total_minor": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "unit_code": {
+            "type": "string"
+          },
+          "unit_price": {
+            "type": "string"
+          },
+          "unit_price_minor": {
+            "type": "integer"
+          },
+          "vat_category": {
+            "type": "string"
+          },
+          "vat_rate_bps": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "quantity",
+          "unit_price_minor",
+          "unit_price",
+          "line_total_minor",
+          "line_total",
+          "vat_rate_bps"
+        ],
+        "type": "object"
+      },
+      "InboundParty": {
+        "additionalProperties": false,
+        "properties": {
+          "bic": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "electronic_address": {
+            "type": "string"
+          },
+          "iban": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "postal_code": {
+            "type": "string"
+          },
+          "street": {
+            "type": "string"
+          },
+          "tax_number": {
+            "type": "string"
+          },
+          "vat_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "InboundResultResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "extracted_filename": {
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "pdf",
+              "xml"
+            ],
+            "type": "string"
+          },
+          "invoice": {
+            "$ref": "#/components/schemas/InboundInvoice"
+          },
+          "kosit": {
+            "$ref": "#/components/schemas/ValidationResult"
+          },
+          "math_reconciled": {
+            "type": "boolean"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "pdf_valid": {
+            "type": "boolean"
+          },
+          "pdf_validation_report": {
+            "type": "string"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "syntax": {
+            "type": "string"
+          },
+          "webhook_delivered": {
+            "type": "boolean"
+          },
+          "webhook_status": {
+            "type": "integer"
+          },
+          "xml": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "format",
+          "syntax",
+          "profile",
+          "math_reconciled",
+          "invoice"
+        ],
+        "type": "object"
+      },
+      "InboundTaxBreakdown": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "type": "string"
+          },
+          "basis_minor": {
+            "type": "integer"
+          },
+          "category": {
+            "type": "string"
+          },
+          "exemption_reason": {
+            "type": "string"
+          },
+          "rate": {
+            "type": "string"
+          },
+          "rate_bps": {
+            "type": "integer"
+          },
+          "tax": {
+            "type": "string"
+          },
+          "tax_minor": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "category",
+          "rate_bps",
+          "rate",
+          "basis_minor",
+          "basis",
+          "tax_minor",
+          "tax"
+        ],
+        "type": "object"
+      },
+      "InboundTotals": {
+        "additionalProperties": false,
+        "properties": {
+          "allowance_total": {
+            "type": "string"
+          },
+          "allowance_total_minor": {
+            "type": "integer"
+          },
+          "charge_total": {
+            "type": "string"
+          },
+          "charge_total_minor": {
+            "type": "integer"
+          },
+          "due_payable": {
+            "type": "string"
+          },
+          "due_payable_minor": {
+            "type": "integer"
+          },
+          "grand_total": {
+            "type": "string"
+          },
+          "grand_total_minor": {
+            "type": "integer"
+          },
+          "line_total": {
+            "type": "string"
+          },
+          "line_total_minor": {
+            "type": "integer"
+          },
+          "math_issues": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "math_reconciled": {
+            "type": "boolean"
+          },
+          "prepaid": {
+            "type": "string"
+          },
+          "prepaid_minor": {
+            "type": "integer"
+          },
+          "rounding": {
+            "type": "string"
+          },
+          "rounding_minor": {
+            "type": "integer"
+          },
+          "tax_basis": {
+            "type": "string"
+          },
+          "tax_basis_minor": {
+            "type": "integer"
+          },
+          "tax_total": {
+            "type": "string"
+          },
+          "tax_total_minor": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "line_total_minor",
+          "line_total",
+          "allowance_total_minor",
+          "allowance_total",
+          "charge_total_minor",
+          "charge_total",
+          "tax_basis_minor",
+          "tax_basis",
+          "tax_total_minor",
+          "tax_total",
+          "grand_total_minor",
+          "grand_total",
+          "due_payable_minor",
+          "due_payable",
+          "math_reconciled"
+        ],
+        "type": "object"
+      },
+      "MagicLinkRequest": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      },
+      "MagicLinkResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "dev_magic_url": {
+            "format": "uri",
+            "type": "string"
+          },
+          "sent": {
+            "const": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sent"
+        ],
+        "type": "object"
+      },
+      "MaskedWebhookEndpoint": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "endpoint_id": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "webhook_url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "endpoint_id",
+          "webhook_url",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "PortalRedirectResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "PreflightErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/PreflightIssue"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "missing_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      },
+      "PreflightFinding": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "fix_command": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "rule_id": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule_id",
+          "severity",
+          "field",
+          "message"
+        ],
+        "type": "object"
+      },
+      "PreflightIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "fix_command": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "rule_id": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule_id",
+          "field",
+          "message"
+        ],
+        "type": "object"
+      },
+      "PreflightPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "suggested": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "suggested",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "PreflightReport": {
+        "additionalProperties": false,
+        "properties": {
+          "buyer_ref": {
+            "type": "string"
+          },
+          "buyer_ref_source": {
+            "type": "string"
+          },
+          "customer_id": {
+            "type": "string"
+          },
+          "error_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/PreflightFinding"
+            },
+            "type": "array"
+          },
+          "invoice_id": {
+            "type": "string"
+          },
+          "invoice_number": {
+            "type": "string"
+          },
+          "patches": {
+            "items": {
+              "$ref": "#/components/schemas/PreflightPatch"
+            },
+            "type": "array"
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "rounding_drift_cents": {
+            "type": "integer"
+          },
+          "warning_count": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ready",
+          "error_count",
+          "warning_count",
+          "findings",
+          "patches"
+        ],
+        "type": "object"
+      },
+      "Profile": {
+        "additionalProperties": false,
+        "properties": {
+          "country": {
+            "type": "string"
+          },
+          "customization_id": {
+            "type": "string"
+          },
+          "deprecated": {
+            "type": "boolean"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "french_siren_mode": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "mandate_year": {
+            "type": "integer"
+          },
+          "mustang_profile": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "output_type": {
+            "enum": [
+              "xml",
+              "pdf"
+            ],
+            "type": "string"
+          },
+          "profile_id": {
+            "type": "string"
+          },
+          "standard_version": {
+            "type": "string"
+          },
+          "syntax": {
+            "enum": [
+              "cii",
+              "ubl",
+              "ksef",
+              "fatturapa"
+            ],
+            "type": "string"
+          },
+          "validation_engine": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "syntax",
+          "customization_id",
+          "profile_id",
+          "output_type",
+          "filename",
+          "standard_version"
+        ],
+        "type": "object"
+      },
+      "ProfilesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "profiles": {
+            "items": {
+              "$ref": "#/components/schemas/Profile"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "profiles"
+        ],
+        "type": "object"
+      },
+      "PullRunView": {
+        "additionalProperties": false,
+        "properties": {
+          "bytes_pulled": {
+            "type": "integer"
+          },
+          "error_code": {
+            "type": "string"
+          },
+          "error_summary": {
+            "type": "string"
+          },
+          "files_listed": {
+            "type": "integer"
+          },
+          "files_pulled": {
+            "type": "integer"
+          },
+          "files_skipped": {
+            "type": "integer"
+          },
+          "finished_at": {
+            "type": "string"
+          },
+          "host_key_fingerprint": {
+            "type": "string"
+          },
+          "run_id": {
+            "type": "string"
+          },
+          "started_at": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "started_at",
+          "finished_at",
+          "status",
+          "files_listed",
+          "files_pulled",
+          "files_skipped",
+          "bytes_pulled"
+        ],
+        "type": "object"
+      },
+      "PullSourceView": {
+        "additionalProperties": false,
+        "properties": {
+          "algorithm": {
+            "type": "string"
+          },
+          "consecutive_auth_failures": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "delete_after_pull": {
+            "type": "boolean"
+          },
+          "egress_hostname": {
+            "type": "string"
+          },
+          "egress_ip": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "file_glob": {
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "inbox_id": {
+            "type": "string"
+          },
+          "key_fingerprint": {
+            "type": "string"
+          },
+          "max_file_bytes": {
+            "type": "integer"
+          },
+          "min_file_age_sec": {
+            "type": "integer"
+          },
+          "paused_reason": {
+            "type": "string"
+          },
+          "pending_key_fingerprint": {
+            "type": "string"
+          },
+          "pending_protection_level": {
+            "type": "string"
+          },
+          "pending_public_key_openssh": {
+            "type": "string"
+          },
+          "pinned_host_keys": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "poll_interval_sec": {
+            "type": "integer"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "protection_level": {
+            "type": "string"
+          },
+          "public_key_openssh": {
+            "type": "string"
+          },
+          "recent_runs": {
+            "items": {
+              "$ref": "#/components/schemas/PullRunView"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "remote_dir": {
+            "type": "string"
+          },
+          "service_id": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "watermark_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source_id",
+          "service_id",
+          "tenant_id",
+          "inbox_id",
+          "host",
+          "port",
+          "username",
+          "remote_dir",
+          "file_glob",
+          "algorithm",
+          "protection_level",
+          "public_key_openssh",
+          "key_fingerprint",
+          "pinned_host_keys",
+          "poll_interval_sec",
+          "min_file_age_sec",
+          "delete_after_pull",
+          "max_file_bytes",
+          "enabled",
+          "consecutive_auth_failures",
+          "egress_ip",
+          "egress_hostname",
+          "watermark_count",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "Receipt": {
+        "additionalProperties": false,
+        "properties": {
+          "ack_timestamp_unix": {
+            "type": "integer"
+          },
+          "algorithm": {
+            "type": "string"
+          },
+          "document_type": {
+            "type": "string"
+          },
+          "external_ref": {
+            "type": "string"
+          },
+          "issued_at": {
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "payload_bytes": {
+            "type": "integer"
+          },
+          "payload_sha256": {
+            "type": "string"
+          },
+          "protocol": {
+            "type": "string"
+          },
+          "public_key_b64": {
+            "type": "string"
+          },
+          "receipt_id": {
+            "type": "string"
+          },
+          "schema": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "signature_b64": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "service",
+          "receipt_id",
+          "key_id",
+          "algorithm",
+          "issued_at",
+          "ack_timestamp_unix",
+          "payload_sha256",
+          "payload_bytes",
+          "protocol",
+          "status",
+          "public_key_b64",
+          "signature_b64"
+        ],
+        "type": "object"
+      },
+      "ReceiptIssueRequest": {
+        "properties": {
+          "document_type": {
+            "type": "string"
+          },
+          "external_ref": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "string"
+          },
+          "payload_bytes": {
+            "type": "integer"
+          },
+          "payload_sha256": {
+            "type": "string"
+          },
+          "protocol": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ReceiptKeySet": {
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptPublicKey"
+            },
+            "type": "array"
+          },
+          "schema": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "service",
+          "keys"
+        ],
+        "type": "object"
+      },
+      "ReceiptPublicKey": {
+        "additionalProperties": false,
+        "properties": {
+          "algorithm": {
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "public_key_b64": {
+            "type": "string"
+          },
+          "public_key_hex": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key_id",
+          "algorithm",
+          "public_key_b64",
+          "public_key_hex",
+          "status"
+        ],
+        "type": "object"
+      },
+      "ReceiptVerifyRequest": {
+        "properties": {
+          "payload": {
+            "type": "string"
+          },
+          "payload_sha256": {
+            "type": "string"
+          },
+          "receipt": {
+            "$ref": "#/components/schemas/Receipt"
+          }
+        },
+        "required": [
+          "receipt"
+        ],
+        "type": "object"
+      },
+      "ReceiptVerifyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "issued_at": {
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "payload_match": {
+            "type": "boolean"
+          },
+          "payload_sha256": {
+            "type": "string"
+          },
+          "receipt_id": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "trusted_issuer": {
+            "type": "boolean"
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid",
+          "trusted_issuer"
+        ],
+        "type": "object"
+      },
+      "RenderRequest": {
+        "properties": {
+          "invoice": {
+            "type": "object"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "provider": {
+            "enum": [
+              "stripe",
+              "paddle",
+              "chargebee",
+              "shopify",
+              "xero",
+              "quickbooks"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "RenderResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "content_type": {
+            "enum": [
+              "application/pdf",
+              "application/xml"
+            ],
+            "type": "string"
+          },
+          "document_b64": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "duration_ms": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/RuleIssue"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "filename": {
+            "type": "string"
+          },
+          "kosit_acceptable": {
+            "type": "boolean"
+          },
+          "kosit_report_html": {
+            "type": "string"
+          },
+          "kosit_status": {
+            "enum": [
+              "ACCEPT",
+              "REJECT"
+            ],
+            "type": "string"
+          },
+          "pdf_valid": {
+            "type": "boolean"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "reconciliation_notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "vat_drift_warning": {
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/RuleIssue"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "watermarked": {
+            "type": "boolean"
+          },
+          "xml": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "profile",
+          "filename",
+          "content_type",
+          "document_b64",
+          "xml",
+          "watermarked",
+          "kosit_status",
+          "kosit_acceptable",
+          "kosit_report_html",
+          "reconciliation_notes",
+          "vat_drift_warning",
+          "errors",
+          "warnings",
+          "duration_ms"
+        ],
+        "type": "object"
+      },
+      "ReplayResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "duration_ms": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "kosit_status": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "stripe_invoice_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "stripe_invoice_id",
+          "kosit_status",
+          "duration_ms"
+        ],
+        "type": "object"
+      },
+      "RuleIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "location": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "rule_id": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule_id",
+          "severity",
+          "message"
+        ],
+        "type": "object"
+      },
+      "SFTPErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "error": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "error_code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      },
+      "SFTPInboxCreateRequest": {
+        "properties": {
+          "allowed_cidrs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "error_webhook_url": {
+            "type": "string"
+          },
+          "hold_temp_files": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string"
+          },
+          "password_auth_disabled": {
+            "type": "boolean"
+          },
+          "public_keys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "reject_empty_files": {
+            "type": "boolean"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "strict": {
+            "type": "boolean"
+          },
+          "sync_reject_invalid": {
+            "type": "boolean"
+          },
+          "username": {
+            "type": "string"
+          },
+          "validate_kosit": {
+            "type": "boolean"
+          },
+          "webhook_secret": {
+            "type": "string"
+          },
+          "webhook_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_url"
+        ],
+        "type": "object"
+      },
+      "SFTPInboxCreateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "inbox": {
+            "$ref": "#/components/schemas/SFTPInboxView"
+          },
+          "password": {
+            "type": "string"
+          },
+          "sftp_host": {
+            "type": "string"
+          },
+          "webhook_secret": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "inbox",
+          "sftp_host",
+          "password",
+          "webhook_secret"
+        ],
+        "type": "object"
+      },
+      "SFTPInboxDeleteResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          },
+          "inbox_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deleted",
+          "inbox_id"
+        ],
+        "type": "object"
+      },
+      "SFTPInboxListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "inboxes": {
+            "items": {
+              "$ref": "#/components/schemas/SFTPInboxView"
+            },
+            "type": "array"
+          },
+          "sftp_host": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "inboxes",
+          "sftp_host"
+        ],
+        "type": "object"
+      },
+      "SFTPInboxPatchRequest": {
+        "properties": {
+          "allowed_cidrs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "error_webhook_url": {
+            "type": "string"
+          },
+          "hold_temp_files": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string"
+          },
+          "password_auth_disabled": {
+            "type": "boolean"
+          },
+          "reject_empty_files": {
+            "type": "boolean"
+          },
+          "strict": {
+            "type": "boolean"
+          },
+          "sync_reject_invalid": {
+            "type": "boolean"
+          },
+          "validate_kosit": {
+            "type": "boolean"
+          },
+          "webhook_secret": {
+            "type": "string"
+          },
+          "webhook_url": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SFTPInboxSingleResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "inbox": {
+            "$ref": "#/components/schemas/SFTPInboxView"
+          }
+        },
+        "required": [
+          "inbox"
+        ],
+        "type": "object"
+      },
+      "SFTPInboxView": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed_cidrs": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "auth_epoch": {
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "error_webhook_url": {
+            "type": "string"
+          },
+          "hold_temp_files": {
+            "type": "boolean"
+          },
+          "inbox_id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "password_auth_disabled": {
+            "type": "boolean"
+          },
+          "public_keys": {
+            "items": {
+              "$ref": "#/components/schemas/SFTPPublicKey"
+            },
+            "type": "array"
+          },
+          "reject_empty_files": {
+            "type": "boolean"
+          },
+          "secret_hint": {
+            "type": "string"
+          },
+          "sftp_host": {
+            "type": "string"
+          },
+          "strict": {
+            "type": "boolean"
+          },
+          "sync_reject_invalid": {
+            "type": "boolean"
+          },
+          "tenant_id": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "validate_kosit": {
+            "type": "boolean"
+          },
+          "webhook_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "inbox_id",
+          "tenant_id",
+          "username",
+          "public_keys",
+          "webhook_url",
+          "validate_kosit",
+          "auth_epoch",
+          "created_at",
+          "updated_at",
+          "sftp_host"
+        ],
+        "type": "object"
+      },
+      "SFTPPublicKey": {
+        "additionalProperties": false,
+        "properties": {
+          "algorithm": {
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "fingerprint_sha256": {
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "public_key_b64": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key_id",
+          "algorithm",
+          "fingerprint_sha256",
+          "public_key_b64",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "SFTPPublicKeyCreateRequest": {
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "public_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "public_key"
+        ],
+        "type": "object"
+      },
+      "SFTPPublicKeyCreateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "inbox": {
+            "$ref": "#/components/schemas/SFTPInboxView"
+          },
+          "key": {
+            "$ref": "#/components/schemas/SFTPPublicKey"
+          }
+        },
+        "required": [
+          "key",
+          "inbox"
+        ],
+        "type": "object"
+      },
+      "SFTPPublicKeyDeleteResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          },
+          "inbox": {
+            "$ref": "#/components/schemas/SFTPInboxView"
+          },
+          "key_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deleted",
+          "key_id",
+          "inbox"
+        ],
+        "type": "object"
+      },
+      "SFTPPullPauseResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "type": "object"
+      },
+      "SFTPPullPollNowResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "run": {
+            "$ref": "#/components/schemas/PullRunView"
+          }
+        },
+        "required": [
+          "ok",
+          "run"
+        ],
+        "type": "object"
+      },
+      "SFTPPullProbeRequest": {
+        "properties": {
+          "host": {
+            "type": "string"
+          },
+          "port": {
+            "maximum": 65535,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "host"
+        ],
+        "type": "object"
+      },
+      "SFTPPullProbeResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "fingerprints": {
+            "items": {
+              "$ref": "#/components/schemas/HostKeyFingerprint"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "fingerprints"
+        ],
+        "type": "object"
+      },
+      "SFTPPullPromoteKeyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "key_fingerprint": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "protection_level": {
+            "type": "string"
+          },
+          "public_key_openssh": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "source_id",
+          "public_key_openssh",
+          "key_fingerprint",
+          "protection_level"
+        ],
+        "type": "object"
+      },
+      "SFTPPullRotateKeyRequest": {
+        "properties": {
+          "protection_level": {
+            "enum": [
+              "SOFTWARE",
+              "HSM"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SFTPPullRotateKeyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "active_key_fingerprint": {
+            "type": "string"
+          },
+          "active_protection_level": {
+            "type": "string"
+          },
+          "active_public_key_openssh": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "pending_key_fingerprint": {
+            "type": "string"
+          },
+          "pending_protection_level": {
+            "type": "string"
+          },
+          "pending_public_key_openssh": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "source_id",
+          "active_public_key_openssh",
+          "active_key_fingerprint",
+          "active_protection_level",
+          "pending_public_key_openssh",
+          "pending_key_fingerprint",
+          "pending_protection_level"
+        ],
+        "type": "object"
+      },
+      "SFTPPullSourceCreateRequest": {
+        "properties": {
+          "alert_email": {
+            "type": "string"
+          },
+          "algorithm": {
+            "type": "string"
+          },
+          "delete_after_pull": {
+            "type": "boolean"
+          },
+          "file_glob": {
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "inbox_id": {
+            "type": "string"
+          },
+          "max_file_bytes": {
+            "type": "integer"
+          },
+          "min_file_age_sec": {
+            "type": "integer"
+          },
+          "pinned_host_keys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "poll_interval_sec": {
+            "type": "integer"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "protection_level": {
+            "enum": [
+              "SOFTWARE",
+              "HSM"
+            ],
+            "type": "string"
+          },
+          "remote_dir": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "inbox_id",
+          "host",
+          "username",
+          "pinned_host_keys"
+        ],
+        "type": "object"
+      },
+      "SFTPPullSourceCreateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "algorithm": {
+            "type": "string"
+          },
+          "egress_hostname": {
+            "type": "string"
+          },
+          "egress_ip": {
+            "type": "string"
+          },
+          "key_fingerprint": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "protection_level": {
+            "type": "string"
+          },
+          "public_key_openssh": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "source_id",
+          "public_key_openssh",
+          "key_fingerprint",
+          "algorithm",
+          "protection_level",
+          "egress_ip",
+          "egress_hostname"
+        ],
+        "type": "object"
+      },
+      "SFTPPullSourceGetResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "source": {
+            "$ref": "#/components/schemas/PullSourceView"
+          }
+        },
+        "required": [
+          "ok",
+          "source"
+        ],
+        "type": "object"
+      },
+      "SFTPPullSourceListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "effective_max_sources": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "extra_pull_keys": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "hsm_keys_limit": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "included_sources": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "min_poll_interval_sec": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/PullSourceView"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ok",
+          "sources",
+          "included_sources",
+          "extra_pull_keys",
+          "effective_max_sources",
+          "hsm_keys_limit",
+          "min_poll_interval_sec"
+        ],
+        "type": "object"
+      },
+      "SFTPPullSourcePatchRequest": {
+        "properties": {
+          "delete_after_pull": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "file_glob": {
+            "type": "string"
+          },
+          "inbox_id": {
+            "type": "string"
+          },
+          "max_file_bytes": {
+            "type": "integer"
+          },
+          "min_file_age_sec": {
+            "type": "integer"
+          },
+          "pinned_host_keys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "poll_interval_sec": {
+            "type": "integer"
+          },
+          "remote_dir": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SFTPPushRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "atomic_rename": {
+            "type": "boolean"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "string"
+          },
+          "payload_base64": {
+            "type": "string"
+          },
+          "pinned_host_keys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "port": {
+            "maximum": 65535,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "private_key_pem": {
+            "type": "string"
+          },
+          "remote_dir": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "remote_dir",
+          "filename"
+        ],
+        "type": "object"
+      },
+      "SFTPPushResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "bytes_written": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "duration_ms": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "egress_hostname": {
+            "type": "string"
+          },
+          "egress_ip": {
+            "type": "string"
+          },
+          "host_key_fingerprint": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "remote_path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "remote_path",
+          "bytes_written",
+          "sha256",
+          "host_key_fingerprint",
+          "egress_ip",
+          "egress_hostname",
+          "duration_ms"
+        ],
+        "type": "object"
+      },
+      "SFTPRotatePasswordResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "inbox": {
+            "$ref": "#/components/schemas/SFTPInboxView"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "password",
+          "inbox"
+        ],
+        "type": "object"
+      },
+      "SandboxDiffPreflightRejectResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/RuleIssue"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "kosit_acceptable": {
+            "const": false,
+            "type": "boolean"
+          },
+          "kosit_status": {
+            "const": "REJECT",
+            "type": "string"
+          },
+          "preflight": {
+            "$ref": "#/components/schemas/PreflightReport"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/RuleIssue"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "profile",
+          "kosit_status",
+          "kosit_acceptable",
+          "preflight",
+          "errors",
+          "warnings"
+        ],
+        "type": "object"
+      },
+      "SandboxDiffResponse": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SandboxDiffValidatedResponse"
+          },
+          {
+            "$ref": "#/components/schemas/SandboxDiffPreflightRejectResponse"
+          }
+        ]
+      },
+      "SandboxDiffValidatedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "duration_ms": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/RuleIssue"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "kosit_acceptable": {
+            "type": "boolean"
+          },
+          "kosit_status": {
+            "enum": [
+              "ACCEPT",
+              "REJECT"
+            ],
+            "type": "string"
+          },
+          "preflight": {
+            "$ref": "#/components/schemas/PreflightReport"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "profile_name": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "reconciliation_notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "report_html": {
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/RuleIssue"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "xml": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "profile",
+          "profile_name",
+          "kosit_status",
+          "kosit_acceptable",
+          "preflight",
+          "xml",
+          "errors",
+          "warnings",
+          "report_html",
+          "reconciliation_notes",
+          "duration_ms"
+        ],
+        "type": "object"
+      },
+      "SellerProfile": {
+        "additionalProperties": false,
+        "properties": {
+          "address_line2": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "creditor_id": {
+            "type": "string"
+          },
+          "exemption_text": {
+            "type": "string"
+          },
+          "kleinunternehmer": {
+            "type": "boolean"
+          },
+          "legal_name": {
+            "type": "string"
+          },
+          "postal_code": {
+            "type": "string"
+          },
+          "registration_id": {
+            "type": "string"
+          },
+          "seller_bic": {
+            "type": "string"
+          },
+          "seller_contact_name": {
+            "type": "string"
+          },
+          "seller_email": {
+            "type": "string"
+          },
+          "seller_iban": {
+            "type": "string"
+          },
+          "seller_phone": {
+            "type": "string"
+          },
+          "seller_tax_number": {
+            "type": "string"
+          },
+          "seller_vat_id": {
+            "type": "string"
+          },
+          "street": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "trading_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "legal_name",
+          "street",
+          "city",
+          "postal_code",
+          "country",
+          "seller_contact_name",
+          "seller_phone",
+          "seller_email"
+        ],
+        "type": "object"
+      },
+      "SignupClosedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "const": "signups_closed",
+            "type": "string"
+          },
+          "error": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "headline": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "ok": {
+            "const": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "code",
+          "error",
+          "headline",
+          "message"
+        ],
+        "type": "object"
+      },
+      "Tenant": {
+        "additionalProperties": false,
+        "properties": {
+          "archive_bucket": {
+            "type": "string"
+          },
+          "archive_endpoint": {
+            "type": "string"
+          },
+          "archive_prefix": {
+            "type": "string"
+          },
+          "archive_provider": {
+            "type": "string"
+          },
+          "archive_region": {
+            "type": "string"
+          },
+          "billing_interval": {
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "current_period_usage": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "datev_chart": {
+            "type": "string"
+          },
+          "default_profile": {
+            "type": "string"
+          },
+          "delivery_mode": {
+            "type": "string"
+          },
+          "delivery_target": {
+            "type": "string"
+          },
+          "email_dispatch_bcc": {
+            "type": "string"
+          },
+          "email_dispatch_enabled": {
+            "type": "boolean"
+          },
+          "email_hash": {
+            "type": "string"
+          },
+          "hard_invoice_cap": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "include_datev_export": {
+            "type": "boolean"
+          },
+          "issue_on": {
+            "type": "string"
+          },
+          "monthly_quota": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "overage_usage": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "peppol_ap_url": {
+            "type": "string"
+          },
+          "peppol_sender_id": {
+            "type": "string"
+          },
+          "period_month": {
+            "type": "string"
+          },
+          "plan": {
+            "enum": [
+              "sandbox",
+              "starter_19",
+              "growth_49",
+              "scale_149"
+            ],
+            "type": "string"
+          },
+          "reject_http_status": {
+            "type": "integer"
+          },
+          "seller_profile": {
+            "$ref": "#/components/schemas/SellerProfile"
+          },
+          "sftp_pull_extra_keys": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "sftp_pull_hsm_keys": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "stripe_customer_id": {
+            "type": "string"
+          },
+          "stripe_subscription_id": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "void_type_code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "email_hash",
+          "plan",
+          "status",
+          "monthly_quota",
+          "current_period_usage",
+          "overage_usage",
+          "hard_invoice_cap",
+          "seller_profile",
+          "delivery_mode",
+          "reject_http_status",
+          "default_profile",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "TenantBillingSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "billing_interval": {
+            "enum": [
+              "",
+              "monthly",
+              "annual"
+            ],
+            "type": "string"
+          },
+          "current_period_usage": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "hard_invoice_cap": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "metered_overage_enabled": {
+            "type": "boolean"
+          },
+          "monthly_quota": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "overage_rate_millicents": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "overage_usage": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "period_month": {
+            "type": "string"
+          },
+          "plan": {
+            "enum": [
+              "sandbox",
+              "starter_19",
+              "growth_49",
+              "scale_149"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan",
+          "billing_interval",
+          "period_month",
+          "monthly_quota",
+          "current_period_usage",
+          "overage_usage",
+          "overage_rate_millicents",
+          "hard_invoice_cap",
+          "metered_overage_enabled"
+        ],
+        "type": "object"
+      },
+      "TenantInvoicesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "invoices": {
+            "items": {
+              "$ref": "#/components/schemas/ConversionRecord"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "invoices"
+        ],
+        "type": "object"
+      },
+      "TenantKeyCreateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "api_key": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "key_hash": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "prefix": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "api_key",
+          "prefix",
+          "key_hash"
+        ],
+        "type": "object"
+      },
+      "TenantKeyRevokeResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "key_hash": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "revoked": {
+            "const": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "revoked",
+          "key_hash"
+        ],
+        "type": "object"
+      },
+      "TenantMeResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "api_keys": {
+            "items": {
+              "$ref": "#/components/schemas/APIKey"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "billing": {
+            "$ref": "#/components/schemas/TenantBillingSummary"
+          },
+          "has_archive_credentials": {
+            "type": "boolean"
+          },
+          "has_outbound_webhook_secret": {
+            "type": "boolean"
+          },
+          "has_peppol_ap_token": {
+            "type": "boolean"
+          },
+          "has_stripe_restricted_key": {
+            "type": "boolean"
+          },
+          "issue_on": {
+            "enum": [
+              "auto",
+              "finalized",
+              "paid"
+            ],
+            "type": "string"
+          },
+          "missing_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "profile_complete": {
+            "type": "boolean"
+          },
+          "tenant": {
+            "$ref": "#/components/schemas/Tenant"
+          },
+          "void_type_code": {
+            "enum": [
+              "381",
+              "384"
+            ],
+            "type": "string"
+          },
+          "webhook_endpoints": {
+            "items": {
+              "$ref": "#/components/schemas/MaskedWebhookEndpoint"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "tenant",
+          "profile_complete",
+          "missing_fields",
+          "has_stripe_restricted_key",
+          "issue_on",
+          "void_type_code",
+          "billing",
+          "api_keys",
+          "webhook_endpoints"
+        ],
+        "type": "object"
+      },
+      "TenantProfileSaveResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "has_archive_credentials": {
+            "type": "boolean"
+          },
+          "has_outbound_webhook_secret": {
+            "type": "boolean"
+          },
+          "has_peppol_ap_token": {
+            "type": "boolean"
+          },
+          "has_stripe_restricted_key": {
+            "type": "boolean"
+          },
+          "missing_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "outbound_webhook_secret": {
+            "type": "string"
+          },
+          "profile_complete": {
+            "type": "boolean"
+          },
+          "saved": {
+            "const": true,
+            "type": "boolean"
+          },
+          "tenant": {
+            "$ref": "#/components/schemas/Tenant"
+          }
+        },
+        "required": [
+          "saved",
+          "tenant",
+          "profile_complete",
+          "missing_fields",
+          "has_stripe_restricted_key"
+        ],
+        "type": "object"
+      },
+      "TenantProfileUpdateRequest": {
+        "properties": {
+          "archive_bucket": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "archive_credentials": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "archive_endpoint": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "archive_prefix": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "archive_provider": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "archive_region": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "datev_chart": {
+            "type": "string"
+          },
+          "default_profile": {
+            "type": "string"
+          },
+          "delivery_mode": {
+            "type": "string"
+          },
+          "delivery_target": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email_dispatch_bcc": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email_dispatch_enabled": {
+            "type": "boolean"
+          },
+          "hard_invoice_cap": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "include_datev_export": {
+            "type": "boolean"
+          },
+          "issue_on": {
+            "enum": [
+              "auto",
+              "finalized",
+              "paid"
+            ],
+            "type": "string"
+          },
+          "peppol_ap_token": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "peppol_ap_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "peppol_sender_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reject_http_status": {
+            "enum": [
+              200,
+              422
+            ],
+            "type": "integer"
+          },
+          "rotate_outbound_webhook_secret": {
+            "type": "boolean"
+          },
+          "seller_profile": {
+            "$ref": "#/components/schemas/SellerProfile"
+          },
+          "stripe_restricted_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "void_type_code": {
+            "enum": [
+              "381",
+              "384"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ValidationResult": {
+        "additionalProperties": false,
+        "properties": {
+          "acceptable": {
+            "type": "boolean"
+          },
+          "duration_ms": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/RuleIssue"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "recommendation": {
+            "enum": [
+              "ACCEPT",
+              "REJECT",
+              "UNDEFINED"
+            ],
+            "type": "string"
+          },
+          "report_html": {
+            "type": "string"
+          },
+          "schema_valid": {
+            "type": "boolean"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/RuleIssue"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "acceptable",
+          "recommendation",
+          "schema_valid",
+          "duration_ms",
+          "errors",
+          "warnings",
+          "report_html"
+        ],
+        "type": "object"
+      },
+      "WebhookEndpointCreateRequest": {
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "stripe_whsec": {
+            "type": "string"
+          },
+          "webhook_secret": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "WebhookEndpointCreateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "endpoint_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "webhook_url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "endpoint_id",
+          "webhook_url"
+        ],
+        "type": "object"
+      },
+      "WebhookEndpointDeleteResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "deleted": {
+            "const": true,
+            "type": "boolean"
+          },
+          "endpoint_id": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "deleted",
+          "endpoint_id"
+        ],
+        "type": "object"
+      },
+      "WebhookProcessResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "duration_ms": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "kosit_status": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "stripe_invoice_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "cookieAuth": {
+        "in": "cookie",
+        "name": "zh_session",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "description": "Stateless Stripe-to-ZUGFeRD 2.5.2 / Factur-X 1.09 / XRechnung 3.0.2 EN16931 PDF/A-3b and XML rendering API.",
+    "title": "ZugHook API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/.well-known/receipt-keys.json": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptKeySet"
+                }
+              }
+            },
+            "description": "Ed25519 public verification keys"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "GET required"
+          }
+        },
+        "security": [],
+        "summary": "List published Ed25519 proof-of-receipt verification keys"
+      }
+    },
+    "/healthz": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthzResponse"
+                }
+              }
+            },
+            "description": "Service and KoSIT worker health status"
+          }
+        },
+        "summary": "Liveness and KoSIT sidecar health status"
+      }
+    },
+    "/v1/auth/magic-link": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MagicLinkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MagicLinkResponse"
+                }
+              }
+            },
+            "description": "Magic link dispatched"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid email address"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupClosedResponse"
+                }
+              }
+            },
+            "description": "Signups are currently closed for new accounts"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Magic-link rate limit exceeded"
+          }
+        },
+        "summary": "Request a one-time portal login magic link via email"
+      }
+    },
+    "/v1/auth/verify": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            },
+            "description": "HTML confirmation form for completing magic-link sign-in",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Referrer-Policy": {
+                "required": true,
+                "schema": {
+                  "const": "same-origin",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Missing magic-link token"
+          },
+          "405": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          }
+        },
+        "summary": "Render the CSRF-safe magic-link sign-in confirmation page"
+      },
+      "post": {
+        "responses": {
+          "302": {
+            "description": "Session cookie issued and redirected to /app",
+            "headers": {
+              "Location": {
+                "required": true,
+                "schema": {
+                  "const": "/app",
+                  "type": "string"
+                }
+              },
+              "Set-Cookie": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Missing magic-link token"
+          },
+          "401": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Magic link expired or already used"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Cross-origin session request rejected"
+          },
+          "405": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          }
+        },
+        "summary": "Consume a magic-link token and issue an HttpOnly zh_session cookie"
+      }
+    },
+    "/v1/billing/checkout": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "plan",
+            "required": false,
+            "schema": {
+              "enum": [
+                "starter",
+                "starter_19",
+                "growth",
+                "growth_49",
+                "scale",
+                "scale_149"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "interval",
+            "required": false,
+            "schema": {
+              "enum": [
+                "monthly",
+                "annual"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirect to Stripe Checkout session or configured checkout URL",
+            "headers": {
+              "Location": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "303": {
+            "description": "Redirect to waitlist banner when signups are closed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Location": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid plan or billing interval"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupClosedResponse"
+                }
+              }
+            },
+            "description": "Signups are currently closed (JSON Accept header)"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Failed to create Stripe Checkout session"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Requested billing interval is not configured"
+          }
+        },
+        "summary": "Redirect to Stripe Checkout for a paid plan"
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutRequest"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutRedirectResponse"
+                }
+              }
+            },
+            "description": "Stripe Checkout session URL"
+          },
+          "302": {
+            "description": "Redirect to Stripe Checkout session (form submission)",
+            "headers": {
+              "Location": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "303": {
+            "description": "Redirect when signups are closed (non-JSON form submission)",
+            "headers": {
+              "Location": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid plan or billing interval"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SignupClosedResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Signups closed or cross-origin session request rejected"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Failed to create Stripe Checkout session"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Requested billing interval is not configured"
+          }
+        },
+        "summary": "Create a Stripe Checkout URL (JSON) or redirect (form POST)"
+      }
+    },
+    "/v1/billing/portal": {
+      "get": {
+        "responses": {
+          "302": {
+            "description": "Redirect to Stripe Billing Portal or portal fallback",
+            "headers": {
+              "Location": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Failed to create Stripe Billing Portal session"
+          }
+        },
+        "summary": "Redirect to the Stripe Customer Billing Portal"
+      },
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalRedirectResponse"
+                }
+              }
+            },
+            "description": "Stripe Billing Portal session URL"
+          },
+          "302": {
+            "description": "Redirect to Stripe Billing Portal (form submission)",
+            "headers": {
+              "Location": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Cross-origin session request rejected"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Failed to create Stripe Billing Portal session"
+          }
+        },
+        "summary": "Create a Stripe Customer Billing Portal URL (JSON) or redirect (form POST)"
+      }
+    },
+    "/v1/billing/stripe-webhook": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingOutcome"
+                }
+              }
+            },
+            "description": "Billing webhook processed or ignored"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid Stripe signature or malformed webhook payload"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          }
+        },
+        "summary": "Receive ZugHook Stripe subscription and billing lifecycle webhooks"
+      }
+    },
+    "/v1/export/datev": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DATEVExportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DATEVExportResponse"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DATEV export JSON or CSV download (?download=csv)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Malformed request body"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Subscription is not active"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Payload exceeds body size limit"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid invoice or XML payload"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Export DATEV EXTF v700 CSV and XML-Schnittstelle online v6.0 for an authenticated tenant"
+      }
+    },
+    "/v1/hooks/stripe/{endpoint_id}": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "endpoint_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookProcessResponse"
+                }
+              }
+            },
+            "description": "Webhook processed, ignored, or rejected (when reject_http_status=200)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/WebhookProcessResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Unreadable webhook body or malformed Stripe event"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookProcessResponse"
+                }
+              }
+            },
+            "description": "Invalid Stripe-Signature header"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookProcessResponse"
+                }
+              }
+            },
+            "description": "Tenant subscription is not active"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/WebhookProcessResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Webhook endpoint or tenant not found"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookProcessResponse"
+                }
+              }
+            },
+            "description": "Invoice rejected during preflight or KoSIT validation (when reject_http_status=422)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookProcessResponse"
+                }
+              }
+            },
+            "description": "Monthly invoice quota exceeded"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookProcessResponse"
+                }
+              }
+            },
+            "description": "Internal secret decryption, ledger, or quota failure"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookProcessResponse"
+                }
+              }
+            },
+            "description": "KoSIT worker, PDF/A-3 conformance, or outbound webhook delivery failure"
+          }
+        },
+        "summary": "Ingest signed Stripe invoice or credit note webhook events for a tenant endpoint"
+      }
+    },
+    "/v1/hooks/{provider}/{endpoint_id}": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "provider",
+            "required": true,
+            "schema": {
+              "enum": [
+                "paddle",
+                "chargebee",
+                "shopify",
+                "xero",
+                "quickbooks"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "endpoint_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookProcessResponse"
+                }
+              }
+            },
+            "description": "Webhook processed, ignored, or rejected (when reject_http_status=200)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/WebhookProcessResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Unreadable webhook body or malformed event"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookProcessResponse"
+                }
+              }
+            },
+            "description": "Invalid provider webhook signature"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookProcessResponse"
+                }
+              }
+            },
+            "description": "Tenant subscription is not active"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/WebhookProcessResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Webhook endpoint not found or provider mismatch"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookProcessResponse"
+                }
+              }
+            },
+            "description": "Invoice rejected during preflight or validation (when reject_http_status=422)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookProcessResponse"
+                }
+              }
+            },
+            "description": "Monthly invoice quota exceeded"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookProcessResponse"
+                }
+              }
+            },
+            "description": "Internal secret decryption, ledger, or quota failure"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookProcessResponse"
+                }
+              }
+            },
+            "description": "KoSIT worker, PDF/A-3 conformance, or outbound webhook delivery failure"
+          }
+        },
+        "summary": "Ingest signed non-Stripe billing webhooks (paddle, chargebee, shopify, xero, quickbooks) for a tenant endpoint"
+      }
+    },
+    "/v1/parse": {
+      "post": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "filename",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "webhook_url",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "validate",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_xml",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InboundJSONRequest"
+              }
+            },
+            "application/pdf": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/xml": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboundResultResponse"
+                }
+              }
+            },
+            "description": "Parsed canonical invoice JSON and optional KoSIT verdict"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Malformed payload or invalid webhook_url"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Subscription inactive"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "POST required"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Payload exceeds 16 MiB limit"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid XML, webhook loop detected, or missing embedded attachment"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Quota or rate limit exceeded"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "KoSIT worker unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Extract embedded XML (if PDF/A-3) and parse CII/UBL into canonical zughook.invoice/v1 int64 JSON with optional webhook forwarding"
+      }
+    },
+    "/v1/profiles": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfilesResponse"
+                }
+              }
+            },
+            "description": "Supported profile metadata"
+          }
+        },
+        "summary": "List supported e-invoice profiles (EN16931, XRechnung 3.0.2, ZUGFeRD 2.5.2, Factur-X 1.09)"
+      }
+    },
+    "/v1/receipts/issue": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptIssueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            },
+            "description": "Signed Ed25519 receipt certificate"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid receipt issue request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "POST required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Issue a signed isomerica.receipt/v1 Ed25519 proof-of-receipt certificate"
+      }
+    },
+    "/v1/receipts/verify": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptVerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptVerifyResponse"
+                }
+              }
+            },
+            "description": "Receipt verification result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid verify request"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "POST required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          }
+        },
+        "security": [],
+        "summary": "Verify an isomerica.receipt/v1 Ed25519 signature and optional payload digest"
+      }
+    },
+    "/v1/render": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RenderResponse"
+                }
+              }
+            },
+            "description": "Rendered PDF/A-3b or XML document envelope"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Malformed request body or unsupported profile"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Subscription is not active"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Payload exceeds body size limit"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreflightErrorResponse"
+                }
+              }
+            },
+            "description": "Incomplete seller_profile or EN16931 preflight error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Monthly invoice quota or hard cap exceeded"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal quota check failure"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "KoSIT or PDF/A-3 worker unavailable or conformance check failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Render ZUGFeRD 2.5.2 PDF/A-3b or XRechnung 3.0.2 XML from a Stripe invoice payload"
+      }
+    },
+    "/v1/sandbox/datev": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DATEVExportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DATEVExportResponse"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "DATEV export JSON or CSV download (?download=csv)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Malformed request body"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Payload exceeds body size limit"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid invoice or XML payload"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sandbox DATEV rate limit exceeded"
+          }
+        },
+        "security": [],
+        "summary": "Export DATEV EXTF v700 CSV and XML-Schnittstelle online v6.0 in sandbox mode"
+      }
+    },
+    "/v1/sandbox/diff": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxDiffResponse"
+                }
+              }
+            },
+            "description": "Diff and validation report"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Malformed request body, invalid Stripe JSON, or unknown profile"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Payload exceeds body size limit"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sandbox diff rate limit exceeded"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "KoSIT validator unavailable"
+          }
+        },
+        "summary": "Inspect tax-inclusive rounding and EN16931 field mapping in sandbox mode"
+      }
+    },
+    "/v1/sandbox/render": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RenderResponse"
+                }
+              }
+            },
+            "description": "Watermarked PDF/A-3b or XML preview envelope"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Malformed request body or unsupported profile"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Payload exceeds body size limit"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreflightErrorResponse"
+                }
+              }
+            },
+            "description": "EN16931 preflight error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sandbox rate limit exceeded"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "KoSIT or PDF/A-3 worker unavailable or conformance check failed"
+          }
+        },
+        "summary": "Render a watermarked Sandbox ZUGFeRD 2.5.2 PDF/A-3b or XRechnung 3.0.2 XML preview"
+      }
+    },
+    "/v1/sandbox/validate": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InboundJSONRequest"
+              }
+            },
+            "application/pdf": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/xml": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboundResultResponse"
+                }
+              }
+            },
+            "description": "Validation and parsed zughook.invoice/v1 result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Malformed PDF/XML or request body"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "POST required"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Payload exceeds 4 MiB limit"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No embedded XML in PDF or invalid XML"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "KoSIT worker unavailable"
+          }
+        },
+        "security": [],
+        "summary": "Validate ZUGFeRD PDF/A-3 or XRechnung/Factur-X XML in sandbox mode (max 4 MiB, rate-limited by IP)"
+      }
+    },
+    "/v1/sftp/inboxes": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPInboxListResponse"
+                }
+              }
+            },
+            "description": "Inbox list"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Subscription inactive"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Paid plan required"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "SFTP intake unconfigured"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "List paid-tier push-only SFTP intake inboxes (sftp.zughook.dev)"
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SFTPInboxCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPInboxCreateResponse"
+                }
+              }
+            },
+            "description": "Inbox created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid SFTP inbox configuration"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Subscription inactive"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Paid plan required"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Username taken or max inboxes reached"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "SFTP intake unconfigured"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Create a push-only SFTP intake inbox (zug_*)"
+      }
+    },
+    "/v1/sftp/inboxes/{inbox_id}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inbox_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPInboxDeleteResponse"
+                }
+              }
+            },
+            "description": "SFTP inbox deleted"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Inbox not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Inbox bound to managed SFTP pull sources"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Delete a push-only SFTP intake inbox"
+      },
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inbox_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPInboxSingleResponse"
+                }
+              }
+            },
+            "description": "SFTP inbox details"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Paid plan required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Inbox not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get a push-only SFTP intake inbox"
+      },
+      "patch": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inbox_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SFTPInboxPatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPInboxSingleResponse"
+                }
+              }
+            },
+            "description": "Updated SFTP inbox"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid update payload"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Inbox not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Update a push-only SFTP intake inbox"
+      }
+    },
+    "/v1/sftp/inboxes/{inbox_id}/keys": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inbox_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SFTPPublicKeyCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPPublicKeyCreateResponse"
+                }
+              }
+            },
+            "description": "SSH public key added"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid SSH public key"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Inbox not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Duplicate key or max keys reached"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Add an SSH public key to a push-only SFTP inbox"
+      }
+    },
+    "/v1/sftp/inboxes/{inbox_id}/keys/{key_id}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inbox_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPPublicKeyDeleteResponse"
+                }
+              }
+            },
+            "description": "SSH public key deleted"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Inbox or key not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Remove an SSH public key from a push-only SFTP inbox"
+      }
+    },
+    "/v1/sftp/inboxes/{inbox_id}/rotate-password": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "inbox_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPRotatePasswordResponse"
+                }
+              }
+            },
+            "description": "SFTP password rotated"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Inbox not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Rotate the password credential for a push-only SFTP inbox"
+      }
+    },
+    "/v1/sftp/pull-sources": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPPullSourceListResponse"
+                }
+              }
+            },
+            "description": "Managed SFTP Pull sources and quota limits"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Paid plan required"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "List Managed SFTP Pull sources and active plan quotas (static egress 136.108.205.89)"
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SFTPPullSourceCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPPullSourceCreateResponse"
+                }
+              }
+            },
+            "description": "Pull source created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid pull source request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Pull source or HSM key quota exceeded"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Paid plan required or poll interval below tier minimum"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Target inbox not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Create a Managed SFTP Pull source and mint Cloud KMS/HSM client keypair"
+      }
+    },
+    "/v1/sftp/pull-sources/probe-hostkey": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SFTPPullProbeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPPullProbeResponse"
+                }
+              }
+            },
+            "description": "Probed SSH host keys and SHA-256 fingerprints"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid host probe request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Paid plan required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Probe rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Probe an external SFTP server for its SSH public host keys before creating a Managed SFTP Pull source"
+      }
+    },
+    "/v1/sftp/pull-sources/{source_id}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPPullPauseResponse"
+                }
+              }
+            },
+            "description": "Pull source deleted"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Source not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Delete a Managed SFTP Pull source and revoke its KMS/HSM key"
+      },
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPPullSourceGetResponse"
+                }
+              }
+            },
+            "description": "Pull source details"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Source not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get a Managed SFTP Pull source"
+      },
+      "patch": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SFTPPullSourcePatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPPullSourceGetResponse"
+                }
+              }
+            },
+            "description": "Pull source updated"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid update payload"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Quota exceeded when resuming"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Source not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Update or pause/resume a Managed SFTP Pull source"
+      }
+    },
+    "/v1/sftp/pull-sources/{source_id}/pause": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPPullPauseResponse"
+                }
+              }
+            },
+            "description": "Pull source paused"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Source not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Pause scheduled polling for a Managed SFTP Pull source"
+      }
+    },
+    "/v1/sftp/pull-sources/{source_id}/poll-now": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPPullPollNowResponse"
+                }
+              }
+            },
+            "description": "Completed poll run summary"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Source not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Trigger an immediate out-of-band poll run for a Managed SFTP Pull source"
+      }
+    },
+    "/v1/sftp/pull-sources/{source_id}/promote-key": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPPullPromoteKeyResponse"
+                }
+              }
+            },
+            "description": "Pending key promoted to active"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "HSM key add-on required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Source not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Promote the pending rotated SSH key to active for a Managed SFTP Pull source"
+      }
+    },
+    "/v1/sftp/pull-sources/{source_id}/rotate-key": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SFTPPullRotateKeyRequest"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPPullRotateKeyResponse"
+                }
+              }
+            },
+            "description": "Next public key generated"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "HSM key add-on required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Source not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Generate a zero-downtime next SSH keypair for a Managed SFTP Pull source"
+      }
+    },
+    "/v1/sftp/push": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SFTPPushRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPPushResponse"
+                }
+              }
+            },
+            "description": "File delivered over outbound SFTP"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid push request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Paid plan required, share token forbidden, or destination blocked"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Managed source_id not found"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Payload exceeds 16 MiB decoded limit"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Host key mismatch or SSH auth rejected"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "SFTP delivery failed or poller unreachable"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPErrorResponse"
+                }
+              }
+            },
+            "description": "Managed SFTP poller unconfigured"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Deliver an outbound e-invoice file via Managed SFTP Push (static egress IPv4 136.108.205.89)"
+      }
+    },
+    "/v1/tenant/invoices": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "enum": [
+                "issued",
+                "rejected",
+                "delivery_failed",
+                "processing"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantInvoicesResponse"
+                }
+              }
+            },
+            "description": "Conversion ledger records"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, expired, or invalid authentication"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Failed to list conversion records"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "List recent invoice and credit-note conversion records for the tenant"
+      }
+    },
+    "/v1/tenant/invoices/{stripe_invoice_id}/replay": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "stripe_invoice_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "When true, prefixes the invoice ID with void_ to replay a void/storno conversion.",
+            "in": "query",
+            "name": "void",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "description": "Optional raw Stripe invoice JSON override payload.",
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayResponse"
+                }
+              }
+            },
+            "description": "Replay completed (issued, redelivered, or rejected when reject_http_status=200)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayResponse"
+                }
+              }
+            },
+            "description": "Missing invoice JSON payload or Stripe restricted key"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, expired, or invalid authentication"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayResponse"
+                }
+              }
+            },
+            "description": "Subscription is not active"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "CSRF or origin check failed"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Malformed replay path"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayResponse"
+                }
+              }
+            },
+            "description": "Invoice already issued"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayResponse"
+                }
+              }
+            },
+            "description": "Replay rejected during preflight or KoSIT validation (when reject_http_status=422)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayResponse"
+                }
+              }
+            },
+            "description": "Monthly invoice quota exceeded"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayResponse"
+                }
+              }
+            },
+            "description": "Internal ledger or quota error"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayResponse"
+                }
+              }
+            },
+            "description": "Downstream Stripe fetch, KoSIT worker, or webhook delivery failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Replay a rejected or delivery-failed Stripe invoice or credit note"
+      }
+    },
+    "/v1/tenant/keys": {
+      "post": {
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantKeyCreateResponse"
+                }
+              }
+            },
+            "description": "Newly minted API key (returned once)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, expired, or invalid authentication"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "CSRF or origin check failed"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "API key generation or persistence error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Generate a new tenant API key"
+      }
+    },
+    "/v1/tenant/keys/{key_hash}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key_hash",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantKeyRevokeResponse"
+                }
+              }
+            },
+            "description": "API key revoked"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, expired, or invalid authentication"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "CSRF or origin check failed"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "API key not found or invalid path"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Failed to revoke API key"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Revoke an API key by its SHA-256 key hash"
+      }
+    },
+    "/v1/tenant/me": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantMeResponse"
+                }
+              }
+            },
+            "description": "Authenticated tenant configuration and usage snapshot"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, expired, or invalid authentication"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Fetch authenticated tenant profile, billing usage, API keys, and webhook endpoints"
+      }
+    },
+    "/v1/tenant/profile": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantProfileUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantProfileSaveResponse"
+                }
+              }
+            },
+            "description": "Updated tenant profile configuration"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreflightErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON or invalid seller profile / delivery / policy parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, expired, or invalid authentication"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "CSRF or origin check failed"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Failed to encrypt key or persist tenant config"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Update seller profile, delivery configuration, default compliance profile, and Stripe key"
+      }
+    },
+    "/v1/tenant/webhook-endpoints": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookEndpointCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookEndpointCreateResponse"
+                }
+              }
+            },
+            "description": "Webhook endpoint created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid or missing Stripe webhook secret (whsec_...)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, expired, or invalid authentication"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "CSRF or origin check failed"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Failed to encrypt secret or save endpoint"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Register a Stripe webhook ingestion endpoint for the tenant"
+      }
+    },
+    "/v1/tenant/webhook-endpoints/{id}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookEndpointDeleteResponse"
+                }
+              }
+            },
+            "description": "Webhook endpoint deleted"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, expired, or invalid authentication"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "CSRF or origin check failed"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Webhook endpoint not found or invalid path"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Failed to delete webhook endpoint"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Delete a registered Stripe webhook ingestion endpoint"
+      }
+    },
+    "/v1/validate": {
+      "post": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "filename",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_xml",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InboundJSONRequest"
+              }
+            },
+            "application/pdf": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/xml": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboundResultResponse"
+                }
+              }
+            },
+            "description": "KoSIT validation verdict, Mustang PDF/A-3 check, and parsed invoice"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Malformed PDF/XML or request body"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Subscription inactive"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "POST required"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Payload exceeds 16 MiB limit"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No embedded XML in PDF or invalid XML"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Quota or rate limit exceeded"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "KoSIT worker unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Validate inbound ZUGFeRD PDF/A-3 or XRechnung UBL/CII XML via KoSIT 1.6.3 and Mustang PDF/A-3"
+      }
+    },
+    "/v1/verify": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/xml": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationResult"
+                }
+              }
+            },
+            "description": "Validation result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or unreadable XML payload"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Subscription is not active"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "XML payload exceeds 2 MiB limit"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsafe or malformed XML payload (DOCTYPE/ENTITY or nesting depth exceeded)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit or monthly quota exceeded"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "KoSIT worker unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Verify an EN16931 / XRechnung / Factur-X XML document"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://zughook.dev"
+    }
+  ]
+}

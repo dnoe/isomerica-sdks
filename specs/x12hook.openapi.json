@@ -1,0 +1,6736 @@
+{
+  "components": {
+    "schemas": {
+      "AckResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ack_type": {
+            "enum": [
+              "997",
+              "999"
+            ],
+            "type": "string"
+          },
+          "ack_x12": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "billable_units": {
+            "const": 0,
+            "type": "integer"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "request_id": {
+            "pattern": "^req_[0-9a-fA-F]+$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "request_id",
+          "ack_type",
+          "billable_units",
+          "issues",
+          "ack_x12"
+        ],
+        "type": "object"
+      },
+      "AddSFTPKeyRequest": {
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "public_key": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "public_key"
+        ],
+        "type": "object"
+      },
+      "AddSFTPKeyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "inbox": {
+            "$ref": "#/components/schemas/SFTPInboxView"
+          },
+          "key": {
+            "$ref": "#/components/schemas/SFTPPublicKey"
+          }
+        },
+        "required": [
+          "key",
+          "inbox"
+        ],
+        "type": "object"
+      },
+      "AuthErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "billable_units": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "error_code": {
+            "enum": [
+              "ERR_UNAUTHORIZED",
+              "ERR_TEST_KEY_ON_PAID_PLAN",
+              "ERR_RATE_LIMITED",
+              "ERR_SERVICE_UNAVAILABLE"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "error_code",
+          "error"
+        ],
+        "type": "object"
+      },
+      "BillingPortalResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          },
+          "portal_url": {
+            "format": "uri",
+            "type": "string"
+          },
+          "session_id": {
+            "type": "string"
+          },
+          "url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "session_id",
+          "portal_url",
+          "url"
+        ],
+        "type": "object"
+      },
+      "CertCreateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "partner_name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "profile": {
+            "enum": [
+              "standard",
+              "walmart",
+              "target",
+              "amazon",
+              "homedepot",
+              "costco",
+              "lowes",
+              "kroger",
+              "wayfair",
+              "chewy",
+              "grainger"
+            ],
+            "type": "string"
+          },
+          "required_sets": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "strict": {
+            "type": "boolean"
+          },
+          "ttl_hours": {
+            "maximum": 720,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "partner_name",
+          "required_sets"
+        ],
+        "type": "object"
+      },
+      "CertCreateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "cert_id": {
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "partner_name": {
+            "type": "string"
+          },
+          "portal_url": {
+            "format": "uri",
+            "type": "string"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "required_sets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "strict": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "cert_id",
+          "portal_url",
+          "partner_name",
+          "label",
+          "profile",
+          "required_sets",
+          "strict",
+          "expires_at"
+        ],
+        "type": "object"
+      },
+      "CertListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "certifications": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "certifications"
+        ],
+        "type": "object"
+      },
+      "CertRevokeResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "cert_id": {
+            "type": "string"
+          },
+          "revoked": {
+            "const": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "revoked",
+          "cert_id"
+        ],
+        "type": "object"
+      },
+      "CertValidateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ack_997_raw": {
+            "type": "string"
+          },
+          "ack_status": {
+            "enum": [
+              "A",
+              "R"
+            ],
+            "type": "string"
+          },
+          "cert_id": {
+            "type": "string"
+          },
+          "certified": {
+            "type": "boolean"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "passed_sets": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "profile": {
+            "type": "string"
+          },
+          "receipt": {
+            "$ref": "#/components/schemas/Receipt"
+          },
+          "remaining_sets": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "transaction_set": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "passed",
+          "cert_id",
+          "transaction_set",
+          "profile",
+          "ack_status",
+          "issues",
+          "ack_997_raw",
+          "passed_sets",
+          "remaining_sets",
+          "certified",
+          "receipt"
+        ],
+        "type": "object"
+      },
+      "CheckoutSessionRequest": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "type": "string"
+          },
+          "interval": {
+            "enum": [
+              "monthly",
+              "annual"
+            ],
+            "type": "string"
+          },
+          "plan": {
+            "enum": [
+              "metered_pro",
+              "platform_oem"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CheckoutSessionResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "checkout_url": {
+            "format": "uri",
+            "type": "string"
+          },
+          "interval": {
+            "enum": [
+              "monthly",
+              "annual"
+            ],
+            "type": "string"
+          },
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          },
+          "plan": {
+            "enum": [
+              "metered_pro",
+              "platform_oem"
+            ],
+            "type": "string"
+          },
+          "session_id": {
+            "type": "string"
+          },
+          "url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "plan",
+          "interval",
+          "session_id",
+          "checkout_url",
+          "url"
+        ],
+        "type": "object"
+      },
+      "CreateSFTPInboxRequest": {
+        "properties": {
+          "ack_mode": {
+            "enum": [
+              "",
+              "none",
+              "997",
+              "999"
+            ],
+            "type": "string"
+          },
+          "allowed_cidrs": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "type": "array"
+          },
+          "error_webhook_url": {
+            "type": "string"
+          },
+          "hold_temp_files": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string"
+          },
+          "password_auth_disabled": {
+            "type": "boolean"
+          },
+          "public_keys": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "type": "array"
+          },
+          "reject_empty_files": {
+            "type": "boolean"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "strict": {
+            "type": "boolean"
+          },
+          "sync_reject_invalid": {
+            "type": "boolean"
+          },
+          "username": {
+            "type": "string"
+          },
+          "webhook_secret": {
+            "type": "string"
+          },
+          "webhook_url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_url"
+        ],
+        "type": "object"
+      },
+      "CreateSFTPInboxResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "inbox": {
+            "$ref": "#/components/schemas/SFTPInboxView"
+          },
+          "password": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "sftp_host": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "webhook_secret": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "inbox",
+          "sftp_host",
+          "webhook_secret"
+        ],
+        "type": "object"
+      },
+      "DeleteSFTPInboxResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "deleted": {
+            "const": true,
+            "type": "boolean"
+          },
+          "inbox_id": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "deleted",
+          "inbox_id"
+        ],
+        "type": "object"
+      },
+      "DeleteSFTPKeyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "deleted": {
+            "const": true,
+            "type": "boolean"
+          },
+          "inbox": {
+            "$ref": "#/components/schemas/SFTPInboxView"
+          },
+          "key_id": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "deleted",
+          "key_id",
+          "inbox"
+        ],
+        "type": "object"
+      },
+      "Delimiters": {
+        "additionalProperties": false,
+        "properties": {
+          "element": {
+            "type": "integer"
+          },
+          "repetition": {
+            "type": "string"
+          },
+          "segment": {
+            "type": "integer"
+          },
+          "sub_element": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "element",
+          "sub_element",
+          "segment"
+        ],
+        "type": "object"
+      },
+      "DelimitersString": {
+        "additionalProperties": false,
+        "properties": {
+          "element": {
+            "type": "string"
+          },
+          "segment": {
+            "type": "string"
+          },
+          "sub_element": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "element",
+          "sub_element",
+          "segment"
+        ],
+        "type": "object"
+      },
+      "DemoInspectBodyErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "billable_units": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "http_status": {
+            "type": "integer"
+          },
+          "ok": {
+            "const": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "http_status",
+          "error",
+          "billable_units"
+        ],
+        "type": "object"
+      },
+      "DemoInspectResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ack_997_raw": {
+            "type": "string"
+          },
+          "ack_status": {
+            "enum": [
+              "A",
+              "R",
+              "HIPAA_BLOCKED"
+            ],
+            "type": "string"
+          },
+          "billable_units": {
+            "type": "integer"
+          },
+          "byte_length": {
+            "type": "integer"
+          },
+          "canonical_json": {
+            "type": "object"
+          },
+          "delimiters": {
+            "$ref": "#/components/schemas/DelimitersString"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "hl_tree_ascii": {
+            "type": "string"
+          },
+          "http_status": {
+            "type": "integer"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "parse_time_us": {
+            "type": "integer"
+          },
+          "profile": {
+            "enum": [
+              "standard",
+              "walmart",
+              "target",
+              "amazon",
+              "homedepot",
+              "costco",
+              "lowes",
+              "kroger",
+              "wayfair",
+              "chewy",
+              "grainger"
+            ],
+            "type": "string"
+          },
+          "raw_ast_comparison": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "ok",
+          "http_status",
+          "ack_status",
+          "parse_time_us",
+          "byte_length",
+          "billable_units",
+          "delimiters",
+          "errors",
+          "ack_997_raw",
+          "canonical_json",
+          "raw_ast_comparison",
+          "hl_tree_ascii"
+        ],
+        "type": "object"
+      },
+      "EnvelopeSpec": {
+        "properties": {
+          "component_sep": {
+            "type": "string"
+          },
+          "control_number": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "element_sep": {
+            "type": "string"
+          },
+          "group_control": {
+            "type": "string"
+          },
+          "line_ending": {
+            "type": "string"
+          },
+          "receiver_id": {
+            "type": "string"
+          },
+          "receiver_qualifier": {
+            "type": "string"
+          },
+          "segment_term": {
+            "type": "string"
+          },
+          "sender_id": {
+            "type": "string"
+          },
+          "sender_qualifier": {
+            "type": "string"
+          },
+          "set_control": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          },
+          "usage_indicator": {
+            "type": "string"
+          },
+          "version": {
+            "enum": [
+              "004010",
+              "005010"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "sender_id",
+          "receiver_id"
+        ],
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "billable_units": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "error_code": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error_code"
+        ],
+        "type": "object"
+      },
+      "GenerateRequest": {
+        "properties": {
+          "document": {
+            "type": "object"
+          },
+          "envelope": {
+            "$ref": "#/components/schemas/EnvelopeSpec"
+          },
+          "profile": {
+            "enum": [
+              "standard",
+              "walmart",
+              "target",
+              "amazon",
+              "homedepot",
+              "costco",
+              "lowes",
+              "kroger",
+              "wayfair",
+              "chewy",
+              "grainger"
+            ],
+            "type": "string"
+          },
+          "transaction_set": {
+            "enum": [
+              "850",
+              "855",
+              "856",
+              "810",
+              "812",
+              "832",
+              "852",
+              "940",
+              "945",
+              "204",
+              "210",
+              "214",
+              "820",
+              "846",
+              "860",
+              "865",
+              "753",
+              "754"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "transaction_set",
+          "envelope",
+          "document"
+        ],
+        "type": "object"
+      },
+      "GenerateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "billable_units": {
+            "type": "integer"
+          },
+          "byte_length": {
+            "type": "integer"
+          },
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          },
+          "profile": {
+            "enum": [
+              "standard",
+              "walmart",
+              "target",
+              "amazon",
+              "homedepot",
+              "costco",
+              "lowes",
+              "kroger",
+              "wayfair",
+              "chewy",
+              "grainger"
+            ],
+            "type": "string"
+          },
+          "request_id": {
+            "pattern": "^req_[0-9a-fA-F]+$",
+            "type": "string"
+          },
+          "transaction_set": {
+            "enum": [
+              "850",
+              "855",
+              "856",
+              "810",
+              "812",
+              "832",
+              "852",
+              "940",
+              "945",
+              "204",
+              "210",
+              "214",
+              "820",
+              "846",
+              "860",
+              "865",
+              "753",
+              "754"
+            ],
+            "type": "string"
+          },
+          "x12": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "request_id",
+          "transaction_set",
+          "billable_units",
+          "byte_length",
+          "x12"
+        ],
+        "type": "object"
+      },
+      "HIPAAErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "billable_units": {
+            "const": 0,
+            "type": "integer"
+          },
+          "detected_gs08": {
+            "type": "string"
+          },
+          "detected_st01": {
+            "type": "string"
+          },
+          "error_code": {
+            "const": "ERR_HIPAA_PROHIBITED",
+            "type": "string"
+          },
+          "request_id": {
+            "pattern": "^req_[0-9a-fA-F]+$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "error_code",
+          "detected_gs08",
+          "detected_st01",
+          "billable_units"
+        ],
+        "type": "object"
+      },
+      "HealthzResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "service": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "service"
+        ],
+        "type": "object"
+      },
+      "InternalErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      },
+      "Issue": {
+        "additionalProperties": false,
+        "properties": {
+          "ak3_code": {
+            "type": "string"
+          },
+          "ak4_code": {
+            "type": "string"
+          },
+          "ak5_code": {
+            "type": "string"
+          },
+          "ak9_code": {
+            "type": "string"
+          },
+          "bad_val": {
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "syntax",
+              "business"
+            ],
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "elem_ref": {
+            "type": "string"
+          },
+          "element_pos": {
+            "type": "integer"
+          },
+          "group_idx": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "scope": {
+            "enum": [
+              "interchange",
+              "group",
+              "set"
+            ],
+            "type": "string"
+          },
+          "segment_id": {
+            "type": "string"
+          },
+          "segment_pos": {
+            "type": "integer"
+          },
+          "set_idx": {
+            "type": "integer"
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning"
+            ],
+            "type": "string"
+          },
+          "ta1_code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "segment_pos",
+          "segment_id",
+          "code",
+          "severity",
+          "message"
+        ],
+        "type": "object"
+      },
+      "LabelsJSONResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "asn_number": {
+            "type": "string"
+          },
+          "billable_units": {
+            "type": "integer"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            },
+            "type": "array"
+          },
+          "label_count": {
+            "type": "integer"
+          },
+          "labels": {
+            "items": {
+              "$ref": "#/components/schemas/ShippingLabel"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          },
+          "pdf_b64": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "zpl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "billable_units",
+          "asn_number",
+          "label_count",
+          "labels",
+          "zpl",
+          "pdf_b64"
+        ],
+        "type": "object"
+      },
+      "ParseAckOrSetErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "billable_units": {
+            "const": 0,
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "error_code": {
+            "enum": [
+              "ERR_UNSUPPORTED_SET",
+              "ERR_ACK_VERSION_MISMATCH"
+            ],
+            "type": "string"
+          },
+          "request_id": {
+            "pattern": "^req_[0-9a-fA-F]+$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "error_code",
+          "error",
+          "billable_units"
+        ],
+        "type": "object"
+      },
+      "ParseResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ack_status": {
+            "enum": [
+              "A",
+              "E",
+              "P",
+              "R"
+            ],
+            "type": "string"
+          },
+          "ack_type": {
+            "enum": [
+              "997",
+              "999"
+            ],
+            "type": "string"
+          },
+          "ack_x12": {
+            "type": "string"
+          },
+          "billable_units": {
+            "type": "integer"
+          },
+          "delimiters": {
+            "$ref": "#/components/schemas/Delimiters"
+          },
+          "envelope_issues": {
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "profile": {
+            "enum": [
+              "standard",
+              "walmart",
+              "target",
+              "amazon",
+              "homedepot",
+              "costco",
+              "lowes",
+              "kroger",
+              "wayfair",
+              "chewy",
+              "grainger"
+            ],
+            "type": "string"
+          },
+          "request_id": {
+            "pattern": "^req_[0-9a-fA-F]+$",
+            "type": "string"
+          },
+          "transaction_sets": {
+            "items": {
+              "$ref": "#/components/schemas/ParsedSet"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "request_id",
+          "billable_units",
+          "ack_status",
+          "delimiters",
+          "transaction_sets"
+        ],
+        "type": "object"
+      },
+      "ParsedSet": {
+        "additionalProperties": false,
+        "properties": {
+          "byte_length": {
+            "type": "integer"
+          },
+          "control_number": {
+            "type": "string"
+          },
+          "document": {
+            "type": "object"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            },
+            "type": "array"
+          },
+          "transaction_set": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "transaction_set",
+          "version",
+          "document"
+        ],
+        "type": "object"
+      },
+      "PatchSFTPInboxRequest": {
+        "properties": {
+          "ack_mode": {
+            "enum": [
+              "",
+              "none",
+              "997",
+              "999"
+            ],
+            "type": "string"
+          },
+          "allowed_cidrs": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "type": "array"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "error_webhook_url": {
+            "type": "string"
+          },
+          "hold_temp_files": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string"
+          },
+          "password_auth_disabled": {
+            "type": "boolean"
+          },
+          "reject_empty_files": {
+            "type": "boolean"
+          },
+          "strict": {
+            "type": "boolean"
+          },
+          "sync_reject_invalid": {
+            "type": "boolean"
+          },
+          "webhook_secret": {
+            "type": "string"
+          },
+          "webhook_url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "Receipt": {
+        "additionalProperties": false,
+        "properties": {
+          "ack_timestamp_unix": {
+            "type": "integer"
+          },
+          "algorithm": {
+            "type": "string"
+          },
+          "document_type": {
+            "type": "string"
+          },
+          "environment": {
+            "enum": [
+              "live",
+              "sandbox"
+            ],
+            "type": "string"
+          },
+          "external_ref": {
+            "type": "string"
+          },
+          "issued_at": {
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "payload_bytes": {
+            "type": "integer"
+          },
+          "payload_sha256": {
+            "type": "string"
+          },
+          "protocol": {
+            "type": "string"
+          },
+          "public_key_b64": {
+            "type": "string"
+          },
+          "receipt_id": {
+            "type": "string"
+          },
+          "schema": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "signature_b64": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "service",
+          "receipt_id",
+          "key_id",
+          "algorithm",
+          "issued_at",
+          "ack_timestamp_unix",
+          "payload_sha256",
+          "payload_bytes",
+          "protocol",
+          "status",
+          "public_key_b64",
+          "signature_b64"
+        ],
+        "type": "object"
+      },
+      "ReceiptIssueRequest": {
+        "properties": {
+          "document_type": {
+            "type": "string"
+          },
+          "external_ref": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "string"
+          },
+          "payload_bytes": {
+            "type": "integer"
+          },
+          "payload_sha256": {
+            "type": "string"
+          },
+          "protocol": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ReceiptKeySet": {
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptPublicKey"
+            },
+            "type": "array"
+          },
+          "schema": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "service",
+          "keys"
+        ],
+        "type": "object"
+      },
+      "ReceiptPublicKey": {
+        "additionalProperties": false,
+        "properties": {
+          "algorithm": {
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "public_key_b64": {
+            "type": "string"
+          },
+          "public_key_hex": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key_id",
+          "algorithm",
+          "public_key_b64",
+          "public_key_hex",
+          "status"
+        ],
+        "type": "object"
+      },
+      "ReceiptVerifyRequest": {
+        "properties": {
+          "payload": {
+            "type": "string"
+          },
+          "payload_sha256": {
+            "type": "string"
+          },
+          "receipt": {
+            "$ref": "#/components/schemas/Receipt"
+          }
+        },
+        "required": [
+          "receipt"
+        ],
+        "type": "object"
+      },
+      "ReceiptVerifyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "environment": {
+            "enum": [
+              "live",
+              "sandbox"
+            ],
+            "type": "string"
+          },
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "issued_at": {
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "payload_match": {
+            "type": "boolean"
+          },
+          "payload_sha256": {
+            "type": "string"
+          },
+          "receipt_id": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "trusted_issuer": {
+            "type": "boolean"
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid",
+          "trusted_issuer"
+        ],
+        "type": "object"
+      },
+      "RotateSFTPPasswordResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "inbox": {
+            "$ref": "#/components/schemas/SFTPInboxView"
+          },
+          "password": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "sftp_host": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "username": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "sftp_host",
+          "password",
+          "inbox"
+        ],
+        "type": "object"
+      },
+      "SFTPInboxListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "inboxes": {
+            "items": {
+              "$ref": "#/components/schemas/SFTPInboxView"
+            },
+            "type": "array"
+          },
+          "sftp_host": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "inboxes",
+          "sftp_host"
+        ],
+        "type": "object"
+      },
+      "SFTPInboxPatchResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "inbox": {
+            "$ref": "#/components/schemas/SFTPInboxView"
+          },
+          "webhook_secret": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "inbox"
+        ],
+        "type": "object"
+      },
+      "SFTPInboxResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "inbox": {
+            "$ref": "#/components/schemas/SFTPInboxView"
+          }
+        },
+        "required": [
+          "inbox"
+        ],
+        "type": "object"
+      },
+      "SFTPInboxView": {
+        "additionalProperties": false,
+        "properties": {
+          "ack_mode": {
+            "enum": [
+              "",
+              "997",
+              "999"
+            ],
+            "type": "string"
+          },
+          "allowed_cidrs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "auth_epoch": {
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "error_webhook_url": {
+            "type": "string"
+          },
+          "hold_temp_files": {
+            "type": "boolean"
+          },
+          "inbox_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "password_auth_disabled": {
+            "type": "boolean"
+          },
+          "public_keys": {
+            "items": {
+              "$ref": "#/components/schemas/SFTPPublicKey"
+            },
+            "type": "array"
+          },
+          "reject_empty_files": {
+            "type": "boolean"
+          },
+          "secret_hint": {
+            "type": "string"
+          },
+          "sftp_host": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "strict": {
+            "type": "boolean"
+          },
+          "sync_reject_invalid": {
+            "type": "boolean"
+          },
+          "tenant_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "username": {
+            "pattern": "^x12_[a-zA-Z0-9_-]+$",
+            "type": "string"
+          },
+          "webhook_url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "inbox_id",
+          "tenant_id",
+          "username",
+          "public_keys",
+          "webhook_url",
+          "auth_epoch",
+          "created_at",
+          "updated_at",
+          "sftp_host"
+        ],
+        "type": "object"
+      },
+      "SFTPPublicKey": {
+        "additionalProperties": false,
+        "properties": {
+          "algorithm": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "fingerprint_sha256": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "key_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "public_key_b64": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "key_id",
+          "algorithm",
+          "fingerprint_sha256",
+          "public_key_b64",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "SandboxKeyRequest": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      },
+      "SandboxKeyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          },
+          "sandbox_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "type": "object"
+      },
+      "ShippingLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "asn_number": {
+            "type": "string"
+          },
+          "bol_number": {
+            "type": "string"
+          },
+          "carrier_scac": {
+            "type": "string"
+          },
+          "carrier_service": {
+            "type": "string"
+          },
+          "carton_index": {
+            "type": "integer"
+          },
+          "carton_total": {
+            "type": "integer"
+          },
+          "human_sscc": {
+            "type": "string"
+          },
+          "item_sku": {
+            "type": "string"
+          },
+          "item_upc": {
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "P",
+              "T"
+            ],
+            "type": "string"
+          },
+          "po_number": {
+            "type": "string"
+          },
+          "postal_code": {
+            "type": "string"
+          },
+          "ship_date": {
+            "type": "string"
+          },
+          "ship_from": {
+            "type": "string"
+          },
+          "ship_to": {
+            "type": "string"
+          },
+          "sscc18": {
+            "type": "string"
+          },
+          "total_qty": {
+            "type": "string"
+          },
+          "uom": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sscc18",
+          "human_sscc",
+          "level",
+          "asn_number",
+          "carton_index",
+          "carton_total"
+        ],
+        "type": "object"
+      },
+      "SignupClosedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "const": "signups_closed",
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "headline": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "ok": {
+            "const": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "code",
+          "error",
+          "headline",
+          "message"
+        ],
+        "type": "object"
+      },
+      "SimpleErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      },
+      "SpendCapErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "billable_units": {
+            "const": 0,
+            "type": "integer"
+          },
+          "error_code": {
+            "const": "ERR_SPEND_CAP_REACHED",
+            "type": "string"
+          },
+          "request_id": {
+            "pattern": "^req_[0-9a-fA-F]+$",
+            "type": "string"
+          },
+          "unit_cap": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "units_used": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "request_id",
+          "error_code",
+          "billable_units",
+          "units_used",
+          "unit_cap"
+        ],
+        "type": "object"
+      },
+      "StrictDiagnosticSet": {
+        "additionalProperties": false,
+        "properties": {
+          "control_number": {
+            "type": "string"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            },
+            "type": "array"
+          },
+          "transaction_set": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "transaction_set",
+          "version"
+        ],
+        "type": "object"
+      },
+      "StrictValidationErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ack_x12": {
+            "type": "string"
+          },
+          "billable_units": {
+            "const": 0,
+            "type": "integer"
+          },
+          "envelope_issues": {
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            },
+            "type": "array"
+          },
+          "error_code": {
+            "const": "ERR_STRICT_VALIDATION",
+            "type": "string"
+          },
+          "request_id": {
+            "pattern": "^req_[0-9a-fA-F]+$",
+            "type": "string"
+          },
+          "transaction_sets": {
+            "items": {
+              "$ref": "#/components/schemas/StrictDiagnosticSet"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "request_id",
+          "error_code",
+          "billable_units",
+          "transaction_sets",
+          "ack_x12"
+        ],
+        "type": "object"
+      },
+      "StripeWebhookResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "action"
+        ],
+        "type": "object"
+      },
+      "UsageCapRequest": {
+        "properties": {
+          "alert_webhook_url": {
+            "type": "string"
+          },
+          "hard_spend_cap_cents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "UsageCapResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "alert_webhook_url": {
+            "type": "string"
+          },
+          "hard_spend_cap_cents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "hard_unit_cap": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "tenant_id": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "hard_spend_cap_cents",
+          "hard_unit_cap",
+          "alert_webhook_url"
+        ],
+        "type": "object"
+      },
+      "UsageResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "addon_monthly_usd": {
+            "type": "string"
+          },
+          "alert_webhook_url": {
+            "type": "string"
+          },
+          "billing_interval": {
+            "enum": [
+              "",
+              "monthly",
+              "annual"
+            ],
+            "type": "string"
+          },
+          "estimated_invoice_usd": {
+            "type": "string"
+          },
+          "hard_spend_cap_cents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "hard_unit_cap": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "included_units": {
+            "type": "integer"
+          },
+          "period_end": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "period_key": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "plan": {
+            "enum": [
+              "sandbox",
+              "metered_pro",
+              "platform_oem",
+              "edi_suite"
+            ],
+            "type": "string"
+          },
+          "sftp_pull_extra_keys": {
+            "type": "integer"
+          },
+          "sftp_pull_hsm_keys": {
+            "type": "integer"
+          },
+          "tenant_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "units_used": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "plan",
+          "billing_interval",
+          "included_units",
+          "period_key",
+          "period_start",
+          "period_end",
+          "units_used",
+          "hard_spend_cap_cents",
+          "hard_unit_cap",
+          "estimated_invoice_usd",
+          "alert_webhook_url"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "Domain-Normalized JSON (Not Raw Segment ASTs) + Unrestricted SaaS/OEM Embedding Included. Stateless non-HIPAA X12 (850, 855, 856, 810, 940, 945, 204, 214, commercial 820, 846, 860, 865, 753, 754, inbound 997/999) <-> JSON, retailer profiles, and 997/999 Ack API.",
+    "title": "x12hook API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/.well-known/receipt-keys.json": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptKeySet"
+                }
+              }
+            },
+            "description": "Ed25519 verification keys"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          }
+        },
+        "security": [],
+        "summary": "List published Ed25519 proof-of-receipt verification keys"
+      }
+    },
+    "/healthz": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthzResponse"
+                }
+              }
+            },
+            "description": "Service health"
+          }
+        },
+        "summary": "Liveness health check"
+      }
+    },
+    "/s/{token}": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "HTML or JSON portal view"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Link missing, expired, or revoked"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          }
+        },
+        "summary": "View a read-only share link or self-serve partner certification portal (cert_...)"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "token",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/s/{token}/validate": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "token",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object"
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertValidateResponse"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Validation result with 997 Ack and signed Ed25519 receipt"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Invalid payload"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Link missing, expired, or revoked"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "HIPAA prohibited"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          }
+        },
+        "summary": "Validate a trading partner sample X12 payload against the certification invite profile"
+      }
+    },
+    "/v1/ack": {
+      "post": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ack",
+            "schema": {
+              "enum": [
+                "997",
+                "999"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "isa13",
+            "schema": {
+              "maxLength": 9,
+              "minLength": 1,
+              "pattern": "^[0-9]*[1-9][0-9]*$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gs06",
+            "schema": {
+              "maxLength": 9,
+              "minLength": 1,
+              "pattern": "^[0-9]*[1-9][0-9]*$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "st02",
+            "schema": {
+              "maxLength": 9,
+              "minLength": 1,
+              "pattern": "^[0-9]*[1-9][0-9]*$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "business_in_ack",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Trading-partner strictness overlay (10 retailer profiles require a paid plan on /v1/parse, /v1/generate, and /v1/labels)",
+            "in": "query",
+            "name": "profile",
+            "schema": {
+              "enum": [
+                "standard",
+                "walmart",
+                "target",
+                "amazon",
+                "homedepot",
+                "costco",
+                "lowes",
+                "kroger",
+                "wayfair",
+                "chewy",
+                "grainger"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AckResponse"
+                }
+              }
+            },
+            "description": "Generated 997/999 Functional Acknowledgment JSON envelope",
+            "headers": {
+              "X-Meter-Units": {
+                "description": "Billable units consumed by this request",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Parse-Time-Us": {
+                "description": "Server-side processing duration in microseconds",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Period-Unit-Cap": {
+                "description": "Active unit cap for the billing period or 'unlimited'",
+                "required": true,
+                "schema": {
+                  "pattern": "^([0-9]+|unlimited)$",
+                  "type": "string"
+                }
+              },
+              "X-Period-Units-Used": {
+                "description": "Total billable units used in the current billing period",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Unique request correlation ID",
+                "required": true,
+                "schema": {
+                  "pattern": "^req_[0-9a-fA-F]+$",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED on sandbox plan"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/HIPAAErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ParseAckOrSetErrorResponse"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "ERR_HIPAA_PROHIBITED or ERR_ACK_VERSION_MISMATCH"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Synthesize standalone 997 or 999 Functional Acknowledgment (0 billable units)"
+      }
+    },
+    "/v1/auth/rotate-key": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "api_key": {
+                      "type": "string"
+                    },
+                    "mode": {
+                      "enum": [
+                        "test",
+                        "live"
+                      ],
+                      "type": "string"
+                    },
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "plan": {
+                      "type": "string"
+                    },
+                    "prefix": {
+                      "type": "string"
+                    },
+                    "revoked_count": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "api_key",
+                    "prefix",
+                    "mode",
+                    "plan",
+                    "revoked_count"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Rotated API key"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Rotate the authenticated tenant's API key and revoke prior keys"
+      }
+    },
+    "/v1/auth/sandbox-key": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SandboxKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxKeyResponse"
+                }
+              }
+            },
+            "description": "Sandbox key dispatched"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SignupClosedResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Signup gate closed or paid account forbidden"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          }
+        },
+        "summary": "Request a free 100-set/mo sandbox API key"
+      }
+    },
+    "/v1/billing/checkout": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "plan",
+            "schema": {
+              "enum": [
+                "metered_pro",
+                "platform_oem"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "interval",
+            "schema": {
+              "enum": [
+                "monthly",
+                "annual"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "email",
+            "schema": {
+              "format": "email",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "enum": [
+                "json"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutSessionResponse"
+                }
+              }
+            },
+            "description": "Checkout Session URL (when Accept: application/json or format=json)"
+          },
+          "303": {
+            "description": "Redirect to Stripe Checkout (or signup-closed page)",
+            "headers": {
+              "Location": {
+                "description": "Redirect target URL",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupClosedResponse"
+                }
+              }
+            },
+            "description": "Signup gate closed (JSON Accept)"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "error_code": {
+                      "type": "string"
+                    },
+                    "portal_url": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error_code",
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Active paid subscription already exists"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          }
+        },
+        "summary": "Redirect to a Stripe Checkout Session (?plan=metered_pro|platform_oem&interval=monthly|annual) or return JSON"
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutSessionRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutSessionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutSessionResponse"
+                }
+              }
+            },
+            "description": "Checkout Session URL"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupClosedResponse"
+                }
+              }
+            },
+            "description": "Signup gate closed"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "error_code": {
+                      "type": "string"
+                    },
+                    "portal_url": {
+                      "format": "uri",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error_code",
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Active paid subscription already exists"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          }
+        },
+        "summary": "Create a Stripe Checkout Session for Metered Pro ($39/mo or $390/yr) or Platform / OEM ($199/mo or $1,990/yr)"
+      }
+    },
+    "/v1/billing/portal": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "redirect",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingPortalResponse"
+                }
+              }
+            },
+            "description": "Billing Portal Session URL"
+          },
+          "303": {
+            "description": "Redirect to Stripe Billing Portal when ?redirect=true",
+            "headers": {
+              "Location": {
+                "description": "Redirect target URL",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create a Stripe Billing Portal session (returns JSON or 303 redirect when ?redirect=true)"
+      },
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingPortalResponse"
+                }
+              }
+            },
+            "description": "Billing Portal Session URL"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create a Stripe Billing Portal session for the authenticated tenant"
+      }
+    },
+    "/v1/billing/portal-email": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SandboxKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Generic acknowledgement"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          }
+        },
+        "summary": "Send a Stripe Billing Portal recovery link to an active paid account email (anti-enumeration)"
+      }
+    },
+    "/v1/certifications": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertListResponse"
+                }
+              }
+            },
+            "description": "Partner certification invites"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List self-serve trading partner certification links"
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CertCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertCreateResponse"
+                }
+              }
+            },
+            "description": "Certification link created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create a time-limited self-serve trading partner certification link (/s/cert_<token>)"
+      }
+    },
+    "/v1/certifications/{cert_id}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertRevokeResponse"
+                }
+              }
+            },
+            "description": "Certification link revoked"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Revoke a trading partner certification link immediately"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "cert_id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/v1/demo/inspect": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Trading-partner strictness overlay (10 retailer profiles require a paid plan on /v1/parse, /v1/generate, and /v1/labels)",
+            "in": "query",
+            "name": "profile",
+            "schema": {
+              "enum": [
+                "standard",
+                "walmart",
+                "target",
+                "amazon",
+                "homedepot",
+                "costco",
+                "lowes",
+                "kroger",
+                "wayfair",
+                "chewy",
+                "grainger"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoInspectResponse"
+                }
+              }
+            },
+            "description": "Inspector payload with 997 Ack, Domain JSON, Raw AST contrast, and ASCII HL tree"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DemoInspectResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DemoInspectBodyErrorResponse"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Malformed ISA header or invalid request body"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DemoInspectResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DemoInspectBodyErrorResponse"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Payload exceeds 32 KB or envelope limits"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoInspectResponse"
+                }
+              }
+            },
+            "description": "ERR_HIPAA_PROHIBITED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          }
+        },
+        "summary": "Unauthenticated loopback inspector (32 KB max, 20 req/min/IP, 0 units)"
+      }
+    },
+    "/v1/demo/labels": {
+      "post": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "enum": [
+                "zpl",
+                "pdf",
+                "json"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Trading-partner strictness overlay (10 retailer profiles require a paid plan on /v1/parse, /v1/generate, and /v1/labels)",
+            "in": "query",
+            "name": "profile",
+            "schema": {
+              "enum": [
+                "standard",
+                "walmart",
+                "target",
+                "amazon",
+                "homedepot",
+                "costco",
+                "lowes",
+                "kroger",
+                "wayfair",
+                "chewy",
+                "grainger"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelsJSONResponse"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "GS1-128 shipping labels (ZPL, PDF, or JSON)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          }
+        },
+        "summary": "Unauthenticated sandbox generator for 4x6 GS1-128 ZPL/PDF shipping labels (0 units billed)"
+      }
+    },
+    "/v1/generate": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Trading-partner strictness overlay (10 retailer profiles require a paid plan on /v1/parse, /v1/generate, and /v1/labels)",
+            "in": "query",
+            "name": "profile",
+            "schema": {
+              "enum": [
+                "standard",
+                "walmart",
+                "target",
+                "amazon",
+                "homedepot",
+                "costco",
+                "lowes",
+                "kroger",
+                "wayfair",
+                "chewy",
+                "grainger"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional per-request monthly USD spend cap override",
+            "in": "header",
+            "name": "X-Spend-Cap-USD",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateResponse"
+                }
+              }
+            },
+            "description": "Generated raw X12 envelope JSON",
+            "headers": {
+              "X-Meter-Units": {
+                "description": "Billable units consumed by this request",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Parse-Time-Us": {
+                "description": "Server-side processing duration in microseconds",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Period-Unit-Cap": {
+                "description": "Active unit cap for the billing period or 'unlimited'",
+                "required": true,
+                "schema": {
+                  "pattern": "^([0-9]+|unlimited)$",
+                  "type": "string"
+                }
+              },
+              "X-Period-Units-Used": {
+                "description": "Total billable units used in the current billing period",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Unique request correlation ID",
+                "required": true,
+                "schema": {
+                  "pattern": "^req_[0-9a-fA-F]+$",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED on sandbox plan"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
+                }
+              }
+            },
+            "description": "Internal error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Generate deterministic raw X12 from canonical JSON"
+      }
+    },
+    "/v1/labels": {
+      "post": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "enum": [
+                "zpl",
+                "pdf",
+                "json"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Trading-partner strictness overlay (10 retailer profiles require a paid plan on /v1/parse, /v1/generate, and /v1/labels)",
+            "in": "query",
+            "name": "profile",
+            "schema": {
+              "enum": [
+                "standard",
+                "walmart",
+                "target",
+                "amazon",
+                "homedepot",
+                "costco",
+                "lowes",
+                "kroger",
+                "wayfair",
+                "chewy",
+                "grainger"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional per-request monthly USD spend cap override",
+            "in": "header",
+            "name": "X-Spend-Cap-USD",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelsJSONResponse"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "GS1-128 shipping labels (ZPL, PDF, or JSON)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED on sandbox plan"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
+                }
+              }
+            },
+            "description": "Internal error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Generate 4x6 GS1-128 / UCC-128 ZPL or pure-Go PDF shipping labels from an X12 856 ASN"
+      }
+    },
+    "/v1/parse": {
+      "post": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ack",
+            "schema": {
+              "enum": [
+                "997",
+                "999"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "isa13",
+            "schema": {
+              "maxLength": 9,
+              "minLength": 1,
+              "pattern": "^[0-9]*[1-9][0-9]*$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gs06",
+            "schema": {
+              "maxLength": 9,
+              "minLength": 1,
+              "pattern": "^[0-9]*[1-9][0-9]*$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "st02",
+            "schema": {
+              "maxLength": 9,
+              "minLength": 1,
+              "pattern": "^[0-9]*[1-9][0-9]*$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "business_in_ack",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "strict",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Trading-partner strictness overlay (10 retailer profiles require a paid plan on /v1/parse, /v1/generate, and /v1/labels)",
+            "in": "query",
+            "name": "profile",
+            "schema": {
+              "enum": [
+                "standard",
+                "walmart",
+                "target",
+                "amazon",
+                "homedepot",
+                "costco",
+                "lowes",
+                "kroger",
+                "wayfair",
+                "chewy",
+                "grainger"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional per-request monthly USD spend cap override",
+            "in": "header",
+            "name": "X-Spend-Cap-USD",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParseResponse"
+                }
+              }
+            },
+            "description": "Domain-normalized JSON + optional Ack",
+            "headers": {
+              "X-Meter-Units": {
+                "description": "Billable units consumed by this request",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Parse-Time-Us": {
+                "description": "Server-side processing duration in microseconds",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Period-Unit-Cap": {
+                "description": "Active unit cap for the billing period or 'unlimited'",
+                "required": true,
+                "schema": {
+                  "pattern": "^([0-9]+|unlimited)$",
+                  "type": "string"
+                }
+              },
+              "X-Period-Units-Used": {
+                "description": "Total billable units used in the current billing period",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Unique request correlation ID",
+                "required": true,
+                "schema": {
+                  "pattern": "^req_[0-9a-fA-F]+$",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED on sandbox plan"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/HIPAAErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StrictValidationErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ParseAckOrSetErrorResponse"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "ERR_HIPAA_PROHIBITED, ERR_STRICT_VALIDATION, ERR_UNSUPPORTED_SET, or ERR_ACK_VERSION_MISMATCH (0 units billed)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SpendCapErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AuthErrorResponse"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "ERR_SPEND_CAP_REACHED or ERR_RATE_LIMITED (0 units billed)"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalErrorResponse"
+                }
+              }
+            },
+            "description": "Internal error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Parse raw X12 interchange into domain-normalized JSON + optional 997/999 Ack"
+      }
+    },
+    "/v1/receipts/issue": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptIssueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            },
+            "description": "Signed Ed25519 receipt certificate"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Issue a signed isomerica.receipt/v1 Ed25519 proof-of-receipt certificate"
+      }
+    },
+    "/v1/receipts/verify": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptVerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptVerifyResponse"
+                }
+              }
+            },
+            "description": "Receipt verification result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          }
+        },
+        "security": [],
+        "summary": "Verify an isomerica.receipt/v1 Ed25519 signature and optional payload digest"
+      }
+    },
+    "/v1/sftp/inboxes": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPInboxListResponse"
+                }
+              }
+            },
+            "description": "List of SFTP inboxes and sftp.x12hook.dev host metadata"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED on sandbox plan"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SFTP intake unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List push-only SFTP intake inboxes for the authenticated paid tenant"
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSFTPInboxRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateSFTPInboxResponse"
+                }
+              }
+            },
+            "description": "Created SFTP inbox with one-time generated password and webhook_secret"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SignupClosedResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED or signup gate closed"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SFTP intake unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create a push-only SFTP intake inbox (x12_<slug>) on sftp.x12hook.dev"
+      }
+    },
+    "/v1/sftp/inboxes/{id}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteSFTPInboxResponse"
+                }
+              }
+            },
+            "description": "Deleted inbox confirmation"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED on sandbox plan"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SFTP intake unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete an SFTP intake inbox and release its x12_<slug> username"
+      },
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPInboxResponse"
+                }
+              }
+            },
+            "description": "SFTP inbox metadata"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED on sandbox plan"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SFTP intake unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get a single SFTP intake inbox"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ],
+      "patch": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchSFTPInboxRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPInboxPatchResponse"
+                }
+              }
+            },
+            "description": "Updated SFTP inbox"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED on sandbox plan"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SFTP intake unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update webhook URL, error_webhook_url, ack_mode (997/999), strict mode, allowed_cidrs, or disabled state"
+      }
+    },
+    "/v1/sftp/inboxes/{id}/keys": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddSFTPKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddSFTPKeyResponse"
+                }
+              }
+            },
+            "description": "Attached SSH public key"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED on sandbox plan"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SFTP intake unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Attach an authorized SSH public key (Ed25519, ECDSA P-256/384/521, or RSA >= 2048)"
+      }
+    },
+    "/v1/sftp/inboxes/{id}/keys/{key_id}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteSFTPKeyResponse"
+                }
+              }
+            },
+            "description": "Revoked SSH key"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED on sandbox plan"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SFTP intake unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Revoke and delete an SSH public key from an SFTP inbox"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "key_id",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/v1/sftp/inboxes/{id}/rotate-password": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RotateSFTPPasswordResponse"
+                }
+              }
+            },
+            "description": "New one-time SFTP password"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED on sandbox plan"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SFTP intake unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Rotate the SFTP inbox password and invalidate prior password sessions"
+      }
+    },
+    "/v1/sftp/pull-sources": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Managed SFTP Pull sources and quotas"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED on sandbox plan"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SFTP intake unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List tenant Managed SFTP Pull sources and KMS/HSM quotas"
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created pull source"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED on sandbox plan"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SFTP intake unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create a Managed SFTP Pull source backed by Cloud KMS or FIPS 140-2 L3 HSM"
+      }
+    },
+    "/v1/sftp/pull-sources/probe-hostkey": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Host-key SHA-256 fingerprints"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED on sandbox plan"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SFTP intake unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Probe and fetch SSH host-key fingerprints for Managed SFTP Pull pinning"
+      }
+    },
+    "/v1/sftp/pull-sources/{id}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Deleted pull source"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED on sandbox plan"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SFTP intake unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete Managed SFTP Pull source and schedule Cloud KMS key destruction"
+      },
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Pull source status"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED on sandbox plan"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SFTP intake unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Inspect Managed SFTP Pull source and recent poll runs"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "patch": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Updated pull source"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED on sandbox plan"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SFTP intake unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update mutable Managed SFTP Pull source settings"
+      }
+    },
+    "/v1/sftp/pull-sources/{id}/pause": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Updated pause state"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED on sandbox plan"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SFTP intake unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Pause or resume polling for a Managed SFTP Pull source"
+      }
+    },
+    "/v1/sftp/pull-sources/{id}/poll-now": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Poll trigger result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED on sandbox plan"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SFTP intake unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Trigger an immediate on-demand poll for a Managed SFTP Pull source"
+      }
+    },
+    "/v1/sftp/pull-sources/{id}/promote-key": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Promoted key state"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED on sandbox plan"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SFTP intake unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Promote the pending rotated SSH key version to primary"
+      }
+    },
+    "/v1/sftp/pull-sources/{id}/rotate-key": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Pending SSH public key"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED on sandbox plan"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SFTP intake unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Generate a pending SSH key version for zero-downtime key rotation"
+      }
+    },
+    "/v1/sftp/push": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "File delivered over outbound SFTP"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED on sandbox plan"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Resource not found"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "SFTP intake unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Deliver an outbound file via Managed SFTP Push (static egress IPv4 136.108.205.89)"
+      }
+    },
+    "/v1/stripe/webhook": {
+      "post": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Stripe-Signature",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StripeWebhookResponse"
+                }
+              }
+            },
+            "description": "Webhook processed"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Webhook handler not configured"
+          }
+        },
+        "summary": "Receive signed Stripe billing and subscription webhook events"
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageResponse"
+                }
+              }
+            },
+            "description": "Usage summary JSON"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Return live period usage, hard spend cap, and estimated monthly invoice"
+      }
+    },
+    "/v1/usage/cap": {
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsageCapRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageCapResponse"
+                }
+              }
+            },
+            "description": "Updated spend cap JSON"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Paid plan required (sandbox keys cannot modify spend caps)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimpleErrorResponse"
+                }
+              }
+            },
+            "description": "Error response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthErrorResponse"
+                }
+              }
+            },
+            "description": "Authentication or rate-limit error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update hard_spend_cap_cents (min 3900 for metered_pro, 19900 for platform_oem, 0 for edi_suite, or null) and alert_webhook_url"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.x12hook.dev"
+    },
+    {
+      "url": "https://x12hook.dev"
+    }
+  ]
+}

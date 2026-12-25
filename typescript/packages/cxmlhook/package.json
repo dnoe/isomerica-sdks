@@ -1,0 +1,31 @@
+{
+  "name": "@isomerica/cxmlhook",
+  "version": "0.1.0",
+  "description": "cXML 1.2 & SAP OCI PunchOut, PO, ASN & Invoice gateway",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "default": "./dist/index.mjs"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dnoe/isomerica-sdks.git",
+    "directory": "typescript/packages/cxmlhook"
+  },
+  "homepage": "https://cxmlhook.dev",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,7377 @@
+{
+  "components": {
+    "schemas": {
+      "Address": {
+        "additionalProperties": false,
+        "properties": {
+          "address_id": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "deliver_to": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "postal_code": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "street": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "Attachment": {
+        "additionalProperties": false,
+        "properties": {
+          "content_id": {
+            "type": "string"
+          },
+          "content_type": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "size_bytes": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "content_type",
+          "size_bytes",
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "BillBreakdown": {
+        "additionalProperties": false,
+        "properties": {
+          "blended_per_unit_usd": {
+            "type": "string"
+          },
+          "included_units": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "sandbox_eligible": {
+            "type": "boolean"
+          },
+          "tier1_units": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "tier2_units": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "tier3_units": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "total_cents": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "total_millicents": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "total_usd": {
+            "type": "string"
+          },
+          "units": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sandbox_eligible",
+          "included_units",
+          "units",
+          "tier1_units",
+          "tier2_units",
+          "tier3_units",
+          "total_millicents",
+          "total_cents",
+          "total_usd",
+          "blended_per_unit_usd"
+        ],
+        "type": "object"
+      },
+      "BillingCheckoutRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "format": "email",
+            "type": "string"
+          },
+          "interval": {
+            "enum": [
+              "monthly",
+              "annual"
+            ],
+            "type": "string"
+          },
+          "plan": {
+            "enum": [
+              "metered_pro",
+              "platform_oem"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CXMLResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "effective_date": {
+            "type": "string"
+          },
+          "last_refresh": {
+            "type": "string"
+          },
+          "start_url": {
+            "type": "string"
+          },
+          "status_body": {
+            "type": "string"
+          },
+          "status_code": {
+            "type": "integer"
+          },
+          "status_text": {
+            "type": "string"
+          },
+          "transactions": {
+            "items": {
+              "$ref": "#/components/schemas/ProfileTransaction"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "status_code",
+          "status_text"
+        ],
+        "type": "object"
+      },
+      "CanonicalPayload": {
+        "additionalProperties": false,
+        "properties": {
+          "attachments": {
+            "items": {
+              "$ref": "#/components/schemas/Attachment"
+            },
+            "type": "array"
+          },
+          "confirmation": {
+            "$ref": "#/components/schemas/Confirmation"
+          },
+          "deployment_mode": {
+            "type": "string"
+          },
+          "diagnostics": {
+            "items": {
+              "$ref": "#/components/schemas/Diagnostic"
+            },
+            "type": "array"
+          },
+          "doc_type": {
+            "$ref": "#/components/schemas/DocType"
+          },
+          "errors_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "header": {
+            "$ref": "#/components/schemas/Header"
+          },
+          "idempotency_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "invoice": {
+            "$ref": "#/components/schemas/Invoice"
+          },
+          "order": {
+            "$ref": "#/components/schemas/Order"
+          },
+          "payload_id": {
+            "type": "string"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/Profile"
+          },
+          "punchout_order": {
+            "$ref": "#/components/schemas/PunchOutOrder"
+          },
+          "punchout_setup": {
+            "$ref": "#/components/schemas/PunchOutSetup"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "response": {
+            "$ref": "#/components/schemas/CXMLResponse"
+          },
+          "schema": {
+            "const": "cxmlhook.document/v1",
+            "type": "string"
+          },
+          "ship_notice": {
+            "$ref": "#/components/schemas/ShipNotice"
+          },
+          "status_update": {
+            "$ref": "#/components/schemas/StatusUpdate"
+          },
+          "timestamp": {
+            "type": "string"
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "warnings_count": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema",
+          "request_id",
+          "profile",
+          "doc_type",
+          "payload_id",
+          "timestamp",
+          "valid",
+          "errors_count",
+          "warnings_count",
+          "idempotency_hash",
+          "header"
+        ],
+        "type": "object"
+      },
+      "CartItemInput": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "extrinsics": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "lead_time_days": {
+            "type": "integer"
+          },
+          "long_text": {
+            "type": "string"
+          },
+          "manufacturer_name": {
+            "type": "string"
+          },
+          "manufacturer_part_id": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "supplier_part_aux_id": {
+            "type": "string"
+          },
+          "supplier_part_id": {
+            "type": "string"
+          },
+          "unit_of_measure": {
+            "type": "string"
+          },
+          "unit_price": {
+            "type": "string"
+          },
+          "unspsc": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "supplier_part_id",
+          "description",
+          "quantity",
+          "unit_price",
+          "unit_of_measure"
+        ],
+        "type": "object"
+      },
+      "Confirmation": {
+        "additionalProperties": false,
+        "properties": {
+          "comments": {
+            "type": "string"
+          },
+          "confirm_id": {
+            "type": "string"
+          },
+          "extrinsics": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ConfirmationItem"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "notice_date": {
+            "type": "string"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "order_date": {
+            "type": "string"
+          },
+          "order_id": {
+            "type": "string"
+          },
+          "order_payload_id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirm_id",
+          "notice_date",
+          "type",
+          "order_id",
+          "items"
+        ],
+        "type": "object"
+      },
+      "ConfirmationItem": {
+        "additionalProperties": false,
+        "properties": {
+          "comments": {
+            "type": "string"
+          },
+          "estimated_delivery_date": {
+            "type": "string"
+          },
+          "line_number": {
+            "type": "integer"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "quantity_e4": {
+            "type": "integer"
+          },
+          "status_quantity": {
+            "type": "string"
+          },
+          "status_quantity_e4": {
+            "type": "integer"
+          },
+          "status_type": {
+            "type": "string"
+          },
+          "statuses": {
+            "items": {
+              "$ref": "#/components/schemas/ConfirmationStatus"
+            },
+            "type": "array"
+          },
+          "unit_of_measure": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_number",
+          "quantity_e4",
+          "quantity",
+          "unit_of_measure",
+          "status_type",
+          "status_quantity_e4",
+          "status_quantity"
+        ],
+        "type": "object"
+      },
+      "ConfirmationStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "comments": {
+            "type": "string"
+          },
+          "estimated_delivery_date": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "quantity_e4": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string"
+          },
+          "unit_of_measure": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "quantity_e4",
+          "quantity"
+        ],
+        "type": "object"
+      },
+      "Contact": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "email": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "id_domain": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "Credential": {
+        "additionalProperties": false,
+        "properties": {
+          "credential_mac": {
+            "type": "object"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "identity": {
+            "type": "string"
+          },
+          "shared_secret": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "domain",
+          "identity"
+        ],
+        "type": "object"
+      },
+      "DemoOCIResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "diagnostics": {
+            "items": {
+              "$ref": "#/components/schemas/Diagnostic"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "form_fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "hook_url": {
+            "type": "string"
+          },
+          "html_auto_post": {
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OCICartItem"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "oci_version": {
+            "type": "string"
+          },
+          "profile": {
+            "const": "oci5",
+            "type": "string"
+          },
+          "schema": {
+            "const": "cxmlhook.oci/v1",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "profile",
+          "oci_version",
+          "hook_url",
+          "items",
+          "form_fields",
+          "html_auto_post",
+          "diagnostics"
+        ],
+        "type": "object"
+      },
+      "Diagnostic": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "severity",
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "DocType": {
+        "enum": [
+          "PunchOutSetupRequest",
+          "PunchOutSetupResponse",
+          "PunchOutOrderMessage",
+          "OrderRequest",
+          "ConfirmationRequest",
+          "ShipNoticeRequest",
+          "InvoiceDetailRequest",
+          "StatusUpdateRequest",
+          "ProfileRequest",
+          "Response",
+          "Unsupported"
+        ],
+        "type": "string"
+      },
+      "ErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error",
+          "message"
+        ],
+        "type": "object"
+      },
+      "GenerateJSONResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "cxml": {
+            "type": "string"
+          },
+          "diagnostics": {
+            "items": {
+              "$ref": "#/components/schemas/Diagnostic"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "profile": {
+            "$ref": "#/components/schemas/Profile"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "profile",
+          "cxml",
+          "diagnostics"
+        ],
+        "type": "object"
+      },
+      "GenerateRequest": {
+        "additionalProperties": true,
+        "properties": {
+          "confirmation": {
+            "$ref": "#/components/schemas/Confirmation"
+          },
+          "deployment_mode": {
+            "type": "string"
+          },
+          "doc_type": {
+            "$ref": "#/components/schemas/DocType"
+          },
+          "header": {
+            "$ref": "#/components/schemas/Header"
+          },
+          "invoice": {
+            "$ref": "#/components/schemas/Invoice"
+          },
+          "order": {
+            "$ref": "#/components/schemas/Order"
+          },
+          "partner_id": {
+            "type": "string"
+          },
+          "payload_id": {
+            "type": "string"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/Profile"
+          },
+          "punchout_order": {
+            "$ref": "#/components/schemas/PunchOutOrder"
+          },
+          "punchout_setup": {
+            "$ref": "#/components/schemas/PunchOutSetup"
+          },
+          "response": {
+            "$ref": "#/components/schemas/CXMLResponse"
+          },
+          "shared_secret": {
+            "type": "string"
+          },
+          "ship_notice": {
+            "$ref": "#/components/schemas/ShipNotice"
+          },
+          "status_update": {
+            "$ref": "#/components/schemas/StatusUpdate"
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "doc_type"
+        ],
+        "type": "object"
+      },
+      "Header": {
+        "additionalProperties": false,
+        "properties": {
+          "from_credentials": {
+            "items": {
+              "$ref": "#/components/schemas/Credential"
+            },
+            "type": "array"
+          },
+          "sender_credentials": {
+            "items": {
+              "$ref": "#/components/schemas/Credential"
+            },
+            "type": "array"
+          },
+          "to_credentials": {
+            "items": {
+              "$ref": "#/components/schemas/Credential"
+            },
+            "type": "array"
+          },
+          "user_agent": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "HealthResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          },
+          "service": {
+            "const": "cxmlhook",
+            "type": "string"
+          },
+          "version": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "service",
+          "version"
+        ],
+        "type": "object"
+      },
+      "InboundRoute": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed_senders": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "email_address": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "last_delivery_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "last_error": {
+            "type": "string"
+          },
+          "last_status_code": {
+            "type": "integer"
+          },
+          "messages_delivered": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/Profile"
+          },
+          "route_id": {
+            "pattern": "^rte_[0-9a-f]{24}$",
+            "type": "string"
+          },
+          "tenant_id": {
+            "pattern": "^tnt_[0-9a-f]{24}$",
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "webhook_secret": {
+            "type": "string"
+          },
+          "webhook_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "route_id",
+          "tenant_id",
+          "token",
+          "email_address",
+          "webhook_url",
+          "profile",
+          "enabled",
+          "messages_delivered",
+          "last_delivery_at",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "Invoice": {
+        "additionalProperties": false,
+        "properties": {
+          "agreement_id": {
+            "type": "string"
+          },
+          "comments": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "extrinsics": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "invoice_date": {
+            "type": "string"
+          },
+          "invoice_id": {
+            "type": "string"
+          },
+          "is_discount_in_line": {
+            "type": "boolean"
+          },
+          "is_header_level": {
+            "type": "boolean"
+          },
+          "is_information_only": {
+            "type": "boolean"
+          },
+          "is_shipping_in_line": {
+            "type": "boolean"
+          },
+          "is_special_handling_in_line": {
+            "type": "boolean"
+          },
+          "is_tax_in_line": {
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceItem"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "operation": {
+            "type": "string"
+          },
+          "order_date": {
+            "type": "string"
+          },
+          "order_id": {
+            "type": "string"
+          },
+          "order_payload_id": {
+            "type": "string"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceOrder"
+            },
+            "type": "array"
+          },
+          "partners": {
+            "items": {
+              "$ref": "#/components/schemas/Contact"
+            },
+            "type": "array"
+          },
+          "payment_term_days": {
+            "type": "integer"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/InvoiceSummary"
+          }
+        },
+        "required": [
+          "invoice_id",
+          "invoice_date",
+          "purpose",
+          "operation",
+          "currency",
+          "items",
+          "summary"
+        ],
+        "type": "object"
+      },
+      "InvoiceItem": {
+        "additionalProperties": false,
+        "properties": {
+          "computed_subtotal_minor": {
+            "type": "integer"
+          },
+          "conversion_factor_e4": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "extrinsics": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "has_gross": {
+            "type": "boolean"
+          },
+          "has_net": {
+            "type": "boolean"
+          },
+          "has_tax": {
+            "type": "boolean"
+          },
+          "invoice_line_number": {
+            "type": "integer"
+          },
+          "is_service_item": {
+            "type": "boolean"
+          },
+          "item_type": {
+            "type": "string"
+          },
+          "line_discount_minor": {
+            "type": "integer"
+          },
+          "line_shipping_minor": {
+            "type": "integer"
+          },
+          "line_special_handling_minor": {
+            "type": "integer"
+          },
+          "order_id": {
+            "type": "string"
+          },
+          "parent_line_number": {
+            "type": "integer"
+          },
+          "price_basis_quantity": {
+            "type": "string"
+          },
+          "price_basis_quantity_e4": {
+            "type": "integer"
+          },
+          "price_basis_uom": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "quantity_e4": {
+            "type": "integer"
+          },
+          "reference_line_number": {
+            "type": "integer"
+          },
+          "reported_gross_minor": {
+            "type": "integer"
+          },
+          "reported_net_minor": {
+            "type": "integer"
+          },
+          "reported_subtotal_minor": {
+            "type": "integer"
+          },
+          "subtotal": {
+            "type": "string"
+          },
+          "supplier_part_id": {
+            "type": "string"
+          },
+          "tax": {
+            "type": "string"
+          },
+          "tax_details": {
+            "items": {
+              "$ref": "#/components/schemas/TaxDetail"
+            },
+            "type": "array"
+          },
+          "tax_minor": {
+            "type": "integer"
+          },
+          "unit_of_measure": {
+            "type": "string"
+          },
+          "unit_price": {
+            "type": "string"
+          },
+          "unit_price_e4": {
+            "type": "integer"
+          },
+          "unit_price_e8": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "invoice_line_number",
+          "quantity_e4",
+          "quantity",
+          "unit_of_measure",
+          "unit_price_e4",
+          "unit_price",
+          "currency",
+          "reported_subtotal_minor",
+          "computed_subtotal_minor",
+          "subtotal"
+        ],
+        "type": "object"
+      },
+      "InvoiceOrder": {
+        "additionalProperties": false,
+        "properties": {
+          "agreement_id": {
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceItem"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "order_date": {
+            "type": "string"
+          },
+          "order_id": {
+            "type": "string"
+          },
+          "order_payload_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "InvoiceSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "computed_due_minor": {
+            "type": "integer"
+          },
+          "computed_gross_minor": {
+            "type": "integer"
+          },
+          "computed_net_minor": {
+            "type": "integer"
+          },
+          "computed_subtotal_minor": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "deposit": {
+            "type": "string"
+          },
+          "deposit_minor": {
+            "type": "integer"
+          },
+          "discount": {
+            "type": "string"
+          },
+          "discount_minor": {
+            "type": "integer"
+          },
+          "due": {
+            "type": "string"
+          },
+          "gross": {
+            "type": "string"
+          },
+          "has_due": {
+            "type": "boolean"
+          },
+          "has_gross": {
+            "type": "boolean"
+          },
+          "has_net": {
+            "type": "boolean"
+          },
+          "minor_unit_scale": {
+            "type": "integer"
+          },
+          "net": {
+            "type": "string"
+          },
+          "reconciled": {
+            "type": "boolean"
+          },
+          "reported_due_minor": {
+            "type": "integer"
+          },
+          "reported_gross_minor": {
+            "type": "integer"
+          },
+          "reported_net_minor": {
+            "type": "integer"
+          },
+          "reported_subtotal_minor": {
+            "type": "integer"
+          },
+          "shipping": {
+            "type": "string"
+          },
+          "shipping_minor": {
+            "type": "integer"
+          },
+          "special_handling": {
+            "type": "string"
+          },
+          "special_handling_minor": {
+            "type": "integer"
+          },
+          "subtotal": {
+            "type": "string"
+          },
+          "tax": {
+            "type": "string"
+          },
+          "tax_details": {
+            "items": {
+              "$ref": "#/components/schemas/TaxDetail"
+            },
+            "type": "array"
+          },
+          "tax_minor": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "currency",
+          "minor_unit_scale",
+          "reported_subtotal_minor",
+          "computed_subtotal_minor",
+          "subtotal",
+          "tax_minor",
+          "tax",
+          "computed_gross_minor",
+          "gross",
+          "computed_net_minor",
+          "net",
+          "computed_due_minor",
+          "due",
+          "reconciled"
+        ],
+        "type": "object"
+      },
+      "OCICartItem": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "ext_product_id": {
+            "type": "string"
+          },
+          "lead_time_days": {
+            "type": "integer"
+          },
+          "line_number": {
+            "type": "integer"
+          },
+          "long_text": {
+            "type": "string"
+          },
+          "matgroup": {
+            "type": "string"
+          },
+          "price_unit": {
+            "type": "integer"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "quantity_e4": {
+            "type": "integer"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "unit_price": {
+            "type": "string"
+          },
+          "unit_price_e4": {
+            "type": "integer"
+          },
+          "unit_price_e8": {
+            "type": "integer"
+          },
+          "vendormat": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_number",
+          "description",
+          "quantity_e4",
+          "quantity",
+          "unit_price_e4",
+          "unit_price",
+          "currency",
+          "unit",
+          "vendormat"
+        ],
+        "type": "object"
+      },
+      "OCIInboundForm": {
+        "properties": {
+          "BUYER_WORKSPACE": {
+            "type": "string"
+          },
+          "FUNCTION": {
+            "type": "string"
+          },
+          "HOOK_URL": {
+            "type": "string"
+          },
+          "OCI_VERSION": {
+            "enum": [
+              "4.0",
+              "5.0"
+            ],
+            "type": "string"
+          },
+          "PASSWORD": {
+            "type": "string"
+          },
+          "SEARCHSTRING": {
+            "type": "string"
+          },
+          "TARGET": {
+            "type": "string"
+          },
+          "USERNAME": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "HOOK_URL",
+          "USERNAME",
+          "PASSWORD"
+        ],
+        "type": "object"
+      },
+      "Order": {
+        "additionalProperties": false,
+        "properties": {
+          "bill_to": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "comments": {
+            "type": "string"
+          },
+          "computed_subtotal": {
+            "type": "string"
+          },
+          "computed_subtotal_minor": {
+            "type": "integer"
+          },
+          "computed_total": {
+            "type": "string"
+          },
+          "computed_total_minor": {
+            "type": "integer"
+          },
+          "contacts": {
+            "items": {
+              "$ref": "#/components/schemas/Contact"
+            },
+            "type": "array"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "extrinsics": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OrderItem"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "minor_unit_scale": {
+            "type": "integer"
+          },
+          "order_date": {
+            "type": "string"
+          },
+          "order_id": {
+            "type": "string"
+          },
+          "order_type": {
+            "type": "string"
+          },
+          "order_version": {
+            "type": "string"
+          },
+          "payment_term_days": {
+            "type": "integer"
+          },
+          "reconciled": {
+            "type": "boolean"
+          },
+          "reported_total": {
+            "type": "string"
+          },
+          "reported_total_minor": {
+            "type": "integer"
+          },
+          "ship_to": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "shipping": {
+            "type": "string"
+          },
+          "shipping_minor": {
+            "type": "integer"
+          },
+          "tax": {
+            "type": "string"
+          },
+          "tax_minor": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id",
+          "order_date",
+          "currency",
+          "minor_unit_scale",
+          "reported_total_minor",
+          "reported_total",
+          "computed_subtotal_minor",
+          "computed_subtotal",
+          "computed_total_minor",
+          "computed_total",
+          "reconciled",
+          "items"
+        ],
+        "type": "object"
+      },
+      "OrderItem": {
+        "additionalProperties": false,
+        "properties": {
+          "classification_domain": {
+            "type": "string"
+          },
+          "comments": {
+            "type": "string"
+          },
+          "computed_line": {
+            "type": "string"
+          },
+          "computed_line_minor": {
+            "type": "integer"
+          },
+          "conversion_factor_e4": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "extrinsics": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "item_type": {
+            "type": "string"
+          },
+          "line_number": {
+            "type": "integer"
+          },
+          "manufacturer_name": {
+            "type": "string"
+          },
+          "manufacturer_part_id": {
+            "type": "string"
+          },
+          "parent_line_number": {
+            "type": "integer"
+          },
+          "price_basis_quantity": {
+            "type": "string"
+          },
+          "price_basis_quantity_e4": {
+            "type": "integer"
+          },
+          "price_basis_uom": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "quantity_e4": {
+            "type": "integer"
+          },
+          "requested_delivery_date": {
+            "type": "string"
+          },
+          "shipping": {
+            "type": "string"
+          },
+          "shipping_minor": {
+            "type": "integer"
+          },
+          "supplier_part_aux_id": {
+            "type": "string"
+          },
+          "supplier_part_id": {
+            "type": "string"
+          },
+          "tax": {
+            "type": "string"
+          },
+          "tax_details": {
+            "items": {
+              "$ref": "#/components/schemas/TaxDetail"
+            },
+            "type": "array"
+          },
+          "tax_minor": {
+            "type": "integer"
+          },
+          "unit_of_measure": {
+            "type": "string"
+          },
+          "unit_price": {
+            "type": "string"
+          },
+          "unit_price_e4": {
+            "type": "integer"
+          },
+          "unit_price_e8": {
+            "type": "integer"
+          },
+          "unspsc": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_number",
+          "quantity_e4",
+          "quantity",
+          "unit_price_e4",
+          "unit_price",
+          "computed_line_minor",
+          "computed_line",
+          "currency",
+          "supplier_part_id",
+          "description",
+          "unit_of_measure"
+        ],
+        "type": "object"
+      },
+      "PIIErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "const": "ERR_CONSUMER_PII_DETECTED",
+            "type": "string"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/PIIFinding"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "error",
+          "findings"
+        ],
+        "type": "object"
+      },
+      "PIIFinding": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "ssn",
+              "pan"
+            ],
+            "type": "string"
+          },
+          "line": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "field",
+          "message"
+        ],
+        "type": "object"
+      },
+      "Partner": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed_return_url_prefixes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "allowed_start_url_prefixes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "buyer_domain": {
+            "type": "string"
+          },
+          "buyer_identity": {
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "cxml_endpoint_url": {
+            "type": "string"
+          },
+          "docs_processed": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "encoding": {
+            "enum": [
+              "urlencoded",
+              "base64"
+            ],
+            "type": "string"
+          },
+          "last_event_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "partner_id": {
+            "pattern": "^ptn_[0-9a-f]{24}$",
+            "type": "string"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/Profile"
+          },
+          "punchout_webhook_url": {
+            "type": "string"
+          },
+          "strict_reject": {
+            "type": "boolean"
+          },
+          "supplier_domain": {
+            "type": "string"
+          },
+          "supplier_identity": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "pattern": "^tnt_[0-9a-f]{24}$",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "webhook_secret": {
+            "type": "string"
+          },
+          "webhook_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "partner_id",
+          "tenant_id",
+          "name",
+          "profile",
+          "buyer_domain",
+          "buyer_identity",
+          "supplier_domain",
+          "supplier_identity",
+          "webhook_url",
+          "strict_reject",
+          "enabled",
+          "docs_processed",
+          "last_event_at",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "PartnerCreateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed_return_url_prefixes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "allowed_start_url_prefixes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "buyer_domain": {
+            "type": "string"
+          },
+          "buyer_identity": {
+            "type": "string"
+          },
+          "cxml_endpoint_url": {
+            "type": "string"
+          },
+          "encoding": {
+            "enum": [
+              "urlencoded",
+              "base64"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "outbound_shared_secret": {
+            "type": "string"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/Profile"
+          },
+          "punchout_webhook_url": {
+            "type": "string"
+          },
+          "shared_secret": {
+            "type": "string"
+          },
+          "strict_reject": {
+            "type": "boolean"
+          },
+          "supplier_domain": {
+            "type": "string"
+          },
+          "supplier_identity": {
+            "type": "string"
+          },
+          "webhook_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "buyer_identity",
+          "supplier_identity",
+          "shared_secret"
+        ],
+        "type": "object"
+      },
+      "PartnerListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "partners": {
+            "items": {
+              "$ref": "#/components/schemas/Partner"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "partners"
+        ],
+        "type": "object"
+      },
+      "PartnerPatchRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed_return_url_prefixes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "allowed_start_url_prefixes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "buyer_domain": {
+            "type": "string"
+          },
+          "buyer_identity": {
+            "type": "string"
+          },
+          "cxml_endpoint_url": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "encoding": {
+            "enum": [
+              "urlencoded",
+              "base64"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "outbound_shared_secret": {
+            "type": "string"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/Profile"
+          },
+          "punchout_webhook_url": {
+            "type": "string"
+          },
+          "shared_secret": {
+            "type": "string"
+          },
+          "strict_reject": {
+            "type": "boolean"
+          },
+          "supplier_domain": {
+            "type": "string"
+          },
+          "supplier_identity": {
+            "type": "string"
+          },
+          "webhook_url": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "Profile": {
+        "enum": [
+          "standard",
+          "ariba",
+          "coupa",
+          "jaggaer",
+          "oracle",
+          "oci5"
+        ],
+        "type": "string"
+      },
+      "ProfileTransaction": {
+        "additionalProperties": false,
+        "properties": {
+          "options": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "request_name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_name",
+          "url"
+        ],
+        "type": "object"
+      },
+      "PunchOutOrder": {
+        "additionalProperties": false,
+        "properties": {
+          "buyer_cookie": {
+            "type": "string"
+          },
+          "computed_total": {
+            "type": "string"
+          },
+          "computed_total_minor": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PunchOutOrderItem"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "minor_unit_scale": {
+            "type": "integer"
+          },
+          "operation_allowed": {
+            "type": "string"
+          },
+          "reconciled": {
+            "type": "boolean"
+          },
+          "reported_total": {
+            "type": "string"
+          },
+          "reported_total_minor": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "buyer_cookie",
+          "currency",
+          "minor_unit_scale",
+          "reported_total_minor",
+          "reported_total",
+          "computed_total_minor",
+          "computed_total",
+          "reconciled",
+          "items"
+        ],
+        "type": "object"
+      },
+      "PunchOutOrderItem": {
+        "additionalProperties": false,
+        "properties": {
+          "classification_domain": {
+            "type": "string"
+          },
+          "computed_line": {
+            "type": "string"
+          },
+          "computed_line_minor": {
+            "type": "integer"
+          },
+          "conversion_factor_e4": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "extrinsics": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "item_type": {
+            "type": "string"
+          },
+          "lead_time_days": {
+            "type": "integer"
+          },
+          "line_number": {
+            "type": "integer"
+          },
+          "manufacturer_name": {
+            "type": "string"
+          },
+          "manufacturer_part_id": {
+            "type": "string"
+          },
+          "parent_line_number": {
+            "type": "integer"
+          },
+          "price_basis_quantity": {
+            "type": "string"
+          },
+          "price_basis_quantity_e4": {
+            "type": "integer"
+          },
+          "price_basis_uom": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "quantity_e4": {
+            "type": "integer"
+          },
+          "supplier_part_aux_id": {
+            "type": "string"
+          },
+          "supplier_part_id": {
+            "type": "string"
+          },
+          "unit_of_measure": {
+            "type": "string"
+          },
+          "unit_price": {
+            "type": "string"
+          },
+          "unit_price_e4": {
+            "type": "integer"
+          },
+          "unit_price_e8": {
+            "type": "integer"
+          },
+          "unspsc": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_number",
+          "quantity_e4",
+          "quantity",
+          "unit_price_e4",
+          "unit_price",
+          "computed_line_minor",
+          "computed_line",
+          "currency",
+          "supplier_part_id",
+          "description",
+          "unit_of_measure"
+        ],
+        "type": "object"
+      },
+      "PunchOutReturnRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "encoding": {
+            "enum": [
+              "urlencoded",
+              "base64"
+            ],
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CartItemInput"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "punchout_token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "punchout_token",
+          "items"
+        ],
+        "type": "object"
+      },
+      "PunchOutReturnResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "computed_total": {
+            "type": "string"
+          },
+          "computed_total_minor": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "cxml": {
+            "type": "string"
+          },
+          "diagnostics": {
+            "items": {
+              "$ref": "#/components/schemas/Diagnostic"
+            },
+            "type": "array"
+          },
+          "encoding": {
+            "enum": [
+              "urlencoded",
+              "base64"
+            ],
+            "type": "string"
+          },
+          "form_fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "html_auto_post": {
+            "type": "string"
+          },
+          "protocol": {
+            "enum": [
+              "cxml",
+              "oci5"
+            ],
+            "type": "string"
+          },
+          "return_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "protocol",
+          "return_url",
+          "currency",
+          "computed_total_minor",
+          "computed_total",
+          "form_fields",
+          "html_auto_post"
+        ],
+        "type": "object"
+      },
+      "PunchOutSetup": {
+        "additionalProperties": false,
+        "properties": {
+          "browser_form_post_url": {
+            "type": "string"
+          },
+          "buyer_cookie": {
+            "type": "string"
+          },
+          "contacts": {
+            "items": {
+              "$ref": "#/components/schemas/Contact"
+            },
+            "type": "array"
+          },
+          "extrinsics": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "selected_part_aux_id": {
+            "type": "string"
+          },
+          "selected_part_id": {
+            "type": "string"
+          },
+          "ship_to": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "supplier_setup_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation",
+          "buyer_cookie"
+        ],
+        "type": "object"
+      },
+      "Receipt": {
+        "additionalProperties": false,
+        "properties": {
+          "ack_timestamp_unix": {
+            "type": "integer"
+          },
+          "algorithm": {
+            "type": "string"
+          },
+          "document_type": {
+            "type": "string"
+          },
+          "external_ref": {
+            "type": "string"
+          },
+          "issued_at": {
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "payload_bytes": {
+            "type": "integer"
+          },
+          "payload_sha256": {
+            "type": "string"
+          },
+          "protocol": {
+            "type": "string"
+          },
+          "public_key_b64": {
+            "type": "string"
+          },
+          "receipt_id": {
+            "type": "string"
+          },
+          "schema": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "signature_b64": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "service",
+          "receipt_id",
+          "key_id",
+          "algorithm",
+          "issued_at",
+          "ack_timestamp_unix",
+          "payload_sha256",
+          "payload_bytes",
+          "protocol",
+          "status",
+          "public_key_b64",
+          "signature_b64"
+        ],
+        "type": "object"
+      },
+      "ReceiptIssueRequest": {
+        "properties": {
+          "document_type": {
+            "type": "string"
+          },
+          "external_ref": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "string"
+          },
+          "payload_bytes": {
+            "type": "integer"
+          },
+          "payload_sha256": {
+            "type": "string"
+          },
+          "protocol": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ReceiptKeySet": {
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptPublicKey"
+            },
+            "type": "array"
+          },
+          "schema": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "service",
+          "keys"
+        ],
+        "type": "object"
+      },
+      "ReceiptPublicKey": {
+        "additionalProperties": false,
+        "properties": {
+          "algorithm": {
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "public_key_b64": {
+            "type": "string"
+          },
+          "public_key_hex": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key_id",
+          "algorithm",
+          "public_key_b64",
+          "public_key_hex",
+          "status"
+        ],
+        "type": "object"
+      },
+      "ReceiptVerifyRequest": {
+        "properties": {
+          "payload": {
+            "type": "string"
+          },
+          "payload_sha256": {
+            "type": "string"
+          },
+          "receipt": {
+            "$ref": "#/components/schemas/Receipt"
+          }
+        },
+        "required": [
+          "receipt"
+        ],
+        "type": "object"
+      },
+      "ReceiptVerifyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "issued_at": {
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "payload_match": {
+            "type": "boolean"
+          },
+          "payload_sha256": {
+            "type": "string"
+          },
+          "receipt_id": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "signature_valid": {
+            "type": "boolean"
+          },
+          "trusted_issuer": {
+            "type": "boolean"
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid",
+          "trusted_issuer"
+        ],
+        "type": "object"
+      },
+      "RotateKeyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "api_key": {
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "test",
+              "live"
+            ],
+            "type": "string"
+          },
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          },
+          "prefix": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "pattern": "^tnt_[0-9a-f]{24}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "tenant_id",
+          "prefix",
+          "mode",
+          "api_key"
+        ],
+        "type": "object"
+      },
+      "RouteCreateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed_senders": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/Profile"
+          },
+          "webhook_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_url"
+        ],
+        "type": "object"
+      },
+      "RouteListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "routes": {
+            "items": {
+              "$ref": "#/components/schemas/InboundRoute"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "routes"
+        ],
+        "type": "object"
+      },
+      "RoutePatchRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed_senders": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/Profile"
+          },
+          "webhook_url": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "RouteTestResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "delivery_id": {
+            "type": "string"
+          },
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          },
+          "status_code": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "status_code",
+          "delivery_id"
+        ],
+        "type": "object"
+      },
+      "SandboxKeyAcceptedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "type": "object"
+      },
+      "SandboxKeyCreatedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "api_key": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          },
+          "plan": {
+            "const": "sandbox",
+            "type": "string"
+          },
+          "tenant_id": {
+            "pattern": "^tnt_[0-9a-f]{24}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "tenant_id",
+          "plan",
+          "message"
+        ],
+        "type": "object"
+      },
+      "SandboxKeyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "format": "email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      },
+      "SendRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "cxml": {
+            "type": "string"
+          },
+          "document": {
+            "$ref": "#/components/schemas/GenerateRequest"
+          },
+          "partner_id": {
+            "type": "string"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/Profile"
+          },
+          "shared_secret": {
+            "type": "string"
+          },
+          "target_url": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SendResult": {
+        "additionalProperties": false,
+        "properties": {
+          "cxml_status_body": {
+            "type": "string"
+          },
+          "cxml_status_code": {
+            "type": "integer"
+          },
+          "cxml_status_text": {
+            "type": "string"
+          },
+          "http_status": {
+            "type": "integer"
+          },
+          "raw_response": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "http_status",
+          "cxml_status_code",
+          "cxml_status_text"
+        ],
+        "type": "object"
+      },
+      "ShipNotice": {
+        "additionalProperties": false,
+        "properties": {
+          "carrier_domain": {
+            "type": "string"
+          },
+          "carrier_identifier": {
+            "type": "string"
+          },
+          "comments": {
+            "type": "string"
+          },
+          "delivery_date": {
+            "type": "string"
+          },
+          "extrinsics": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ShipNoticeItem"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "notice_date": {
+            "type": "string"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "order_date": {
+            "type": "string"
+          },
+          "order_id": {
+            "type": "string"
+          },
+          "order_payload_id": {
+            "type": "string"
+          },
+          "portions": {
+            "items": {
+              "$ref": "#/components/schemas/ShipNoticePortion"
+            },
+            "type": "array"
+          },
+          "shipment_id": {
+            "type": "string"
+          },
+          "tracking_number": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "shipment_id",
+          "notice_date",
+          "order_id",
+          "items"
+        ],
+        "type": "object"
+      },
+      "ShipNoticeItem": {
+        "additionalProperties": false,
+        "properties": {
+          "line_number": {
+            "type": "integer"
+          },
+          "order_id": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "quantity_e4": {
+            "type": "integer"
+          },
+          "unit_of_measure": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_number",
+          "quantity_e4",
+          "quantity",
+          "unit_of_measure"
+        ],
+        "type": "object"
+      },
+      "ShipNoticePortion": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ShipNoticeItem"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "order_date": {
+            "type": "string"
+          },
+          "order_id": {
+            "type": "string"
+          },
+          "order_payload_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "SignupsClosedError": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "const": "signups_closed",
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "headline": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "ok": {
+            "const": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "code",
+          "error",
+          "headline",
+          "message"
+        ],
+        "type": "object"
+      },
+      "StatusUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "document_payload_id": {
+            "type": "string"
+          },
+          "invoice_status_type": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "payment_status_type": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
+      "StripeBridgeResponse": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "cxml": {
+                "type": "string"
+              },
+              "dispatch": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SendResult"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "payload": {
+                "$ref": "#/components/schemas/CanonicalPayload"
+              }
+            },
+            "required": [
+              "payload",
+              "dispatch"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "ignored": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ignored",
+              "reason"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "StripeWebhookResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "status"
+        ],
+        "type": "object"
+      },
+      "TaxDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "percentage_rate": {
+            "type": "string"
+          },
+          "percentage_rate_e4": {
+            "type": "integer"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "tax_amount": {
+            "type": "string"
+          },
+          "tax_amount_minor": {
+            "type": "integer"
+          },
+          "taxable_minor": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tax_amount_minor",
+          "tax_amount"
+        ],
+        "type": "object"
+      },
+      "URLResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "UsageCapRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "alert_webhook_url": {
+            "type": "string"
+          },
+          "hard_spend_cap_cents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "stripe_bridge_webhook_secret": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "UsageCapResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "alert_webhook_url": {
+            "type": "string"
+          },
+          "hard_spend_cap_cents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "hard_unit_cap": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "tenant_id": {
+            "pattern": "^tnt_[0-9a-f]{24}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "hard_spend_cap_cents",
+          "hard_unit_cap",
+          "alert_webhook_url"
+        ],
+        "type": "object"
+      },
+      "UsageResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "bill": {
+            "$ref": "#/components/schemas/BillBreakdown"
+          },
+          "billing_interval": {
+            "enum": [
+              "",
+              "monthly",
+              "annual"
+            ],
+            "type": "string"
+          },
+          "effective_unit_cap": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "hard_spend_cap_cents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "period_end": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "period_key": {
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "plan": {
+            "enum": [
+              "sandbox",
+              "metered_pro",
+              "platform_oem"
+            ],
+            "type": "string"
+          },
+          "tenant_id": {
+            "pattern": "^tnt_[0-9a-f]{24}$",
+            "type": "string"
+          },
+          "units_used": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "plan",
+          "billing_interval",
+          "period_key",
+          "period_start",
+          "period_end",
+          "units_used",
+          "effective_unit_cap",
+          "hard_spend_cap_cents",
+          "bill"
+        ],
+        "type": "object"
+      },
+      "ValidateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "diagnostics": {
+            "items": {
+              "$ref": "#/components/schemas/Diagnostic"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "doc_type": {
+            "$ref": "#/components/schemas/DocType"
+          },
+          "errors_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "idempotency_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/Profile"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "schema": {
+            "const": "cxmlhook.document/v1",
+            "type": "string"
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "warnings_count": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema",
+          "request_id",
+          "profile",
+          "doc_type",
+          "valid",
+          "errors_count",
+          "warnings_count",
+          "idempotency_hash",
+          "diagnostics"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "bearerFormat": "API Key (cxl_live_... or cxl_test_...)",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "Headless cXML 1.2 & SAP OCI PunchOut, Purchase Order, Confirmation, ASN, and 3-way-matched E-Invoice gateway with Zero Payload Retention and exact int64 currency math.",
+    "title": "cxmlhook.dev API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/.well-known/receipt-keys.json": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptKeySet"
+                }
+              }
+            },
+            "description": "Ed25519 verification keys"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "GET required"
+          }
+        },
+        "security": [],
+        "summary": "List published Ed25519 proof-of-receipt verification keys"
+      }
+    },
+    "/healthz": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Service healthy"
+          },
+          "405": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Method not allowed"
+          }
+        },
+        "security": [],
+        "summary": "Service health check"
+      }
+    },
+    "/v1/auth/rotate-key": {
+      "post": {
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RotateKeyResponse"
+                }
+              }
+            },
+            "description": "New API key issued"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant not found"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "POST required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Key rotation rate limit exceeded"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Key generation or store failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Mint a new API key and revoke prior keys for the authenticated tenant"
+      }
+    },
+    "/v1/auth/sandbox-key": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SandboxKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxKeyCreatedResponse"
+                }
+              }
+            },
+            "description": "Sandbox tenant and API key provisioned"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxKeyAcceptedResponse"
+                }
+              }
+            },
+            "description": "Accepted without disclosing existing account status"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON or email address"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupsClosedError"
+                }
+              }
+            },
+            "description": "Signups are currently closed"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "POST required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Store or key generation failure"
+          }
+        },
+        "security": [],
+        "summary": "Provision a free Sandbox API key by email (gated by lab.isomerica.net)"
+      }
+    },
+    "/v1/billing/checkout": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingCheckoutRequest"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/URLResponse"
+                }
+              }
+            },
+            "description": "Stripe Checkout URL"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupsClosedError"
+                }
+              }
+            },
+            "description": "Signups are currently closed"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "POST required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Stripe Checkout session creation failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Stripe checkout not configured"
+          }
+        },
+        "security": [],
+        "summary": "Create a Stripe Checkout session for Metered Pro or Platform / OEM"
+      }
+    },
+    "/v1/billing/portal": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/URLResponse"
+                }
+              }
+            },
+            "description": "Stripe Billing Portal URL"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant has no active Stripe customer"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "POST required"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Stripe Billing Portal creation failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create a Stripe Customer Portal session for the authenticated tenant"
+      }
+    },
+    "/v1/connectors/shopify/cart-return": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "PunchOut return response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid Shopify cart JSON"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing/invalid API key or punchout_token"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Monthly spend cap reached"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Partner disabled or return URL blocked"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "PunchOut token already replayed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Convert Shopify /cart.js JSON + punchout_token into a PunchOut return payload (1 unit)"
+      }
+    },
+    "/v1/connectors/shopify/draft-order": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Shopify Draft Order payload"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid OrderRequest or DTD rejected"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Monthly spend cap reached"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Convert cXML OrderRequest or canonical JSON into Shopify Admin Draft Order JSON (1 unit)"
+      }
+    },
+    "/v1/connectors/woocommerce/cart-return": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "PunchOut return response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid WooCommerce cart JSON"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing/invalid API key or punchout_token"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Monthly spend cap reached"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Partner disabled or return URL blocked"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "PunchOut token already replayed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Convert WooCommerce Store API cart JSON + punchout_token into a PunchOut return payload (1 unit)"
+      }
+    },
+    "/v1/connectors/woocommerce/order": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "WooCommerce Order payload"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid OrderRequest or DTD rejected"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Monthly spend cap reached"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Convert cXML OrderRequest or canonical JSON into WooCommerce REST v3 Order JSON (1 unit)"
+      }
+    },
+    "/v1/demo/buyer-harness/roundtrip": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Round-trip step result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid step or XML payload"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid or expired demo punchout_token"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          }
+        },
+        "security": [],
+        "summary": "Virtual Buyer Harness \u2014 simulate cart return, OrderRequest, InvoiceDetailRequest + 3-way match, or custom XML audit"
+      }
+    },
+    "/v1/demo/buyer-harness/setup": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Setup payload and sealed demo token"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid setup JSON"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "PunchOut sealer unconfigured"
+          }
+        },
+        "security": [],
+        "summary": "Virtual Ariba/Coupa/OCI Buyer Harness \u2014 generate PunchOutSetupRequest and sealed demo token"
+      }
+    },
+    "/v1/demo/connectors/translate": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Translated payload"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid platform, direction, or payload"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          }
+        },
+        "security": [],
+        "summary": "Public demo translator for Shopify and WooCommerce PunchOut carts and cXML OrderRequests"
+      }
+    },
+    "/v1/demo/inspect": {
+      "post": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "profile",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Profile"
+            }
+          },
+          {
+            "in": "query",
+            "name": "rounding",
+            "required": false,
+            "schema": {
+              "enum": [
+                "half_up",
+                "half_even"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/xml": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/CanonicalPayload"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DemoOCIResponse"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Normalized cXML document or SAP OCI cart inspection result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid cXML or SAP OCI input"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "POST required"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demo input exceeds 48 KiB limit"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demo rate limit exceeded"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demo parser concurrency limit reached"
+          }
+        },
+        "security": [],
+        "summary": "Public unauthenticated pre-flight workbench for cXML 1.2 and SAP OCI payloads (48 KiB max)"
+      }
+    },
+    "/v1/generate": {
+      "post": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "profile",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Profile"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "enum": [
+                "xml",
+                "json"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateJSONResponse"
+                }
+              },
+              "text/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Generated cXML 1.2 document (text/xml by default, or JSON envelope when Accept: application/json or format=json)",
+            "headers": {
+              "X-Meter-Units": {
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Parse-Time-Us": {
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Period-Unit-Cap": {
+                "required": false,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Period-Units-Used": {
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON, spend cap header, or cXML generation failure"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Monthly spend or unit cap reached"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Referenced partner not found"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "POST required"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Secret decryption or billing failure"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server concurrency limit reached"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Generate reconciled cXML 1.2 from cxmlhook.document/v1 JSON"
+      }
+    },
+    "/v1/inbound/{tenant_id}/cxml": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Tenant identifier (tnt_<24-hex>)",
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "pattern": "^tnt_[0-9a-f]{24}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/xml": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "multipart/related": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/xml": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "text/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "cXML Response with status 200 (OK)"
+          },
+          "400": {
+            "content": {
+              "text/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "cXML Response with status 400 (Bad Request)"
+          },
+          "401": {
+            "content": {
+              "text/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "cXML Response with status 401 (Unauthorized)"
+          },
+          "402": {
+            "content": {
+              "text/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "cXML Response with status 280 (Spend cap reached)"
+          },
+          "404": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Invalid tenant_id format"
+          },
+          "405": {
+            "content": {
+              "text/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "cXML Response with status 405 (POST required)"
+          },
+          "406": {
+            "content": {
+              "text/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "cXML Response with status 406 (Strict profile validation failed)"
+          },
+          "413": {
+            "content": {
+              "text/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "cXML Response with status 400 (Payload too large)"
+          },
+          "429": {
+            "content": {
+              "text/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "cXML Response with status 280 (Rate limited)"
+          },
+          "500": {
+            "content": {
+              "text/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "cXML Response with status 500 (Internal Error)"
+          },
+          "502": {
+            "content": {
+              "text/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "cXML Response with status 560 (Downstream webhook failed)"
+          },
+          "503": {
+            "content": {
+              "text/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "cXML Response with status 503 or 280 (Unavailable / busy)"
+          }
+        },
+        "security": [],
+        "summary": "Inbound Ariba/Coupa/Jaggaer cXML 1.2 webhook endpoint"
+      }
+    },
+    "/v1/inbound/{tenant_id}/oci": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Tenant identifier (tnt_<24-hex>)",
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "pattern": "^tnt_[0-9a-f]{24}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/OCIInboundForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "302": {
+            "description": "Redirect to storefront start_url with sealed ptok_v1_... punchout_token",
+            "headers": {
+              "Location": {
+                "required": true,
+                "schema": {
+                  "format": "uri",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Invalid OCI form body, HOOK_URL, or PASSWORD in query string"
+          },
+          "401": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Missing or invalid OCI username or password"
+          },
+          "402": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Monthly spend cap reached"
+          },
+          "404": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Invalid tenant_id format"
+          },
+          "405": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "POST required for OCI credentials"
+          },
+          "429": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Rate limit or auth lockout exceeded"
+          },
+          "500": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Internal sealing or billing error"
+          },
+          "502": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Storefront webhook failed or returned invalid start_url"
+          },
+          "503": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "PunchOut sealer not configured"
+          }
+        },
+        "security": [],
+        "summary": "Inbound SAP OCI 4.0/5.0 PunchOut form POST redirect endpoint"
+      }
+    },
+    "/v1/inbound/{tenant_id}/stripe": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Tenant identifier (tnt_<24-hex>)",
+            "in": "path",
+            "name": "tenant_id",
+            "required": true,
+            "schema": {
+              "pattern": "^tnt_[0-9a-f]{24}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "profile",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Profile"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dispatch",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "target_url",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "partner_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from_identity",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to_identity",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ignore_non_po",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StripeBridgeResponse"
+                }
+              }
+            },
+            "description": "Generated cXML invoice, canonical JSON payload, optional dispatch result, or 0-unit ignored acknowledgement",
+            "headers": {
+              "X-Meter-Units": {
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Parse-Time-Us": {
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Period-Unit-Cap": {
+                "required": false,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Period-Units-Used": {
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid Stripe event JSON or target URL"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unconfigured tenant Stripe webhook secret or invalid Stripe-Signature"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Monthly spend cap reached"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid tenant_id format or referenced partner not found"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "POST required"
+          },
+          "429": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Store, secret decryption, or billing failure"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Outbound invoice dispatch failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server concurrency limit reached"
+          }
+        },
+        "security": [],
+        "summary": "Inbound Stripe webhook signed with Stripe-Signature for PO-matched cXML invoice translation"
+      }
+    },
+    "/v1/parse": {
+      "post": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "profile",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Profile"
+            }
+          },
+          {
+            "in": "query",
+            "name": "rounding",
+            "required": false,
+            "schema": {
+              "enum": [
+                "half_up",
+                "half_even"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "strict_pii",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/xml": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "multipart/related": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/xml": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CanonicalPayload"
+                }
+              }
+            },
+            "description": "Parsed cxmlhook.document/v1 payload",
+            "headers": {
+              "X-Meter-Units": {
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Parse-Time-Us": {
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Period-Unit-Cap": {
+                "required": false,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Period-Units-Used": {
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid spend cap header or cXML parse failure"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Monthly spend or unit cap reached"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "POST required"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Payload exceeds 16 MiB limit"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PIIErrorResponse"
+                }
+              }
+            },
+            "description": "Consumer PII detected when strict_pii=true",
+            "headers": {
+              "X-Meter-Units": {
+                "required": true,
+                "schema": {
+                  "const": "0",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Billing unavailable"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Parser concurrency limit reached"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Parse cXML or multipart/related into cxmlhook.document/v1"
+      }
+    },
+    "/v1/partners": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerListResponse"
+                }
+              }
+            },
+            "description": "Configured buyer partners (secrets redacted)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "GET or POST required"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Store failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List buyer partners"
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartnerCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Partner"
+                }
+              }
+            },
+            "description": "Created buyer partner"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON, webhook URL, return URL prefix, encoding, or missing credentials"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Plan partner limit reached"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "GET or POST required"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Secret encryption or store failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create buyer partner"
+      }
+    },
+    "/v1/partners/{id}": {
+      "delete": {
+        "parameters": [
+          {
+            "description": "Partner identifier (ptn_<24-hex>)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "pattern": "^ptn_[0-9a-f]{24}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Partner deleted"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Partner not found or invalid partner ID"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported method"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete buyer partner by ID"
+      },
+      "get": {
+        "parameters": [
+          {
+            "description": "Partner identifier (ptn_<24-hex>)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "pattern": "^ptn_[0-9a-f]{24}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Partner"
+                }
+              }
+            },
+            "description": "Buyer partner (secrets redacted)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Partner not found or invalid partner ID"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported method"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get buyer partner by ID"
+      },
+      "patch": {
+        "parameters": [
+          {
+            "description": "Partner identifier (ptn_<24-hex>)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "pattern": "^ptn_[0-9a-f]{24}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartnerPatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Partner"
+                }
+              }
+            },
+            "description": "Updated buyer partner (secrets redacted)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON or field validation error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Partner not found or invalid partner ID"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported method"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Store update failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update buyer partner by ID"
+      }
+    },
+    "/v1/punchout/return": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PunchOutReturnRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PunchOutReturnResponse"
+                }
+              }
+            },
+            "description": "Sealed PunchOut return payload and auto-posting HTML form",
+            "headers": {
+              "X-Meter-Units": {
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Parse-Time-Us": {
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Period-Unit-Cap": {
+                "required": false,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Period-Units-Used": {
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON, spend cap header, or cart item validation failure"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing Bearer API key or invalid/expired punchout_token"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Monthly spend cap reached"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Partner disabled/revoked or return URL no longer permitted"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "POST required"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "PunchOut token already used (replay rejected)"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Store or billing failure"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "PunchOut unconfigured or concurrency limit reached"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Exchange sealed ptok_v1_... token + cart JSON for cXML or SAP OCI auto-post HTML"
+      }
+    },
+    "/v1/receipts/issue": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptIssueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            },
+            "description": "Signed Ed25519 receipt certificate"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid receipt issue request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "POST required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Issue a signed isomerica.receipt/v1 Ed25519 proof-of-receipt certificate"
+      }
+    },
+    "/v1/receipts/verify": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptVerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptVerifyResponse"
+                }
+              }
+            },
+            "description": "Receipt verification result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid verify request"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "POST required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          }
+        },
+        "security": [],
+        "summary": "Verify an isomerica.receipt/v1 Ed25519 signature and optional payload digest"
+      }
+    },
+    "/v1/routes": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteListResponse"
+                }
+              }
+            },
+            "description": "Configured SMTP routes (secrets redacted)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "GET or POST required"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Store failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List @in.cxmlhook.dev SMTP routes"
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboundRoute"
+                }
+              }
+            },
+            "description": "Created SMTP route"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON or webhook URL"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Plan route limit reached"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "GET or POST required"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Store failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create SMTP route"
+      }
+    },
+    "/v1/routes/{id}": {
+      "delete": {
+        "parameters": [
+          {
+            "description": "SMTP route identifier (rte_<24-hex>)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "pattern": "^rte_[0-9a-f]{24}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Route deleted"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Route not found or invalid route ID"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported method"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete SMTP route by ID"
+      },
+      "get": {
+        "parameters": [
+          {
+            "description": "SMTP route identifier (rte_<24-hex>)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "pattern": "^rte_[0-9a-f]{24}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboundRoute"
+                }
+              }
+            },
+            "description": "SMTP route (secret redacted)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Route not found or invalid route ID"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported method"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get SMTP route by ID"
+      },
+      "patch": {
+        "parameters": [
+          {
+            "description": "SMTP route identifier (rte_<24-hex>)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "pattern": "^rte_[0-9a-f]{24}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutePatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboundRoute"
+                }
+              }
+            },
+            "description": "Updated SMTP route (secret redacted)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON or webhook URL"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Route not found or invalid route ID"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported method"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Store update failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update SMTP route by ID"
+      }
+    },
+    "/v1/routes/{id}/test": {
+      "post": {
+        "parameters": [
+          {
+            "description": "SMTP route identifier (rte_<24-hex>)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "pattern": "^rte_[0-9a-f]{24}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteTestResponse"
+                }
+              }
+            },
+            "description": "Test webhook delivered"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Route not found or invalid route ID"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported method"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Route test rate limit exceeded"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Test webhook delivery failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Send a signed test webhook event to an SMTP route's webhook URL"
+      }
+    },
+    "/v1/send": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendResult"
+                }
+              }
+            },
+            "description": "Parsed synchronous cXML Response from buyer endpoint",
+            "headers": {
+              "X-Meter-Units": {
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Parse-Time-Us": {
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Period-Unit-Cap": {
+                "required": false,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Period-Units-Used": {
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON, target URL, cXML payload, or missing payload"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Monthly spend cap reached"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Referenced partner not found"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "POST required"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Secret decryption or billing failure"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Outbound cXML delivery failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server concurrency limit reached"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Dispatch validated cXML to partner endpoint and parse synchronous Response"
+      }
+    },
+    "/v1/sftp/pull-sources": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Pull sources"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Paid plan required"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Managed SFTP poller unreachable"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Managed SFTP poller unconfigured"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List Managed SFTP Pull sources and quotas"
+      },
+      "post": {
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created pull source"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid pull source config"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Quota exceeded or HSM add-on required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Paid plan required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Route not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Route disabled"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Store error"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Managed SFTP poller unreachable"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Managed SFTP poller unconfigured"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create a Managed SFTP Pull source delivering parsed cXML webhooks"
+      }
+    },
+    "/v1/sftp/pull-sources/probe-hostkey": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Host-key fingerprints"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Paid plan required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Managed SFTP poller unreachable"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Managed SFTP poller unconfigured"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Probe SSH host-key fingerprints for Managed SFTP Pull pinning"
+      }
+    },
+    "/v1/sftp/pull-sources/{id}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Deleted pull source"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid source_id"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Pull source not found"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Managed SFTP poller unconfigured"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete Managed SFTP Pull source"
+      },
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Pull source"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid source_id"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Pull source not found"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Managed SFTP poller unconfigured"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Inspect Managed SFTP Pull source"
+      },
+      "patch": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Updated pull source"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid update"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Pull source not found"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Managed SFTP poller unconfigured"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update Managed SFTP Pull source"
+      }
+    },
+    "/v1/sftp/pull-sources/{id}/pause": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Paused"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Pull source not found"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Managed SFTP poller unconfigured"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Pause Managed SFTP Pull source"
+      }
+    },
+    "/v1/sftp/pull-sources/{id}/poll-now": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Poll triggered"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Pull source not found"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Managed SFTP poller unconfigured"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Trigger immediate poll"
+      }
+    },
+    "/v1/sftp/pull-sources/{id}/promote-key": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Promoted key"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Pull source not found"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Managed SFTP poller unconfigured"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Promote pending SSH key to active"
+      }
+    },
+    "/v1/sftp/pull-sources/{id}/rotate-key": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Pending key"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Pull source not found"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Managed SFTP poller unconfigured"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Generate pending SSH key for rotation"
+      }
+    },
+    "/v1/stripe-bridge": {
+      "post": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "profile",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Profile"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dispatch",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "target_url",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "partner_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from_identity",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to_identity",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ignore_non_po",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StripeBridgeResponse"
+                }
+              }
+            },
+            "description": "Generated cXML invoice, canonical JSON payload, and optional dispatch result",
+            "headers": {
+              "X-Meter-Units": {
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Parse-Time-Us": {
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Period-Unit-Cap": {
+                "required": false,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Period-Units-Used": {
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid Stripe event JSON, spend cap header, or target URL"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing Bearer API key or invalid Stripe-Signature"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Monthly spend cap reached"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Referenced partner not found"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "POST required"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Store, secret decryption, or billing failure"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Outbound invoice dispatch failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server concurrency limit reached"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Translate Stripe invoice.finalized webhook to Coupa/Ariba InvoiceDetailRequest"
+      }
+    },
+    "/v1/stripe/webhook": {
+      "post": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Stripe-Signature",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StripeWebhookResponse"
+                }
+              }
+            },
+            "description": "Stripe webhook processed"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid Stripe event payload"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid Stripe-Signature"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "POST required"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Store or key generation error"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Downstream Stripe or email delivery failure"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Stripe webhook handler unavailable"
+          }
+        },
+        "security": [],
+        "summary": "Stripe billing lifecycle webhook receiver"
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageResponse"
+                }
+              }
+            },
+            "description": "Current billing period usage and bill breakdown"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant not found"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "GET required"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Current period usage and spend breakdown"
+      }
+    },
+    "/v1/usage/cap": {
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsageCapRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageCapResponse"
+                }
+              }
+            },
+            "description": "Updated spend cap settings"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON or alert_webhook_url"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "PUT required"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Store update failure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Set hard USD spend cap, alert webhook URL, and Stripe Bridge webhook secret"
+      }
+    },
+    "/v1/validate": {
+      "post": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "profile",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Profile"
+            }
+          },
+          {
+            "in": "query",
+            "name": "rounding",
+            "required": false,
+            "schema": {
+              "enum": [
+                "half_up",
+                "half_even"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "strict_pii",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/xml": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "multipart/related": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/xml": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidateResponse"
+                }
+              }
+            },
+            "description": "Validation summary and diagnostics",
+            "headers": {
+              "X-Meter-Units": {
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Parse-Time-Us": {
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Period-Unit-Cap": {
+                "required": false,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Period-Units-Used": {
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid spend cap header or cXML parse failure"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Monthly spend or unit cap reached"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "POST required"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Payload exceeds 16 MiB limit"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PIIErrorResponse"
+                }
+              }
+            },
+            "description": "Consumer PII detected when strict_pii=true",
+            "headers": {
+              "X-Meter-Units": {
+                "required": true,
+                "schema": {
+                  "const": "0",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Billing unavailable"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Parser concurrency limit reached"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Run buyer-network pre-flight checks (Ariba, Coupa, Jaggaer, Oracle)"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://api.cxmlhook.dev"
+    }
+  ]
+}

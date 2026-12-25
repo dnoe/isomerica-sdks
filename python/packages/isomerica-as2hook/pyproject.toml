@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "isomerica-as2hook"
+version = "0.1.0"
+description = "Managed AS2 trading partner gateway & MDN audit API"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = []
+
+[project.urls]
+Homepage = "https://as2hook.dev"
+Repository = "https://github.com/dnoe/isomerica-sdks"
+OpenAPI = "https://api.as2hook.dev/openapi.json"

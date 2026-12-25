@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "isomerica-ledeshook"
+version = "0.1.0"
+description = "LEDES 1998B/2000/XML legal e-billing validation & conversion"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = []
+
+[project.urls]
+Homepage = "https://ledeshook.dev"
+Repository = "https://github.com/dnoe/isomerica-sdks"
+OpenAPI = "https://api.ledeshook.dev/openapi.json"

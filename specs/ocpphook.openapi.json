@@ -1,0 +1,4689 @@
+{
+  "components": {
+    "schemas": {
+      "BillBreakdown": {
+        "additionalProperties": false,
+        "properties": {
+          "base_cents": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "chargers": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "extra_chargers": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "included_chargers": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "legacy_floor_usd": {
+            "pattern": "^[0-9]+\\.[0-9]{2}$",
+            "type": "string"
+          },
+          "overage_cents": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "plan": {
+            "enum": [
+              "sandbox",
+              "starter",
+              "network",
+              "scale"
+            ],
+            "type": "string"
+          },
+          "plan_name": {
+            "type": "string"
+          },
+          "savings_usd": {
+            "pattern": "^[0-9]+\\.[0-9]{2}$",
+            "type": "string"
+          },
+          "total_cents": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "total_usd": {
+            "pattern": "^[0-9]+\\.[0-9]{2}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan",
+          "plan_name",
+          "chargers",
+          "included_chargers",
+          "extra_chargers",
+          "base_cents",
+          "overage_cents",
+          "total_cents",
+          "total_usd",
+          "legacy_floor_usd",
+          "savings_usd"
+        ],
+        "type": "object"
+      },
+      "BillingCheckoutRequest": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "type": "string"
+          },
+          "interval": {
+            "enum": [
+              "monthly",
+              "annual"
+            ],
+            "type": "string"
+          },
+          "plan": {
+            "enum": [
+              "starter",
+              "network",
+              "scale"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CallResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "error_code": {
+            "type": "string"
+          },
+          "error_description": {
+            "type": "string"
+          },
+          "ocpp_action": {
+            "type": "string"
+          },
+          "ocpp_version": {
+            "enum": [
+              "1.6",
+              "2.0.1"
+            ],
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "payload": {},
+          "rtt_ms": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type_id": {
+            "enum": [
+              3,
+              4
+            ],
+            "type": "integer"
+          },
+          "unique_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "ocpp_version",
+          "unique_id",
+          "ocpp_action",
+          "type_id",
+          "rtt_ms"
+        ],
+        "type": "object"
+      },
+      "ChargerCreateRequest": {
+        "properties": {
+          "cp_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 40,
+            "minLength": 16,
+            "type": "string"
+          },
+          "proto_hint": {
+            "enum": [
+              "",
+              "1.6",
+              "2.0.1",
+              "ocpp1.6",
+              "ocpp2.0.1"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "cp_id"
+        ],
+        "type": "object"
+      },
+      "ChargerCreateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "basic_auth_password": {
+            "minLength": 16,
+            "type": "string"
+          },
+          "basic_auth_user": {
+            "type": "string"
+          },
+          "charger": {
+            "$ref": "#/components/schemas/ChargerRecord"
+          },
+          "ws_url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "charger",
+          "ws_url",
+          "basic_auth_user",
+          "basic_auth_password"
+        ],
+        "type": "object"
+      },
+      "ChargerDeleteResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "cp_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "deleted": {
+            "const": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted",
+          "cp_id"
+        ],
+        "type": "object"
+      },
+      "ChargerListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "chargers": {
+            "items": {
+              "$ref": "#/components/schemas/ChargerRecord"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "chargers"
+        ],
+        "type": "object"
+      },
+      "ChargerPatchRequest": {
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 40,
+            "minLength": 16,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ChargerRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "cp_id": {
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "doc_key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "proto_hint": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "string"
+          },
+          "tenant_slug": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "doc_key",
+          "tenant_id",
+          "tenant_slug",
+          "cp_id",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "ChargerStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "connected_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "cp_id": {
+            "type": "string"
+          },
+          "evse_states": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "firmware": {
+            "type": "string"
+          },
+          "in_flight_call": {
+            "type": "boolean"
+          },
+          "last_heartbeat_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "ocpp_version": {
+            "enum": [
+              "1.6",
+              "2.0.1"
+            ],
+            "type": "string"
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "queue_depth": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "retry_queue_depth": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "vendor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cp_id",
+          "online",
+          "in_flight_call",
+          "queue_depth",
+          "retry_queue_depth"
+        ],
+        "type": "object"
+      },
+      "ChargerUpdateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "basic_auth_password": {
+            "minLength": 16,
+            "type": "string"
+          },
+          "charger": {
+            "$ref": "#/components/schemas/ChargerRecord"
+          }
+        },
+        "required": [
+          "charger"
+        ],
+        "type": "object"
+      },
+      "CheckoutURLResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "DeletedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "deleted": {
+            "const": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "type": "object"
+      },
+      "DemoInspectRequest": {
+        "properties": {
+          "packet": {
+            "type": "string"
+          },
+          "proto": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "packet"
+        ],
+        "type": "object"
+      },
+      "DemoInspectResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "csms_ack": {
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "error": {
+            "type": "string"
+          },
+          "event": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NormalizedEvent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lint": {
+            "$ref": "#/components/schemas/LintReport"
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "lint"
+        ],
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "error": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "lint": {
+            "$ref": "#/components/schemas/LintReport"
+          },
+          "message": {
+            "type": "string"
+          },
+          "ok": {
+            "const": false,
+            "type": "boolean"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "synced": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "error"
+        ],
+        "type": "object"
+      },
+      "EventMetrics": {
+        "additionalProperties": false,
+        "properties": {
+          "current_import_ma": {
+            "type": "integer"
+          },
+          "energy_register_wh": {
+            "type": "integer"
+          },
+          "frequency_mhz": {
+            "type": "integer"
+          },
+          "power_active_import_mw": {
+            "type": "integer"
+          },
+          "power_kw": {
+            "type": "string"
+          },
+          "session_energy_wh": {
+            "type": "integer"
+          },
+          "soc_bp": {
+            "type": "integer"
+          },
+          "soc_pct": {
+            "type": "string"
+          },
+          "temp_c_x100": {
+            "type": "integer"
+          },
+          "voltage_mv": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "HealthzResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          },
+          "service": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "service",
+          "version"
+        ],
+        "type": "object"
+      },
+      "IDTagsSyncRequest": {
+        "properties": {
+          "tags": {
+            "items": {
+              "properties": {
+                "expires_at": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "id_tag": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "pattern": "^[0-9a-fA-F]{64}$",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "tags"
+        ],
+        "type": "object"
+      },
+      "IDTagsSyncResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          },
+          "synced": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "synced"
+        ],
+        "type": "object"
+      },
+      "LintDiagnostic": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warn"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "line",
+          "severity",
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "LintReport": {
+        "additionalProperties": false,
+        "properties": {
+          "diagnostics": {
+            "items": {
+              "$ref": "#/components/schemas/LintDiagnostic"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "errors": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "final_states": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "frames": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "last_energy_wh": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "protocol": {
+            "enum": [
+              "",
+              "1.6",
+              "2.0.1"
+            ],
+            "type": "string"
+          },
+          "quirks_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "warnings": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "frames",
+          "protocol",
+          "errors",
+          "warnings",
+          "quirks_count"
+        ],
+        "type": "object"
+      },
+      "LoadGroupDeleteResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "deleted": {
+            "const": true,
+            "type": "boolean"
+          },
+          "group_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deleted",
+          "group_id"
+        ],
+        "type": "object"
+      },
+      "LoadGroupListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "load_groups": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "load_groups"
+        ],
+        "type": "object"
+      },
+      "LoadGroupRebalanceResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "dispatch": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "dry_run": {
+            "type": "boolean"
+          },
+          "plan": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "dry_run",
+          "plan",
+          "dispatch"
+        ],
+        "type": "object"
+      },
+      "LoadGroupResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "load_group": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "load_group"
+        ],
+        "type": "object"
+      },
+      "NormalizeResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "event": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NormalizedEvent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/NormalizedEvent"
+            },
+            "type": "array"
+          },
+          "lint": {
+            "$ref": "#/components/schemas/LintReport"
+          },
+          "message": {
+            "$ref": "#/components/schemas/RPCMessage"
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "lint"
+        ],
+        "type": "object"
+      },
+      "NormalizedEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "charge_point_id": {
+            "type": "string"
+          },
+          "charger_timestamp": {
+            "type": "string"
+          },
+          "connector_id": {
+            "type": "integer"
+          },
+          "error_code": {
+            "type": "string"
+          },
+          "event_id": {
+            "type": "string"
+          },
+          "event_type": {
+            "type": "string"
+          },
+          "evse_id": {
+            "type": "integer"
+          },
+          "metrics": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EventMetrics"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ocpp_version": {
+            "enum": [
+              "",
+              "1.6",
+              "2.0.1"
+            ],
+            "type": "string"
+          },
+          "offline_replay": {
+            "type": "boolean"
+          },
+          "quirks_repaired": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "raw_frame": {},
+          "received_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "schema": {
+            "const": "ocpphook.event/v1",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "stop_reason": {
+            "type": "string"
+          },
+          "transaction_id": {
+            "type": "string"
+          },
+          "vendor_error_code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "event_id",
+          "event_type",
+          "ocpp_version",
+          "charge_point_id",
+          "received_at",
+          "offline_replay"
+        ],
+        "type": "object"
+      },
+      "OCMFVerifyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "begin_wh": {
+            "type": "integer"
+          },
+          "end_wh": {
+            "type": "integer"
+          },
+          "energy_delta_wh": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "format_version": {
+            "type": "string"
+          },
+          "meter_serial": {
+            "type": "string"
+          },
+          "parsed": {
+            "type": "boolean"
+          },
+          "public_key_verified": {
+            "type": "boolean"
+          },
+          "readings": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "signature_algorithm": {
+            "type": "string"
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid",
+          "parsed",
+          "public_key_verified"
+        ],
+        "type": "object"
+      },
+      "OCPIEmitResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "type": "object"
+          },
+          "push": {
+            "type": "object"
+          },
+          "status_code": {
+            "type": "integer"
+          },
+          "status_message": {
+            "type": "string"
+          },
+          "timestamp": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status_code",
+          "status_message",
+          "timestamp",
+          "data"
+        ],
+        "type": "object"
+      },
+      "RPCMessage": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "error_code": {
+            "type": "string"
+          },
+          "error_description": {
+            "type": "string"
+          },
+          "error_details": {},
+          "payload": {},
+          "quirks_repaired": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "raw_frame": {},
+          "type_id": {
+            "enum": [
+              2,
+              3,
+              4
+            ],
+            "type": "integer"
+          },
+          "unique_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type_id",
+          "unique_id"
+        ],
+        "type": "object"
+      },
+      "RouteTestResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          },
+          "status": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "status"
+        ],
+        "type": "object"
+      },
+      "SandboxKeyRequest": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      },
+      "SandboxKeyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "api_key": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          },
+          "tenant_slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "type": "object"
+      },
+      "SignupClosedError": {
+        "properties": {
+          "code": {
+            "const": "signups_closed",
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "headline": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "ok": {
+            "const": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "code",
+          "error",
+          "headline",
+          "message"
+        ],
+        "type": "object"
+      },
+      "StripeWebhookResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "status"
+        ],
+        "type": "object"
+      },
+      "UnifiedCommand": {
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "availability": {
+            "type": "string"
+          },
+          "charging_profile": {},
+          "command": {
+            "type": "string"
+          },
+          "connector_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "evse_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "id_tag": {
+            "type": "string"
+          },
+          "id_token_type": {
+            "type": "string"
+          },
+          "ocpp_action": {
+            "type": "string"
+          },
+          "payload": {},
+          "profile_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "requested_message": {
+            "type": "string"
+          },
+          "reset_type": {
+            "type": "string"
+          },
+          "stack_level": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "timeout_ms": {
+            "type": "integer"
+          },
+          "transaction_id": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UsageCapRequest": {
+        "properties": {
+          "alert_webhook_url": {
+            "type": "string"
+          },
+          "hard_spend_cap_cents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "UsageCapResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "hard_spend_cap_cents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "max_chargers": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "hard_spend_cap_cents",
+          "max_chargers"
+        ],
+        "type": "object"
+      },
+      "UsageResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "active_chargers": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "billing_interval": {
+            "type": "string"
+          },
+          "estimated_total_usd": {
+            "pattern": "^[0-9]+\\.[0-9]{2}$",
+            "type": "string"
+          },
+          "hard_spend_cap_cents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "max_chargers": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "period_end": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "plan": {
+            "enum": [
+              "sandbox",
+              "starter",
+              "network",
+              "scale"
+            ],
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "string"
+          },
+          "tenant_slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "tenant_slug",
+          "plan",
+          "active_chargers",
+          "max_chargers",
+          "hard_spend_cap_cents",
+          "estimated_total_usd",
+          "period_end"
+        ],
+        "type": "object"
+      },
+      "WebhookRoute": {
+        "additionalProperties": false,
+        "properties": {
+          "authorize_webhook_url": {
+            "format": "uri",
+            "type": "string"
+          },
+          "batch_max_events": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "batch_max_wait_ms": {
+            "maximum": 5000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "events_delivered": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "fallback_policy": {
+            "enum": [
+              "allowlist",
+              "accept_all",
+              "reject"
+            ],
+            "type": "string"
+          },
+          "include_raw_frame": {
+            "type": "boolean"
+          },
+          "last_delivery_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "last_error": {
+            "type": "string"
+          },
+          "last_status_code": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "route_id": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "webhook_url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "route_id",
+          "tenant_id",
+          "webhook_url",
+          "include_raw_frame",
+          "enabled",
+          "events_delivered",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "WebhookRouteCreateRequest": {
+        "properties": {
+          "authorize_webhook_url": {
+            "type": "string"
+          },
+          "batch_max_events": {
+            "type": "integer"
+          },
+          "batch_max_wait_ms": {
+            "type": "integer"
+          },
+          "fallback_policy": {
+            "enum": [
+              "allowlist",
+              "accept_all",
+              "reject"
+            ],
+            "type": "string"
+          },
+          "include_raw_frame": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "webhook_url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_url"
+        ],
+        "type": "object"
+      },
+      "WebhookRouteCreated": {
+        "additionalProperties": false,
+        "properties": {
+          "authorize_webhook_url": {
+            "format": "uri",
+            "type": "string"
+          },
+          "batch_max_events": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "batch_max_wait_ms": {
+            "maximum": 5000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "events_delivered": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "fallback_policy": {
+            "enum": [
+              "allowlist",
+              "accept_all",
+              "reject"
+            ],
+            "type": "string"
+          },
+          "include_raw_frame": {
+            "type": "boolean"
+          },
+          "last_delivery_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "last_error": {
+            "type": "string"
+          },
+          "last_status_code": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "route_id": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "webhook_secret": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "webhook_url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "route_id",
+          "tenant_id",
+          "webhook_url",
+          "webhook_secret",
+          "include_raw_frame",
+          "enabled",
+          "events_delivered",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "WebhookRouteListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "routes": {
+            "items": {
+              "$ref": "#/components/schemas/WebhookRoute"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "routes"
+        ],
+        "type": "object"
+      },
+      "WebhookRoutePatchRequest": {
+        "properties": {
+          "authorize_webhook_url": {
+            "type": "string"
+          },
+          "batch_max_events": {
+            "type": "integer"
+          },
+          "batch_max_wait_ms": {
+            "type": "integer"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "fallback_policy": {
+            "enum": [
+              "allowlist",
+              "accept_all",
+              "reject"
+            ],
+            "type": "string"
+          },
+          "include_raw_frame": {
+            "type": "boolean"
+          },
+          "webhook_url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "bearerFormat": "OCPPHOOK_API_KEY",
+        "description": "Tenant API key (ocp_test_... for sandbox or ocp_live_... for paid tiers).",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "Zero-storage OCPP 1.6-J & 2.0.1 WebSocket-to-Webhook gateway, edge Heartbeat absorber, synchronous Authorize router, and 1-in-flight downlink CALL proxy.",
+    "title": "OcppHook EV Charger OCPP Gateway API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/healthz": {
+      "get": {
+        "operationId": "getHealthz",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthzResponse"
+                }
+              }
+            },
+            "description": "Service is healthy."
+          }
+        },
+        "security": [],
+        "summary": "Liveness and service version health check"
+      }
+    },
+    "/v1/auth/sandbox-key": {
+      "post": {
+        "operationId": "createSandboxKeyAuthAlias",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SandboxKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxKeyResponse"
+                }
+              }
+            },
+            "description": "Sandbox tenant and test API key provisioned (or uniform anti-enumeration response for existing email).",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response must not be cached.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid email address or malformed JSON."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupClosedError"
+                }
+              }
+            },
+            "description": "Signups are currently closed via lab.isomerica.net.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response must not be cached.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sandbox key rate limit exceeded."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal key generation error."
+          }
+        },
+        "security": [],
+        "summary": "Issue free 2-charger sandbox API key"
+      }
+    },
+    "/v1/billing/checkout": {
+      "post": {
+        "operationId": "createBillingCheckout",
+        "parameters": [
+          {
+            "description": "Paid plan tier (defaults to starter).",
+            "in": "query",
+            "name": "plan",
+            "required": false,
+            "schema": {
+              "enum": [
+                "starter",
+                "network",
+                "scale"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Billing interval (defaults to monthly).",
+            "in": "query",
+            "name": "interval",
+            "required": false,
+            "schema": {
+              "enum": [
+                "monthly",
+                "annual"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingCheckoutRequest"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutURLResponse"
+                }
+              }
+            },
+            "description": "Stripe Checkout Session URL created."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid plan or billing interval."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupClosedError"
+                }
+              }
+            },
+            "description": "Signups and paid checkout are currently closed via lab.isomerica.net.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response must not be cached.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Checkout rate limit exceeded."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Stripe checkout unavailable or unconfigured."
+          }
+        },
+        "security": [],
+        "summary": "Create Stripe Checkout Session for starter, network, or scale"
+      }
+    },
+    "/v1/billing/portal": {
+      "post": {
+        "operationId": "createBillingPortal",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutURLResponse"
+                }
+              }
+            },
+            "description": "Stripe Billing Portal URL created.",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant has no associated Stripe customer."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Stripe billing portal unavailable."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create customer-scoped Stripe Billing Portal session"
+      }
+    },
+    "/v1/chargers": {
+      "get": {
+        "operationId": "listChargers",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargerListResponse"
+                }
+              }
+            },
+            "description": "Registered chargers for the authenticated tenant.",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List registered Charge Point IDs"
+      },
+      "post": {
+        "operationId": "createCharger",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChargerCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargerCreateResponse"
+                }
+              }
+            },
+            "description": "Charger provisioned with WebSocket URL and Basic Auth credentials.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Secret responses must not be cached.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON, cp_id, or password."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Charge Point ID already registered."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal store or secret generation error."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Provision Charge Point ID and Basic Auth credentials"
+      }
+    },
+    "/v1/chargers/{cp_id}": {
+      "delete": {
+        "operationId": "deleteCharger",
+        "parameters": [
+          {
+            "description": "Charge Point ID",
+            "in": "path",
+            "name": "cp_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargerDeleteResponse"
+                }
+              }
+            },
+            "description": "Charger deleted.",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid cp_id."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Charger not found."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete registered Charge Point ID"
+      },
+      "patch": {
+        "operationId": "updateCharger",
+        "parameters": [
+          {
+            "description": "Charge Point ID",
+            "in": "path",
+            "name": "cp_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChargerPatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargerUpdateResponse"
+                }
+              }
+            },
+            "description": "Charger updated.",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid cp_id, JSON, or password."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Charger not found."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal update error."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Rotate charger Basic Auth password or metadata"
+      }
+    },
+    "/v1/chargers/{cp_id}/call": {
+      "post": {
+        "operationId": "sendChargerCall",
+        "parameters": [
+          {
+            "description": "Charge Point ID",
+            "in": "path",
+            "name": "cp_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnifiedCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallResponse"
+                }
+              }
+            },
+            "description": "Charger replied with CALLRESULT or CALLERROR.",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid cp_id, JSON, or unsupported downlink command."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Charger not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Charger offline or session conflict."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "WebSocket hub unavailable."
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Charger downlink CALL timed out."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Send serialized unified or raw downlink OCPP CALL"
+      }
+    },
+    "/v1/chargers/{cp_id}/status": {
+      "get": {
+        "operationId": "getChargerStatus",
+        "parameters": [
+          {
+            "description": "Charge Point ID",
+            "in": "path",
+            "name": "cp_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargerStatus"
+                }
+              }
+            },
+            "description": "Live volatile-RAM charger WebSocket status.",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid cp_id."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Charger not found."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Live volatile-RAM charger WebSocket status"
+      }
+    },
+    "/v1/demo/inspect": {
+      "post": {
+        "operationId": "demoInspect",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoInspectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoInspectResponse"
+                }
+              }
+            },
+            "description": "Lint report, normalized ocpphook.event/v1 preview, and simulated CSMS ACK."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Malformed JSON request."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demo rate limit exceeded (20 req/min)."
+          }
+        },
+        "security": [],
+        "summary": "Unauthenticated virtual charger / RPC inspector endpoint"
+      }
+    },
+    "/v1/demo/ocmf": {
+      "post": {
+        "operationId": "demoVerifyOCMF",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OCMFVerifyResponse"
+                }
+              }
+            },
+            "description": "OCMF verification result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON or missing ocmf field"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Malformed OCMF container"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demo rate limit exceeded"
+          }
+        },
+        "security": [],
+        "summary": "Unauthenticated Eichrecht OCMF signature & energy delta verifier (20 req/min)"
+      }
+    },
+    "/v1/demo/pricing": {
+      "get": {
+        "operationId": "demoPricing",
+        "parameters": [
+          {
+            "description": "Pricing plan tier.",
+            "in": "query",
+            "name": "plan",
+            "required": false,
+            "schema": {
+              "enum": [
+                "sandbox",
+                "starter",
+                "network",
+                "scale"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Monthly active Charge Point count (defaults to 15).",
+            "in": "query",
+            "name": "chargers",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillBreakdown"
+                }
+              }
+            },
+            "description": "Exact integer-cent monthly bill and savings breakdown."
+          }
+        },
+        "security": [],
+        "summary": "Calculate monthly bill breakdown for a plan and charger count"
+      }
+    },
+    "/v1/id-tags": {
+      "put": {
+        "operationId": "syncIDTags",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IDTagsSyncRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IDTagsSyncResponse"
+                }
+              }
+            },
+            "description": "SHA-256(idTag) tokens synced.",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON payload."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Edge Authorize allowlist requires Network or Scale plan."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Sync up to 50,000 SHA-256(idTag) tokens for edge Authorize fallback"
+      }
+    },
+    "/v1/id-tags/{sha256_hex}": {
+      "delete": {
+        "operationId": "deleteIDTag",
+        "parameters": [
+          {
+            "description": "Lowercase 64-char SHA-256 hex digest of the idTag",
+            "in": "path",
+            "name": "sha256_hex",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedResponse"
+                }
+              }
+            },
+            "description": "Pre-hashed idTag deleted.",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "idTag hash not found."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete pre-hashed idTag token"
+      }
+    },
+    "/v1/load-groups": {
+      "get": {
+        "operationId": "listLoadGroups",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoadGroupListResponse"
+                }
+              }
+            },
+            "description": "Site load groups",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Network or Scale plan required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Store unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List dynamic site load-balancing groups (Network / Scale)"
+      },
+      "post": {
+        "operationId": "createLoadGroup",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoadGroupResponse"
+                }
+              }
+            },
+            "description": "Created load group",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid load group parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Network or Scale plan required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Store unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create a dynamic site load-balancing group (Network / Scale)"
+      }
+    },
+    "/v1/load-groups/{group_id}": {
+      "delete": {
+        "operationId": "deleteLoadGroup",
+        "parameters": [
+          {
+            "description": "Load group ID",
+            "in": "path",
+            "name": "group_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoadGroupDeleteResponse"
+                }
+              }
+            },
+            "description": "Deleted load group",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Network or Scale plan required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Load group not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete a load group"
+      },
+      "get": {
+        "operationId": "getLoadGroup",
+        "parameters": [
+          {
+            "description": "Load group ID",
+            "in": "path",
+            "name": "group_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoadGroupResponse"
+                }
+              }
+            },
+            "description": "Load group details",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Network or Scale plan required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Load group not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get a load group"
+      },
+      "put": {
+        "operationId": "updateLoadGroup",
+        "parameters": [
+          {
+            "description": "Load group ID",
+            "in": "path",
+            "name": "group_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoadGroupResponse"
+                }
+              }
+            },
+            "description": "Updated load group",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid load group parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Network or Scale plan required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Load group not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update a load group"
+      }
+    },
+    "/v1/load-groups/{group_id}/rebalance": {
+      "post": {
+        "operationId": "rebalanceLoadGroup",
+        "parameters": [
+          {
+            "description": "Load group ID",
+            "in": "path",
+            "name": "group_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoadGroupRebalanceResponse"
+                }
+              }
+            },
+            "description": "Allocation plan and charger dispatch outcomes",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Network or Scale plan required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Load group not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Compute water-filling site power limits and dispatch OCPP SetChargingProfile"
+      }
+    },
+    "/v1/normalize": {
+      "post": {
+        "operationId": "normalizeFrame",
+        "parameters": [
+          {
+            "description": "Optional OCPP dialect hint (1.6 or 2.0.1).",
+            "in": "query",
+            "name": "proto",
+            "required": false,
+            "schema": {
+              "enum": [
+                "1.6",
+                "2.0.1",
+                "ocpp1.6",
+                "ocpp2.0.1"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional Charge Point ID to embed in the normalized event.",
+            "in": "query",
+            "name": "cp_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NormalizeResponse"
+                }
+              }
+            },
+            "description": "Normalized ocpphook.event/v1 event and/or stateful trace lint report.",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid cp_id query parameter or unreadable request body."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported or unnormalizable OCPP CALL action."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Stateless OCPP 1.6-J / 2.0.1 frame normalization and trace linting"
+      }
+    },
+    "/v1/ocmf/verify": {
+      "post": {
+        "operationId": "verifyOCMF",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OCMFVerifyResponse"
+                }
+              }
+            },
+            "description": "OCMF verification result",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON or missing ocmf field"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Paid plan required"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Malformed OCMF container"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Verify German Eichrecht OCMF ECDSA signed metering frame (paid plans)"
+      }
+    },
+    "/v1/ocpi/emit": {
+      "post": {
+        "operationId": "emitOCPI",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OCPIEmitResponse"
+                }
+              }
+            },
+            "description": "OCPI 2.2.1 envelope",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid OCPI input"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Paid plan required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Emit OCPI 2.2.1 Location, Session, or CDR object from exact integer EVSE units"
+      }
+    },
+    "/v1/routes": {
+      "get": {
+        "operationId": "listRoutes",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRouteListResponse"
+                }
+              }
+            },
+            "description": "Configured webhook routes (webhook_secret omitted).",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List webhook routes"
+      },
+      "post": {
+        "operationId": "createRoute",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookRouteCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRouteCreated"
+                }
+              }
+            },
+            "description": "Webhook route created; includes one-time webhook_secret.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Secret responses must not be cached.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON, webhook URL, or fallback_policy."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Micro-batching requires Network or Scale plan."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create HMAC-SHA256 webhook and Authorize callout route"
+      }
+    },
+    "/v1/routes/{id}": {
+      "delete": {
+        "operationId": "deleteRoute",
+        "parameters": [
+          {
+            "description": "Webhook route ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedResponse"
+                }
+              }
+            },
+            "description": "Webhook route deleted.",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Route not found."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete route"
+      },
+      "get": {
+        "operationId": "getRoute",
+        "parameters": [
+          {
+            "description": "Webhook route ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRoute"
+                }
+              }
+            },
+            "description": "Webhook route details (webhook_secret omitted).",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Route not found."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get route"
+      },
+      "patch": {
+        "operationId": "updateRoute",
+        "parameters": [
+          {
+            "description": "Webhook route ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookRoutePatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRoute"
+                }
+              }
+            },
+            "description": "Webhook route updated (webhook_secret omitted).",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON, webhook URL, or fallback_policy."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Micro-batching requires Network or Scale plan."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Route not found."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal update error."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update route"
+      }
+    },
+    "/v1/routes/{id}/test": {
+      "post": {
+        "operationId": "testRoute",
+        "parameters": [
+          {
+            "description": "Webhook route ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteTestResponse"
+                }
+              }
+            },
+            "description": "Signed test webhook delivered successfully.",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Route not found."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Target webhook endpoint returned an error or failed delivery."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Webhook dispatcher unavailable."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Send signed ocpphook.event/v1 test webhook"
+      }
+    },
+    "/v1/sandbox/key": {
+      "post": {
+        "operationId": "createSandboxKey",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SandboxKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxKeyResponse"
+                }
+              }
+            },
+            "description": "Sandbox tenant and test API key provisioned (or uniform anti-enumeration response for existing email).",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response must not be cached.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid email address or malformed JSON."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupClosedError"
+                }
+              }
+            },
+            "description": "Signups are currently closed via lab.isomerica.net.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response must not be cached.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Sandbox key rate limit exceeded."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal key generation error."
+          }
+        },
+        "security": [],
+        "summary": "Issue free 2-charger sandbox API key"
+      }
+    },
+    "/v1/stripe/webhook": {
+      "post": {
+        "operationId": "handleStripeWebhook",
+        "parameters": [
+          {
+            "description": "Stripe webhook HMAC signature header.",
+            "in": "header",
+            "name": "Stripe-Signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StripeWebhookResponse"
+                }
+              }
+            },
+            "description": "Stripe event processed, deduplicated, or ignored."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid Stripe signature or malformed JSON payload."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal store error during event deduplication."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Failed attaching annual metered subscription item in Stripe."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Stripe webhook handler unavailable."
+          }
+        },
+        "security": [],
+        "summary": "Process signed Stripe billing lifecycle webhook events"
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "operationId": "getUsage",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageResponse"
+                }
+              }
+            },
+            "description": "Current billing period usage and charger cap.",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal usage lookup error."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Monthly active chargers and hard spend cap"
+      }
+    },
+    "/v1/usage/cap": {
+      "put": {
+        "operationId": "updateUsageCap",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsageCapRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageCapResponse"
+                }
+              }
+            },
+            "description": "Hard spend cap and derived charger ceiling updated.",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON, spend cap below plan minimum, or invalid alert_webhook_url."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal cap update error."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Set hard monthly spend cap in USD cents"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.ocpphook.dev"
+    },
+    {
+      "url": "https://ocpphook.dev"
+    }
+  ]
+}

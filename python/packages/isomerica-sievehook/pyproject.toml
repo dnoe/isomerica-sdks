@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "isomerica-sievehook"
+version = "0.1.0"
+description = "Inbound webhook signature verification, dedup & filtering"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = []
+
+[project.urls]
+Homepage = "https://sievehook.dev"
+Repository = "https://github.com/dnoe/isomerica-sdks"
+OpenAPI = "https://api.sievehook.dev/openapi.json"

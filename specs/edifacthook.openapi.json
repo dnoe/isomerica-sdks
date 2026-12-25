@@ -1,0 +1,5315 @@
+{
+  "components": {
+    "schemas": {
+      "AckResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ack_edifact": {
+            "type": "string"
+          },
+          "ack_status": {
+            "type": "string"
+          },
+          "ack_type": {
+            "enum": [
+              "contrl",
+              "aperak"
+            ],
+            "type": "string"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationIssue"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "units_billed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "request_id",
+          "ack_type",
+          "ack_status",
+          "ack_edifact",
+          "issues",
+          "units_billed"
+        ],
+        "type": "object"
+      },
+      "BillingCheckoutRequest": {
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "interval": {
+            "enum": [
+              "monthly",
+              "annual"
+            ],
+            "type": "string"
+          },
+          "plan": {
+            "enum": [
+              "metered_pro",
+              "platform_oem"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "BillingCheckoutResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "interval": {
+            "enum": [
+              "monthly",
+              "annual"
+            ],
+            "type": "string"
+          },
+          "plan": {
+            "enum": [
+              "metered_pro",
+              "platform_oem"
+            ],
+            "type": "string"
+          },
+          "url": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "BillingPortalResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "Delimiters": {
+        "additionalProperties": false,
+        "properties": {
+          "comp_sep": {
+            "type": "integer"
+          },
+          "dec_mark": {
+            "type": "integer"
+          },
+          "elem_sep": {
+            "type": "integer"
+          },
+          "has_una": {
+            "type": "boolean"
+          },
+          "rel_char": {
+            "type": "integer"
+          },
+          "rep_sep": {
+            "type": "integer"
+          },
+          "seg_term": {
+            "type": "integer"
+          },
+          "syntax_id": {
+            "type": "string"
+          },
+          "syntax_ver": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "comp_sep",
+          "elem_sep",
+          "dec_mark",
+          "rel_char",
+          "rep_sep",
+          "seg_term",
+          "has_una"
+        ],
+        "type": "object"
+      },
+      "DemoInspectResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ack_edifact": {
+            "type": "string"
+          },
+          "ack_status": {
+            "type": "string"
+          },
+          "ack_type": {
+            "enum": [
+              "contrl",
+              "aperak"
+            ],
+            "type": "string"
+          },
+          "ascii_tree": {
+            "type": "string"
+          },
+          "interchange": {
+            "$ref": "#/components/schemas/InterchangeMeta"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/ParsedMessage"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "parse_time_us": {
+            "type": "integer"
+          },
+          "raw_ast_contrast": {
+            "$ref": "#/components/schemas/RawASTContrast"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "units_billed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "request_id",
+          "parse_time_us",
+          "interchange",
+          "messages",
+          "ack_type",
+          "ack_status",
+          "ack_edifact",
+          "ascii_tree",
+          "raw_ast_contrast",
+          "units_billed"
+        ],
+        "type": "object"
+      },
+      "ErrorEnvelope": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "error_code": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "ok": {
+            "const": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "error_code",
+          "error"
+        ],
+        "type": "object"
+      },
+      "GenerateInterchangeMeta": {
+        "additionalProperties": false,
+        "properties": {
+          "control_ref": {
+            "type": "string"
+          },
+          "dec_mark": {
+            "type": "string"
+          },
+          "delimiters": {
+            "$ref": "#/components/schemas/Delimiters"
+          },
+          "group_ref": {
+            "type": "string"
+          },
+          "has_una": {
+            "type": "boolean"
+          },
+          "include_una": {
+            "type": "boolean"
+          },
+          "line_ending": {
+            "type": "string"
+          },
+          "prep_datetime": {
+            "type": "string"
+          },
+          "receiver_id": {
+            "type": "string"
+          },
+          "receiver_qual": {
+            "type": "string"
+          },
+          "receiver_routing": {
+            "type": "string"
+          },
+          "sender_id": {
+            "type": "string"
+          },
+          "sender_qual": {
+            "type": "string"
+          },
+          "sender_routing": {
+            "type": "string"
+          },
+          "syntax_id": {
+            "type": "string"
+          },
+          "syntax_ver": {
+            "type": "string"
+          },
+          "use_group": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "GenerateMessage": {
+        "properties": {
+          "agency": {
+            "type": "string"
+          },
+          "assoc_code": {
+            "type": "string"
+          },
+          "domain": {
+            "additionalProperties": true,
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "msg_ref": {
+            "type": "string"
+          },
+          "msg_type": {
+            "description": "EANCOM/SMDG/Automotive/Ack message type (ORDERS, ORDRSP, DESADV, INVOIC, RECADV, REMADV, PRICAT, INVRPT, SLSRPT, DELFOR, DELJIT, INSDES, PRODAT, APERAK, CODECO, COARRI, COPARN, BAPLIE, VERMAS, IFTMIN, IFTSTA)",
+            "type": "string"
+          },
+          "release": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "msg_type",
+          "domain"
+        ],
+        "type": "object"
+      },
+      "GenerateRequest": {
+        "properties": {
+          "interchange": {
+            "$ref": "#/components/schemas/GenerateInterchangeMeta"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/GenerateMessage"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "messages"
+        ],
+        "type": "object"
+      },
+      "GenerateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "edifact": {
+            "type": "string"
+          },
+          "message_count": {
+            "type": "integer"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "parse_time_us": {
+            "type": "integer"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "units_billed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "request_id",
+          "parse_time_us",
+          "edifact",
+          "message_count",
+          "units_billed"
+        ],
+        "type": "object"
+      },
+      "HealthzResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "service": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "service"
+        ],
+        "type": "object"
+      },
+      "InboundRoute": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed_senders": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "email_address": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "last_delivery_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "last_error": {
+            "type": "string"
+          },
+          "last_status_code": {
+            "type": "integer"
+          },
+          "messages_delivered": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "output_format": {
+            "type": "string"
+          },
+          "route_id": {
+            "pattern": "^rte_[0-9a-f]{24}$",
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "webhook_secret": {
+            "type": "string"
+          },
+          "webhook_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "route_id",
+          "tenant_id",
+          "token",
+          "email_address",
+          "webhook_url",
+          "output_format",
+          "enabled",
+          "messages_delivered",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "InterchangeMeta": {
+        "additionalProperties": false,
+        "properties": {
+          "control_ref": {
+            "type": "string"
+          },
+          "dec_mark": {
+            "type": "string"
+          },
+          "delimiters": {
+            "$ref": "#/components/schemas/Delimiters"
+          },
+          "group_ref": {
+            "type": "string"
+          },
+          "has_una": {
+            "type": "boolean"
+          },
+          "include_una": {
+            "type": "boolean"
+          },
+          "line_ending": {
+            "type": "string"
+          },
+          "prep_datetime": {
+            "type": "string"
+          },
+          "receiver_id": {
+            "type": "string"
+          },
+          "receiver_qual": {
+            "type": "string"
+          },
+          "receiver_routing": {
+            "type": "string"
+          },
+          "sender_id": {
+            "type": "string"
+          },
+          "sender_qual": {
+            "type": "string"
+          },
+          "sender_routing": {
+            "type": "string"
+          },
+          "syntax_id": {
+            "type": "string"
+          },
+          "syntax_ver": {
+            "type": "string"
+          },
+          "use_group": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "syntax_id",
+          "syntax_ver",
+          "sender_id",
+          "receiver_id",
+          "control_ref"
+        ],
+        "type": "object"
+      },
+      "InterchangeValidationError": {
+        "additionalProperties": false,
+        "properties": {
+          "ack_edifact": {
+            "type": "string"
+          },
+          "ack_status": {
+            "type": "string"
+          },
+          "ack_type": {
+            "enum": [
+              "contrl",
+              "aperak",
+              "none"
+            ],
+            "type": "string"
+          },
+          "billable_units": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "error_code": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationIssue"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "ok": {
+            "const": false,
+            "type": "boolean"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "error_code"
+        ],
+        "type": "object"
+      },
+      "ParseResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ack_edifact": {
+            "type": "string"
+          },
+          "ack_status": {
+            "type": "string"
+          },
+          "ack_type": {
+            "enum": [
+              "contrl",
+              "aperak",
+              "none"
+            ],
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "domain",
+              "dcsa"
+            ],
+            "type": "string"
+          },
+          "interchange": {
+            "$ref": "#/components/schemas/InterchangeMeta"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/ParsedMessage"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "parse_time_us": {
+            "type": "integer"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "units_billed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "request_id",
+          "parse_time_us",
+          "format",
+          "interchange",
+          "messages",
+          "ack_type",
+          "ack_status",
+          "ack_edifact",
+          "units_billed"
+        ],
+        "type": "object"
+      },
+      "ParsedMessage": {
+        "additionalProperties": false,
+        "properties": {
+          "agency": {
+            "type": "string"
+          },
+          "assoc_code": {
+            "type": "string"
+          },
+          "byte_len": {
+            "type": "integer"
+          },
+          "dcsa": {
+            "additionalProperties": true,
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "domain": {
+            "additionalProperties": true,
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "group_ref": {
+            "type": "string"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationIssue"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "msg_ref": {
+            "type": "string"
+          },
+          "msg_type": {
+            "type": "string"
+          },
+          "release": {
+            "type": "string"
+          },
+          "units_billed": {
+            "type": "integer"
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "msg_ref",
+          "msg_type",
+          "version",
+          "release",
+          "agency",
+          "byte_len",
+          "units_billed",
+          "valid"
+        ],
+        "type": "object"
+      },
+      "RawASTContrast": {
+        "additionalProperties": false,
+        "properties": {
+          "segment_count": {
+            "type": "integer"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/RawASTSegment"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "segment_count",
+          "segments"
+        ],
+        "type": "object"
+      },
+      "RawASTSegment": {
+        "additionalProperties": false,
+        "properties": {
+          "elements": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "tag": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tag"
+        ],
+        "type": "object"
+      },
+      "Receipt": {
+        "additionalProperties": false,
+        "properties": {
+          "ack_timestamp_unix": {
+            "type": "integer"
+          },
+          "algorithm": {
+            "type": "string"
+          },
+          "document_type": {
+            "type": "string"
+          },
+          "external_ref": {
+            "type": "string"
+          },
+          "issued_at": {
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "payload_bytes": {
+            "type": "integer"
+          },
+          "payload_sha256": {
+            "type": "string"
+          },
+          "protocol": {
+            "type": "string"
+          },
+          "public_key_b64": {
+            "type": "string"
+          },
+          "receipt_id": {
+            "type": "string"
+          },
+          "schema": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "signature_b64": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "service",
+          "receipt_id",
+          "key_id",
+          "algorithm",
+          "issued_at",
+          "ack_timestamp_unix",
+          "payload_sha256",
+          "payload_bytes",
+          "protocol",
+          "status",
+          "public_key_b64",
+          "signature_b64"
+        ],
+        "type": "object"
+      },
+      "ReceiptIssueRequest": {
+        "properties": {
+          "document_type": {
+            "type": "string"
+          },
+          "external_ref": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "string"
+          },
+          "payload_bytes": {
+            "type": "integer"
+          },
+          "payload_sha256": {
+            "type": "string"
+          },
+          "protocol": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ReceiptKeySet": {
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptPublicKey"
+            },
+            "type": "array"
+          },
+          "schema": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "service",
+          "keys"
+        ],
+        "type": "object"
+      },
+      "ReceiptPublicKey": {
+        "additionalProperties": false,
+        "properties": {
+          "algorithm": {
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "public_key_b64": {
+            "type": "string"
+          },
+          "public_key_hex": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key_id",
+          "algorithm",
+          "public_key_b64",
+          "public_key_hex",
+          "status"
+        ],
+        "type": "object"
+      },
+      "ReceiptVerifyRequest": {
+        "properties": {
+          "payload": {
+            "type": "string"
+          },
+          "payload_sha256": {
+            "type": "string"
+          },
+          "receipt": {
+            "$ref": "#/components/schemas/Receipt"
+          }
+        },
+        "required": [
+          "receipt"
+        ],
+        "type": "object"
+      },
+      "ReceiptVerifyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "issued_at": {
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "payload_match": {
+            "type": "boolean"
+          },
+          "payload_sha256": {
+            "type": "string"
+          },
+          "receipt_id": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "trusted_issuer": {
+            "type": "boolean"
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid",
+          "trusted_issuer"
+        ],
+        "type": "object"
+      },
+      "RouteCreateRequest": {
+        "properties": {
+          "allowed_senders": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          },
+          "output_format": {
+            "enum": [
+              "domain",
+              "dcsa"
+            ],
+            "type": "string"
+          },
+          "webhook_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_url"
+        ],
+        "type": "object"
+      },
+      "RouteDeleteResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "type": "object"
+      },
+      "RoutePatchRequest": {
+        "properties": {
+          "allowed_senders": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "output_format": {
+            "enum": [
+              "domain",
+              "dcsa"
+            ],
+            "type": "string"
+          },
+          "webhook_url": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "RouteTestResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "status_code": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "status_code"
+        ],
+        "type": "object"
+      },
+      "RoutesListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "routes": {
+            "items": {
+              "$ref": "#/components/schemas/InboundRoute"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "routes"
+        ],
+        "type": "object"
+      },
+      "SFTPInboxCreateRequest": {
+        "properties": {
+          "ack_mode": {
+            "enum": [
+              "",
+              "none",
+              "contrl",
+              "aperak"
+            ],
+            "type": "string"
+          },
+          "allowed_cidrs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "error_webhook_url": {
+            "type": "string"
+          },
+          "hold_temp_files": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string"
+          },
+          "output_format": {
+            "enum": [
+              "domain",
+              "dcsa"
+            ],
+            "type": "string"
+          },
+          "password_auth_disabled": {
+            "type": "boolean"
+          },
+          "public_keys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "reject_empty_files": {
+            "type": "boolean"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "strict": {
+            "type": "boolean"
+          },
+          "sync_reject_invalid": {
+            "type": "boolean"
+          },
+          "username": {
+            "type": "string"
+          },
+          "webhook_secret": {
+            "type": "string"
+          },
+          "webhook_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_url"
+        ],
+        "type": "object"
+      },
+      "SFTPInboxCreateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "inbox": {
+            "$ref": "#/components/schemas/SFTPInboxView"
+          },
+          "password": {
+            "type": "string"
+          },
+          "sftp_host": {
+            "type": "string"
+          },
+          "webhook_secret": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "inbox",
+          "sftp_host",
+          "webhook_secret"
+        ],
+        "type": "object"
+      },
+      "SFTPInboxDeleteResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          },
+          "inbox_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deleted",
+          "inbox_id"
+        ],
+        "type": "object"
+      },
+      "SFTPInboxGetResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "inbox": {
+            "$ref": "#/components/schemas/SFTPInboxView"
+          }
+        },
+        "required": [
+          "inbox"
+        ],
+        "type": "object"
+      },
+      "SFTPInboxPatchRequest": {
+        "properties": {
+          "ack_mode": {
+            "enum": [
+              "",
+              "none",
+              "contrl",
+              "aperak"
+            ],
+            "type": "string"
+          },
+          "allowed_cidrs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "error_webhook_url": {
+            "type": "string"
+          },
+          "hold_temp_files": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string"
+          },
+          "output_format": {
+            "enum": [
+              "domain",
+              "dcsa"
+            ],
+            "type": "string"
+          },
+          "password_auth_disabled": {
+            "type": "boolean"
+          },
+          "reject_empty_files": {
+            "type": "boolean"
+          },
+          "strict": {
+            "type": "boolean"
+          },
+          "sync_reject_invalid": {
+            "type": "boolean"
+          },
+          "webhook_secret": {
+            "type": "string"
+          },
+          "webhook_url": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SFTPInboxPatchResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "inbox": {
+            "$ref": "#/components/schemas/SFTPInboxView"
+          },
+          "webhook_secret": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "inbox"
+        ],
+        "type": "object"
+      },
+      "SFTPInboxView": {
+        "additionalProperties": false,
+        "properties": {
+          "ack_mode": {
+            "enum": [
+              "contrl",
+              "aperak"
+            ],
+            "type": "string"
+          },
+          "allowed_cidrs": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "auth_epoch": {
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "error_webhook_url": {
+            "type": "string"
+          },
+          "hold_temp_files": {
+            "type": "boolean"
+          },
+          "inbox_id": {
+            "pattern": "^inb_[0-9a-f]{24}$",
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "output_format": {
+            "enum": [
+              "domain",
+              "dcsa"
+            ],
+            "type": "string"
+          },
+          "password_auth_disabled": {
+            "type": "boolean"
+          },
+          "public_keys": {
+            "items": {
+              "$ref": "#/components/schemas/SFTPPublicKey"
+            },
+            "type": "array"
+          },
+          "reject_empty_files": {
+            "type": "boolean"
+          },
+          "secret_hint": {
+            "type": "string"
+          },
+          "sftp_host": {
+            "type": "string"
+          },
+          "strict": {
+            "type": "boolean"
+          },
+          "sync_reject_invalid": {
+            "type": "boolean"
+          },
+          "tenant_id": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "webhook_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "inbox_id",
+          "tenant_id",
+          "username",
+          "public_keys",
+          "webhook_url",
+          "auth_epoch",
+          "created_at",
+          "updated_at",
+          "sftp_host"
+        ],
+        "type": "object"
+      },
+      "SFTPInboxesListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "inboxes": {
+            "items": {
+              "$ref": "#/components/schemas/SFTPInboxView"
+            },
+            "type": "array"
+          },
+          "sftp_host": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "inboxes",
+          "sftp_host"
+        ],
+        "type": "object"
+      },
+      "SFTPKeyAddRequest": {
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "public_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "public_key"
+        ],
+        "type": "object"
+      },
+      "SFTPKeyAddResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "inbox": {
+            "$ref": "#/components/schemas/SFTPInboxView"
+          },
+          "key": {
+            "$ref": "#/components/schemas/SFTPPublicKey"
+          }
+        },
+        "required": [
+          "key",
+          "inbox"
+        ],
+        "type": "object"
+      },
+      "SFTPKeyDeleteResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          },
+          "inbox": {
+            "$ref": "#/components/schemas/SFTPInboxView"
+          },
+          "key_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deleted",
+          "key_id",
+          "inbox"
+        ],
+        "type": "object"
+      },
+      "SFTPPublicKey": {
+        "additionalProperties": false,
+        "properties": {
+          "algorithm": {
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "fingerprint_sha256": {
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "public_key_b64": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key_id",
+          "algorithm",
+          "fingerprint_sha256",
+          "public_key_b64",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "SFTPRotatePasswordResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "inbox": {
+            "$ref": "#/components/schemas/SFTPInboxView"
+          },
+          "password": {
+            "type": "string"
+          },
+          "sftp_host": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "sftp_host",
+          "password",
+          "inbox"
+        ],
+        "type": "object"
+      },
+      "SandboxKeyRequest": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      },
+      "SandboxKeyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "api_key": {
+            "type": "string"
+          },
+          "key_prefix": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "key_prefix"
+        ],
+        "type": "object"
+      },
+      "SignupGateClosedError": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "const": "signups_closed",
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "headline": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "ok": {
+            "const": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "code",
+          "error"
+        ],
+        "type": "object"
+      },
+      "SpendCapError": {
+        "additionalProperties": false,
+        "properties": {
+          "billable_units": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "error_code": {
+            "const": "ERR_SPEND_CAP_REACHED",
+            "type": "string"
+          },
+          "ok": {
+            "const": false,
+            "type": "boolean"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "request_id",
+          "error_code",
+          "billable_units"
+        ],
+        "type": "object"
+      },
+      "StripeWebhookResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      },
+      "UsageCapRequest": {
+        "properties": {
+          "alert_webhook_secret": {
+            "type": "string"
+          },
+          "alert_webhook_url": {
+            "type": "string"
+          },
+          "hard_spend_cap_cents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "UsageCapResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "alert_webhook_secret": {
+            "type": "string"
+          },
+          "alert_webhook_url": {
+            "type": "string"
+          },
+          "hard_spend_cap_cents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "hard_unit_cap": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "hard_spend_cap_cents",
+          "hard_unit_cap",
+          "alert_webhook_url"
+        ],
+        "type": "object"
+      },
+      "UsageResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "active_routes": {
+            "type": "integer"
+          },
+          "billing_interval": {
+            "type": "string"
+          },
+          "estimated_invoice_usd": {
+            "type": "string"
+          },
+          "hard_spend_cap_cents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "hard_unit_cap": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "included_units": {
+            "type": "integer"
+          },
+          "max_routes": {
+            "type": "integer"
+          },
+          "period_end": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "period_key": {
+            "type": "string"
+          },
+          "plan": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "string"
+          },
+          "units_used": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "plan",
+          "billing_interval",
+          "period_key",
+          "units_used",
+          "included_units",
+          "hard_spend_cap_cents",
+          "hard_unit_cap",
+          "estimated_invoice_usd",
+          "active_routes",
+          "max_routes",
+          "period_end"
+        ],
+        "type": "object"
+      },
+      "ValidationIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "bad_value": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "component_pos": {
+            "type": "integer"
+          },
+          "contrl_code": {
+            "type": "string"
+          },
+          "element_pos": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "message_ref": {
+            "type": "string"
+          },
+          "segment_pos": {
+            "type": "integer"
+          },
+          "segment_tag": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "severity",
+          "code",
+          "message"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "Domain-Normalized JSON (Not Raw Segment ASTs) + EU Retail (EANCOM) & Ocean/Container (SMDG/DCSA) + Unrestricted SaaS/OEM Embedding Included. Zero payload retention.",
+    "title": "edifacthook API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/.well-known/receipt-keys.json": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptKeySet"
+                }
+              }
+            },
+            "description": "Ed25519 verification keys"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_METHOD_NOT_ALLOWED"
+          }
+        },
+        "security": [],
+        "summary": "List published Ed25519 proof-of-receipt verification keys"
+      }
+    },
+    "/healthz": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthzResponse"
+                }
+              }
+            },
+            "description": "Service is healthy"
+          }
+        },
+        "summary": "Liveness health check"
+      }
+    },
+    "/v1/ack": {
+      "post": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "type",
+            "schema": {
+              "enum": [
+                "contrl",
+                "aperak"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ack",
+            "schema": {
+              "enum": [
+                "contrl",
+                "aperak"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ack_detail",
+            "schema": {
+              "enum": [
+                "standard",
+                "extended"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AckResponse"
+                }
+              }
+            },
+            "description": "JSON envelope containing generated CONTRL/APERAK",
+            "headers": {
+              "X-Meter-Units": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "X-Parse-Time-Us": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "X-Period-Unit-Cap": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "X-Period-Units-Used": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_INVALID_ACK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_TEST_KEY_ON_PAID_PLAN"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_PAYLOAD_TOO_LARGE"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterchangeValidationError"
+                }
+              }
+            },
+            "description": "ERR_HEALTHCARE_PROHIBITED or ERR_INVALID_INTERCHANGE"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_RATE_LIMITED"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_BUSY or ERR_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Synthesize standalone CONTRL or APERAK acknowledgment (0 billable units)"
+      }
+    },
+    "/v1/auth/sandbox-key": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SandboxKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxKeyResponse"
+                }
+              }
+            },
+            "description": "Sandbox API key issued and dispatched"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_INVALID_JSON or ERR_INVALID_EMAIL"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorEnvelope"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SignupGateClosedError"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Plan/ownership restriction or signups closed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_RATE_LIMITED"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_STORE or ERR_KEYGEN"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_EMAIL_DELIVERY_FAILED"
+          }
+        },
+        "summary": "Issue free 100-unit/mo sandbox API key"
+      }
+    },
+    "/v1/billing/checkout": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "plan",
+            "schema": {
+              "enum": [
+                "metered_pro",
+                "platform_oem"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "interval",
+            "schema": {
+              "enum": [
+                "monthly",
+                "annual"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "email",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "See Other redirect to Stripe Checkout Session (or waitlist when closed)",
+            "headers": {
+              "Location": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupGateClosedError"
+                }
+              }
+            },
+            "description": "Signups closed (JSON clients)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_RATE_LIMITED"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_STRIPE_CHECKOUT_FAILED"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_CHECKOUT_NOT_CONFIGURED"
+          }
+        },
+        "summary": "Redirect to Stripe Checkout Session (?plan=metered_pro|platform_oem&interval=monthly|annual)"
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingCheckoutRequest"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingCheckoutResponse"
+                }
+              }
+            },
+            "description": "Stripe Checkout Session URL"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_INVALID_JSON"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupGateClosedError"
+                }
+              }
+            },
+            "description": "Signups closed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_RATE_LIMITED"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_STRIPE_CHECKOUT_FAILED"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_CHECKOUT_NOT_CONFIGURED"
+          }
+        },
+        "summary": "Create Stripe Checkout Session for Metered Pro ($39/mo or $390/yr) or Platform / OEM ($199/mo or $1,990/yr)"
+      }
+    },
+    "/v1/billing/portal": {
+      "get": {
+        "responses": {
+          "303": {
+            "description": "See Other redirect to Stripe Billing Portal session",
+            "headers": {
+              "Location": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_TEST_KEY_ON_PAID_PLAN"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_PORTAL_NOT_CONFIGURED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Redirect to Stripe Billing Portal session"
+      },
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingPortalResponse"
+                }
+              }
+            },
+            "description": "Stripe Billing Portal URL"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_TEST_KEY_ON_PAID_PLAN"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_PORTAL_NOT_CONFIGURED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create Stripe Billing Portal session"
+      }
+    },
+    "/v1/demo/inspect": {
+      "post": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "enum": [
+                "domain",
+                "dcsa"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ack",
+            "schema": {
+              "enum": [
+                "contrl",
+                "aperak"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ack_detail",
+            "schema": {
+              "enum": [
+                "standard",
+                "extended"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoInspectResponse"
+                }
+              }
+            },
+            "description": "Parsed demo interchange with AST contrast and Ack",
+            "headers": {
+              "X-Meter-Units": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "X-Parse-Time-Us": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "X-Period-Unit-Cap": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "X-Period-Units-Used": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_PAYLOAD_TOO_LARGE, ERR_INVALID_FORMAT, or ERR_INVALID_ACK"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterchangeValidationError"
+                }
+              }
+            },
+            "description": "ERR_HEALTHCARE_PROHIBITED or ERR_INVALID_INTERCHANGE"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_RATE_LIMITED"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_BUSY"
+          }
+        },
+        "summary": "Unauthenticated Loopback Inspector (32 KB max, 20 req/min/IP, 0 units)"
+      }
+    },
+    "/v1/generate": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateResponse"
+                }
+              }
+            },
+            "description": "JSON envelope containing generated raw EDIFACT interchange",
+            "headers": {
+              "X-Meter-Units": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "X-Parse-Time-Us": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "X-Period-Unit-Cap": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "X-Period-Units-Used": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_INVALID_HEADER or ERR_INVALID_JSON"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_TEST_KEY_ON_PAID_PLAN"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_PAYLOAD_TOO_LARGE"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterchangeValidationError"
+                }
+              }
+            },
+            "description": "ERR_HEALTHCARE_PROHIBITED, ERR_GENERATE_FAILED, or ERR_GENERATE_VALIDATION_FAILED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpendCapError"
+                }
+              }
+            },
+            "description": "ERR_SPEND_CAP_REACHED"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_METERING_FAILED"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_BUSY or ERR_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Serialize canonical Domain JSON to deterministic raw UN/EDIFACT"
+      }
+    },
+    "/v1/parse": {
+      "post": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "enum": [
+                "domain",
+                "dcsa"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ack",
+            "schema": {
+              "enum": [
+                "contrl",
+                "aperak",
+                "none"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ack_detail",
+            "schema": {
+              "enum": [
+                "standard",
+                "extended"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "strict",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParseResponse"
+                }
+              }
+            },
+            "description": "Domain-normalized JSON + optional CONTRL/APERAK Ack",
+            "headers": {
+              "X-Meter-Units": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "X-Parse-Time-Us": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "X-Period-Unit-Cap": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "X-Period-Units-Used": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_INVALID_HEADER, ERR_INVALID_FORMAT, or ERR_INVALID_ACK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_TEST_KEY_ON_PAID_PLAN"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_PAYLOAD_TOO_LARGE"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterchangeValidationError"
+                }
+              }
+            },
+            "description": "ERR_HEALTHCARE_PROHIBITED, ERR_INVALID_INTERCHANGE, or strict validation failure (0 units billed)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpendCapError"
+                }
+              }
+            },
+            "description": "ERR_SPEND_CAP_REACHED (0 units billed)"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_METERING_FAILED"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_BUSY or ERR_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Parse raw UN/EDIFACT into domain JSON (or DCSA JSON) + optional CONTRL/APERAK Ack"
+      }
+    },
+    "/v1/receipts/issue": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptIssueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            },
+            "description": "Signed Ed25519 receipt certificate"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_BAD_REQUEST"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_TEST_KEY_ON_PAID_PLAN"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_METHOD_NOT_ALLOWED"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_HEALTHCARE_PROHIBITED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Issue a signed isomerica.receipt/v1 Ed25519 proof-of-receipt certificate"
+      }
+    },
+    "/v1/receipts/verify": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptVerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptVerifyResponse"
+                }
+              }
+            },
+            "description": "Receipt verification result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_BAD_REQUEST"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_METHOD_NOT_ALLOWED"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_HEALTHCARE_PROHIBITED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_RATE_LIMITED"
+          }
+        },
+        "security": [],
+        "summary": "Verify an isomerica.receipt/v1 Ed25519 signature and optional payload digest"
+      }
+    },
+    "/v1/routes": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutesListResponse"
+                }
+              }
+            },
+            "description": "Tenant SMTP-to-webhook routes"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_TEST_KEY_ON_PAID_PLAN"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_STORE"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List @in.edifacthook.dev SMTP-to-webhook routes"
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboundRoute"
+                }
+              }
+            },
+            "description": "Created SMTP-to-webhook route (includes one-time webhook_secret)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_INVALID_JSON, ERR_INVALID_FORMAT, or ERR_INVALID_WEBHOOK_URL"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_ROUTE_LIMIT_REACHED or ERR_TEST_KEY_ON_PAID_PLAN"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_STORE"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create an SSRF-validated @in.edifacthook.dev SMTP-to-webhook route"
+      }
+    },
+    "/v1/routes/{id}": {
+      "delete": {
+        "parameters": [
+          {
+            "description": "Route ID (rte_...)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteDeleteResponse"
+                }
+              }
+            },
+            "description": "Route deleted"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_INVALID_ROUTE_ID"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_TEST_KEY_ON_PAID_PLAN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_NOT_FOUND"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete an SMTP-to-webhook route"
+      },
+      "get": {
+        "parameters": [
+          {
+            "description": "Route ID (rte_...)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboundRoute"
+                }
+              }
+            },
+            "description": "SMTP-to-webhook route"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_INVALID_ROUTE_ID"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_TEST_KEY_ON_PAID_PLAN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_NOT_FOUND"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get a single SMTP-to-webhook route"
+      },
+      "patch": {
+        "parameters": [
+          {
+            "description": "Route ID (rte_...)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutePatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboundRoute"
+                }
+              }
+            },
+            "description": "Updated SMTP-to-webhook route"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_INVALID_ROUTE_ID, ERR_INVALID_JSON, ERR_INVALID_FORMAT, or ERR_INVALID_WEBHOOK_URL"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_TEST_KEY_ON_PAID_PLAN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_NOT_FOUND"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_STORE"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update an SMTP-to-webhook route"
+      }
+    },
+    "/v1/routes/{id}/test": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Route ID (rte_...)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteTestResponse"
+                }
+              }
+            },
+            "description": "Webhook test delivery result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_INVALID_ROUTE_ID"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_TEST_KEY_ON_PAID_PLAN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_NOT_FOUND"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_RATE_LIMITED"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_WEBHOOK_DELIVERY"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Send a signed test webhook event to a route's webhook_url"
+      }
+    },
+    "/v1/sftp/inboxes": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPInboxesListResponse"
+                }
+              }
+            },
+            "description": "Tenant SFTP intake inboxes"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_STORE_UNAVAILABLE"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_SFTP_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List push-only SFTP intake inboxes for the authenticated paid tenant"
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SFTPInboxCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPInboxCreateResponse"
+                }
+              }
+            },
+            "description": "Created SFTP inbox with one-time webhook_secret and optional password"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid SFTP inbox request parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorEnvelope"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SignupGateClosedError"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Plan/ownership restriction or signups closed"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_USERNAME_TAKEN or ERR_MAX_INBOXES_REACHED"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_STORE_UNAVAILABLE or encryption error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_SFTP_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create a push-only SFTP intake inbox (edif_<slug>) on sftp.edifacthook.dev"
+      }
+    },
+    "/v1/sftp/inboxes/{id}": {
+      "delete": {
+        "parameters": [
+          {
+            "description": "SFTP inbox ID (inb_...)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPInboxDeleteResponse"
+                }
+              }
+            },
+            "description": "Deleted SFTP intake inbox"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_INVALID_INBOX_ID"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED or ERR_TEST_KEY_ON_PAID_PLAN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_NOT_FOUND"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_STORE_UNAVAILABLE"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_SFTP_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete an SFTP intake inbox and release its edif_<slug> username"
+      },
+      "get": {
+        "parameters": [
+          {
+            "description": "SFTP inbox ID (inb_...)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPInboxGetResponse"
+                }
+              }
+            },
+            "description": "SFTP intake inbox"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_INVALID_INBOX_ID"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED or ERR_TEST_KEY_ON_PAID_PLAN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_NOT_FOUND"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_STORE_UNAVAILABLE"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_SFTP_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get a single SFTP intake inbox"
+      },
+      "patch": {
+        "parameters": [
+          {
+            "description": "SFTP inbox ID (inb_...)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SFTPInboxPatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPInboxPatchResponse"
+                }
+              }
+            },
+            "description": "Updated SFTP intake inbox"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_INVALID_INBOX_ID or invalid SFTP inbox patch parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED or ERR_TEST_KEY_ON_PAID_PLAN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_NOT_FOUND"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_STORE_UNAVAILABLE or encryption error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_SFTP_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update webhook_url, error_webhook_url, output_format (domain|dcsa), ack_mode (contrl|aperak), allowed_cidrs, or disabled state"
+      }
+    },
+    "/v1/sftp/inboxes/{id}/keys": {
+      "post": {
+        "parameters": [
+          {
+            "description": "SFTP inbox ID (inb_...)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SFTPKeyAddRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPKeyAddResponse"
+                }
+              }
+            },
+            "description": "Attached SSH public key"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_INVALID_INBOX_ID, ERR_BAD_REQUEST, ERR_INVALID_LABEL, or ERR_INVALID_PUBLIC_KEY"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED or ERR_TEST_KEY_ON_PAID_PLAN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_TOO_MANY_KEYS or ERR_DUPLICATE_KEY"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_STORE_UNAVAILABLE"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_SFTP_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Attach an authorized SSH public key to an SFTP inbox"
+      }
+    },
+    "/v1/sftp/inboxes/{id}/keys/{key_id}": {
+      "delete": {
+        "parameters": [
+          {
+            "description": "SFTP inbox ID (inb_...)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "SSH public key ID (key_...)",
+            "in": "path",
+            "name": "key_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPKeyDeleteResponse"
+                }
+              }
+            },
+            "description": "Deleted SSH public key"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_INVALID_INBOX_ID"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED or ERR_TEST_KEY_ON_PAID_PLAN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_NOT_FOUND"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_STORE_UNAVAILABLE"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_SFTP_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Revoke and delete an SSH public key from an SFTP inbox"
+      }
+    },
+    "/v1/sftp/inboxes/{id}/rotate-password": {
+      "post": {
+        "parameters": [
+          {
+            "description": "SFTP inbox ID (inb_...)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SFTPRotatePasswordResponse"
+                }
+              }
+            },
+            "description": "Rotated SFTP inbox password"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_INVALID_INBOX_ID"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED or ERR_TEST_KEY_ON_PAID_PLAN"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_NOT_FOUND"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_PASSWORD_GEN, ERR_PASSWORD_HASH, or ERR_STORE_UNAVAILABLE"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_SFTP_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Rotate the SFTP inbox password and invalidate prior password sessions"
+      }
+    },
+    "/v1/sftp/pull-sources": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Pull sources"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_SFTP_PULL_UNCONFIGURED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List tenant Managed SFTP Pull sources and KMS/HSM quotas"
+      },
+      "post": {
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created pull source"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_BAD_REQUEST"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_PULL_QUOTA_EXCEEDED or ERR_HSM_ADDON_REQUIRED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_INBOX_NOT_FOUND"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_INBOX_DISABLED"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_SFTP_POLLER_UNREACHABLE"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_SFTP_PULL_UNCONFIGURED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create a Managed SFTP Pull source backed by Cloud KMS or FIPS 140-2 L3 HSM"
+      }
+    },
+    "/v1/sftp/pull-sources/probe-hostkey": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Host-key SHA-256 fingerprints"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_BAD_REQUEST"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_PLAN_REQUIRED"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_METHOD_NOT_ALLOWED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_RATE_LIMITED"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_SFTP_POLLER_UNREACHABLE"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_SFTP_PULL_UNCONFIGURED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Probe and fetch SSH host-key fingerprints for Managed SFTP Pull pinning"
+      }
+    },
+    "/v1/sftp/pull-sources/{id}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Deleted pull source"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_NOT_FOUND"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_SFTP_PULL_UNCONFIGURED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete Managed SFTP Pull source"
+      },
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Pull source"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_NOT_FOUND"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_SFTP_PULL_UNCONFIGURED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Inspect Managed SFTP Pull source"
+      },
+      "parameters": [
+        {
+          "description": "Pull source ID",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ],
+      "patch": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Updated pull source"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_BAD_REQUEST"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_NOT_FOUND"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_SFTP_PULL_UNCONFIGURED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update mutable Managed SFTP Pull source settings"
+      }
+    },
+    "/v1/sftp/pull-sources/{id}/pause": {
+      "parameters": [
+        {
+          "description": "Pull source ID",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Paused"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_NOT_FOUND"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_SFTP_PULL_UNCONFIGURED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Pause Managed SFTP Pull source"
+      }
+    },
+    "/v1/sftp/pull-sources/{id}/poll-now": {
+      "parameters": [
+        {
+          "description": "Pull source ID",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Poll run result"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_NOT_FOUND"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_SFTP_PULL_UNCONFIGURED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Trigger immediate poll on Managed SFTP Pull source"
+      }
+    },
+    "/v1/sftp/pull-sources/{id}/promote-key": {
+      "parameters": [
+        {
+          "description": "Pull source ID",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Promoted key"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_NOT_FOUND"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_SFTP_PULL_UNCONFIGURED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Promote pending SSH key to active"
+      }
+    },
+    "/v1/sftp/pull-sources/{id}/rotate-key": {
+      "parameters": [
+        {
+          "description": "Pull source ID",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Pending key"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_NOT_FOUND"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_SFTP_PULL_UNCONFIGURED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Generate pending SSH key version for zero-downtime rotation"
+      }
+    },
+    "/v1/sftp/push": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "File delivered over outbound SFTP"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_BAD_REQUEST"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_FORBIDDEN or ERR_PLAN_REQUIRED"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_NOT_FOUND"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_METHOD_NOT_ALLOWED"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_PAYLOAD_TOO_LARGE"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "host_key_mismatch or auth_rejected"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_RATE_LIMITED"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_SFTP_POLLER_UNREACHABLE"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_SFTP_PULL_UNCONFIGURED"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Deliver an outbound UN/EDIFACT file via Managed SFTP Push (static egress IPv4 136.108.205.89)"
+      }
+    },
+    "/v1/stripe/webhook": {
+      "post": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Stripe-Signature",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StripeWebhookResponse"
+                }
+              }
+            },
+            "description": "Webhook processed or ignored"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StripeWebhookResponse"
+                }
+              }
+            },
+            "description": "Invalid Stripe event JSON"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StripeWebhookResponse"
+                }
+              }
+            },
+            "description": "Invalid Stripe signature"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StripeWebhookResponse"
+                }
+              }
+            },
+            "description": "Webhook store/dedup error"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StripeWebhookResponse"
+                }
+              }
+            },
+            "description": "Stripe meter attachment failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAVAILABLE"
+          }
+        },
+        "summary": "Receive signed Stripe billing webhook events"
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageResponse"
+                }
+              }
+            },
+            "description": "Current billing period usage and caps",
+            "headers": {
+              "X-Meter-Units": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "X-Parse-Time-Us": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "X-Period-Unit-Cap": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "X-Period-Units-Used": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_TEST_KEY_ON_PAID_PLAN"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_STORE"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Live period usage, spend cap, and estimated accrued invoice"
+      }
+    },
+    "/v1/usage/cap": {
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsageCapRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageCapResponse"
+                }
+              }
+            },
+            "description": "Updated usage spend cap"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_INVALID_JSON, ERR_INVALID_CAP, ERR_INVALID_SECRET, or ERR_INVALID_WEBHOOK_URL"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAUTHORIZED"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_SANDBOX_CAP_FIXED or ERR_TEST_KEY_ON_PAID_PLAN"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_STORE"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_UNAVAILABLE"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update hard_spend_cap_cents (min 3900 for metered_pro, 19900 for platform_oem, 0 for edi_suite, or null) and alert_webhook_url"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.edifacthook.dev"
+    },
+    {
+      "url": "https://edifacthook.dev"
+    }
+  ]
+}

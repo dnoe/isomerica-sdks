@@ -1,0 +1,31 @@
+{
+  "name": "@isomerica/zughook",
+  "version": "1.0.0",
+  "description": "ZUGFeRD 2.5 / XRechnung / EU e-invoicing & DATEV API",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "default": "./dist/index.mjs"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dnoe/isomerica-sdks.git",
+    "directory": "typescript/packages/zughook"
+  },
+  "homepage": "https://zughook.dev",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {}
+}

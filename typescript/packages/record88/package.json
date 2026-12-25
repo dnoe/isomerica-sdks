@@ -1,0 +1,31 @@
+{
+  "name": "@isomerica/record88",
+  "version": "0.2.0",
+  "description": "BAI2 / MT940 / camt.053 / ACH & pain.001 banking webhooks",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "default": "./dist/index.mjs"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dnoe/isomerica-sdks.git",
+    "directory": "typescript/packages/record88"
+  },
+  "homepage": "https://record88.dev",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,10 @@
+{
+  "name": "zapier-gpshook",
+  "version": "1.0.0",
+  "description": "Zapier Platform CLI connector for gpshook.dev",
+  "main": "index.js",
+  "license": "MIT",
+  "dependencies": {
+    "zapier-platform-core": "^15.0.0"
+  }
+}

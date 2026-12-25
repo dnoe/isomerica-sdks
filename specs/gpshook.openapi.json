@@ -1,0 +1,3988 @@
+{
+  "components": {
+    "schemas": {
+      "BillBreakdown": {
+        "additionalProperties": false,
+        "properties": {
+          "base_cents": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "devices": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "extra_devices": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "flespi_floor_usd": {
+            "pattern": "^\\d+\\.\\d{2}$",
+            "type": "string"
+          },
+          "included_devices": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "overage_cents": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "plan": {
+            "enum": [
+              "sandbox",
+              "starter",
+              "fleet",
+              "scale"
+            ],
+            "type": "string"
+          },
+          "plan_name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "savings_vs_flespi_usd": {
+            "pattern": "^\\d+\\.\\d{2}$",
+            "type": "string"
+          },
+          "total_cents": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "total_usd": {
+            "pattern": "^\\d+\\.\\d{2}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan",
+          "plan_name",
+          "devices",
+          "included_devices",
+          "extra_devices",
+          "base_cents",
+          "overage_cents",
+          "total_cents",
+          "total_usd",
+          "flespi_floor_usd",
+          "savings_vs_flespi_usd"
+        ],
+        "type": "object"
+      },
+      "BillingCheckoutRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "format": "email",
+            "type": "string"
+          },
+          "interval": {
+            "enum": [
+              "monthly",
+              "annual"
+            ],
+            "type": "string"
+          },
+          "plan": {
+            "enum": [
+              "starter",
+              "fleet",
+              "scale"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "BillingURLResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "CRCMismatchError": {
+        "additionalProperties": false,
+        "properties": {
+          "actual_crc": {
+            "pattern": "^0x[0-9A-F]{4,}$",
+            "type": "string"
+          },
+          "error": {
+            "const": "ERR_CRC_MISMATCH",
+            "type": "string"
+          },
+          "expected_crc": {
+            "pattern": "^0x[0-9A-F]{4,}$",
+            "type": "string"
+          },
+          "ok": {
+            "const": false,
+            "type": "boolean"
+          },
+          "protocol": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "error",
+          "protocol",
+          "expected_crc",
+          "actual_crc"
+        ],
+        "type": "object"
+      },
+      "CanonicalGNSS": {
+        "additionalProperties": false,
+        "properties": {
+          "altitude_m": {
+            "type": "integer"
+          },
+          "fix_valid": {
+            "type": "boolean"
+          },
+          "hdop_x10": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "heading_deg": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "lat": {
+            "pattern": "^-?\\d+\\.\\d{7}$",
+            "type": "string"
+          },
+          "lat_e7": {
+            "type": "integer"
+          },
+          "lon": {
+            "pattern": "^-?\\d+\\.\\d{7}$",
+            "type": "string"
+          },
+          "lon_e7": {
+            "type": "integer"
+          },
+          "satellites": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "speed_kmh_x10": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lat_e7",
+          "lon_e7",
+          "lat",
+          "lon",
+          "altitude_m",
+          "heading_deg",
+          "speed_kmh_x10",
+          "satellites",
+          "hdop_x10",
+          "fix_valid"
+        ],
+        "type": "object"
+      },
+      "CanonicalSensors": {
+        "additionalProperties": false,
+        "properties": {
+          "ble_beacons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "temp_c_x100": {
+            "items": {
+              "$ref": "#/components/schemas/TempReading"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "temp_c_x100",
+          "ble_beacons"
+        ],
+        "type": "object"
+      },
+      "CanonicalVehicle": {
+        "additionalProperties": false,
+        "properties": {
+          "battery_pct": {
+            "type": "integer"
+          },
+          "battery_voltage_mv": {
+            "type": "integer"
+          },
+          "dtc_count": {
+            "type": "integer"
+          },
+          "external_voltage_mv": {
+            "type": "integer"
+          },
+          "fuel_level_pct_x10": {
+            "type": "integer"
+          },
+          "ignition": {
+            "type": "boolean"
+          },
+          "movement": {
+            "type": "boolean"
+          },
+          "odometer_m": {
+            "type": "integer"
+          },
+          "rpm": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "CheckReport": {
+        "additionalProperties": false,
+        "properties": {
+          "ack_ascii": {
+            "type": "string"
+          },
+          "ack_hex": {
+            "type": "string"
+          },
+          "byte_len": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "crc_ok": {
+            "type": "boolean"
+          },
+          "diagnostics": {
+            "items": {
+              "$ref": "#/components/schemas/Diagnostic"
+            },
+            "type": "array"
+          },
+          "imei": {
+            "$ref": "#/components/schemas/IMEIInfo"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "protocol": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "record_count": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "protocol",
+          "byte_len",
+          "record_count",
+          "crc_ok"
+        ],
+        "type": "object"
+      },
+      "CommandFrame": {
+        "additionalProperties": false,
+        "properties": {
+          "direction": {
+            "enum": [
+              "request",
+              "response"
+            ],
+            "type": "string"
+          },
+          "quantity": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "text": {
+            "type": "string"
+          },
+          "type_byte": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "direction",
+          "type_byte",
+          "quantity",
+          "text"
+        ],
+        "type": "object"
+      },
+      "DecodeResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ack_ascii": {
+            "type": "string"
+          },
+          "ack_hex": {
+            "type": "string"
+          },
+          "command": {
+            "$ref": "#/components/schemas/CommandFrame"
+          },
+          "crc_ok": {
+            "type": "boolean"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/TelemetryEvent"
+            },
+            "type": "array"
+          },
+          "imei": {
+            "type": "string"
+          },
+          "is_handshake_only": {
+            "type": "boolean"
+          },
+          "is_heartbeat": {
+            "type": "boolean"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "protocol": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "request_id": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "request_id",
+          "protocol",
+          "crc_ok",
+          "ack_hex",
+          "ack_ascii",
+          "events"
+        ],
+        "type": "object"
+      },
+      "DemoInspectDecodeError": {
+        "additionalProperties": false,
+        "properties": {
+          "check": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CheckReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "ok": {
+            "const": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "error",
+          "check"
+        ],
+        "type": "object"
+      },
+      "DemoInspectRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "packet": {
+            "type": "string"
+          },
+          "proto": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "packet"
+        ],
+        "type": "object"
+      },
+      "DemoInspectSuccess": {
+        "additionalProperties": false,
+        "properties": {
+          "ack_ascii": {
+            "type": "string"
+          },
+          "ack_hex": {
+            "type": "string"
+          },
+          "canonical": {
+            "items": {
+              "$ref": "#/components/schemas/TelemetryEvent"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "check": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CheckReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "geojson": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GeoJSONFeature"
+              },
+              {
+                "$ref": "#/components/schemas/GeoJSONFeatureCollection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "check",
+          "canonical",
+          "geojson",
+          "ack_hex",
+          "ack_ascii"
+        ],
+        "type": "object"
+      },
+      "DeviceCommandRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "command": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "teltonika_codec12",
+              "queclink_at"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "command"
+        ],
+        "type": "object"
+      },
+      "DeviceCommandResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          },
+          "sent": {
+            "const": true,
+            "type": "boolean"
+          },
+          "type": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "sent",
+          "type"
+        ],
+        "type": "object"
+      },
+      "DeviceCreateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed_ips": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "imei": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "proto": {
+            "type": "string"
+          },
+          "protocol_password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "imei"
+        ],
+        "type": "object"
+      },
+      "DeviceDeleteResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "deleted": {
+            "const": true,
+            "type": "boolean"
+          },
+          "imei_masked": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "deleted",
+          "imei_masked"
+        ],
+        "type": "object"
+      },
+      "DeviceHealth": {
+        "additionalProperties": false,
+        "properties": {
+          "crc_err_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "crc_ok_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "last_packet_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "protocol": {
+            "type": "string"
+          },
+          "remote_addr_masked": {
+            "type": "string"
+          },
+          "webhook_retry_depth": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "online",
+          "crc_ok_count",
+          "crc_err_count",
+          "webhook_retry_depth"
+        ],
+        "type": "object"
+      },
+      "DeviceListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "devices": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceRecord"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "devices"
+        ],
+        "type": "object"
+      },
+      "DeviceRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed_ips": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "has_protocol_password": {
+            "type": "boolean"
+          },
+          "imei_hash": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "imei_masked": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "proto_hint": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "imei_hash",
+          "tenant_id",
+          "imei_masked",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "Diagnostic": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "offset": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warn"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "severity",
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "ok": {
+            "const": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "error"
+        ],
+        "type": "object"
+      },
+      "GeoJSONFeature": {
+        "additionalProperties": false,
+        "properties": {
+          "geometry": {
+            "$ref": "#/components/schemas/GeoJSONPoint"
+          },
+          "id": {
+            "pattern": "^evt_[0-9a-f]{24}$",
+            "type": "string"
+          },
+          "properties": {
+            "$ref": "#/components/schemas/TelemetryEvent"
+          },
+          "type": {
+            "const": "Feature",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "geometry",
+          "properties"
+        ],
+        "type": "object"
+      },
+      "GeoJSONFeatureCollection": {
+        "additionalProperties": false,
+        "properties": {
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/GeoJSONFeature"
+            },
+            "type": "array"
+          },
+          "type": {
+            "const": "FeatureCollection",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "features"
+        ],
+        "type": "object"
+      },
+      "GeoJSONPoint": {
+        "additionalProperties": false,
+        "properties": {
+          "coordinates": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 2,
+            "type": "array"
+          },
+          "type": {
+            "const": "Point",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "type": "object"
+      },
+      "GeofenceDeleteResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "deleted": {
+            "const": true,
+            "type": "boolean"
+          },
+          "geofence_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deleted",
+          "geofence_id"
+        ],
+        "type": "object"
+      },
+      "GeofenceEvaluateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "geofence_events": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "trip_events": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "geofence_events",
+          "trip_events"
+        ],
+        "type": "object"
+      },
+      "GeofenceListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "geofences": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "geofences"
+        ],
+        "type": "object"
+      },
+      "GeofenceResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "geofence": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "geofence"
+        ],
+        "type": "object"
+      },
+      "HealthResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          },
+          "service": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "version": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "service",
+          "version"
+        ],
+        "type": "object"
+      },
+      "IMEIInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "bcd_encoded_hex": {
+            "type": "string"
+          },
+          "check_digit": {
+            "type": "string"
+          },
+          "expected_digit": {
+            "type": "string"
+          },
+          "imei": {
+            "type": "string"
+          },
+          "snr": {
+            "type": "string"
+          },
+          "tac": {
+            "type": "string"
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "imei",
+          "tac",
+          "snr",
+          "check_digit",
+          "expected_digit",
+          "valid",
+          "bcd_encoded_hex"
+        ],
+        "type": "object"
+      },
+      "OsmAndIngestResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "events": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "imei": {
+            "type": "string"
+          },
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          },
+          "protocol": {
+            "const": "osmand",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "protocol",
+          "imei",
+          "events"
+        ],
+        "type": "object"
+      },
+      "RouteTestFailure": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "ok": {
+            "const": false,
+            "type": "boolean"
+          },
+          "status": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "status",
+          "error"
+        ],
+        "type": "object"
+      },
+      "RouteTestSuccess": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          },
+          "status": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "status"
+        ],
+        "type": "object"
+      },
+      "SandboxKeyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "format": "email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      },
+      "SandboxKeyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "api_key": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "message": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "type": "object"
+      },
+      "SignupClosedError": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "const": "signups_closed",
+            "type": "string"
+          },
+          "error": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "headline": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "ok": {
+            "const": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "code",
+          "error",
+          "headline",
+          "message"
+        ],
+        "type": "object"
+      },
+      "StripeWebhookResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          },
+          "status": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "status"
+        ],
+        "type": "object"
+      },
+      "TelemetryEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "pattern": "^evt_[0-9a-f]{24}$",
+            "type": "string"
+          },
+          "events": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "gnss": {
+            "$ref": "#/components/schemas/CanonicalGNSS"
+          },
+          "imei": {
+            "type": "string"
+          },
+          "io_raw": {
+            "additionalProperties": {
+              "type": [
+                "string",
+                "integer"
+              ]
+            },
+            "type": "object"
+          },
+          "priority": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "protocol": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "received_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "schema": {
+            "const": "gpshook.telemetry/v1",
+            "type": "string"
+          },
+          "sensors": {
+            "$ref": "#/components/schemas/CanonicalSensors"
+          },
+          "vehicle": {
+            "$ref": "#/components/schemas/CanonicalVehicle"
+          }
+        },
+        "required": [
+          "schema",
+          "event_id",
+          "protocol",
+          "received_at",
+          "recorded_at",
+          "priority",
+          "gnss",
+          "vehicle",
+          "sensors",
+          "events",
+          "io_raw"
+        ],
+        "type": "object"
+      },
+      "TempReading": {
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "source": {
+            "enum": [
+              "ble",
+              "1wire"
+            ],
+            "type": "string"
+          },
+          "value_c_x100": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "channel",
+          "source",
+          "value_c_x100"
+        ],
+        "type": "object"
+      },
+      "UsageCapRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "alert_webhook_url": {
+            "type": "string"
+          },
+          "hard_spend_cap_cents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "UsageCapResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "hard_spend_cap_cents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "max_devices": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "hard_spend_cap_cents",
+          "max_devices"
+        ],
+        "type": "object"
+      },
+      "UsageResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "active_devices": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "billing_interval": {
+            "enum": [
+              "monthly",
+              "annual"
+            ],
+            "type": "string"
+          },
+          "estimated_total_usd": {
+            "pattern": "^\\d+\\.\\d{2}$",
+            "type": "string"
+          },
+          "extra_device_days": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "hard_spend_cap_cents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "max_devices": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "packets_included": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "packets_used": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "period_end": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "plan": {
+            "enum": [
+              "sandbox",
+              "starter",
+              "fleet",
+              "scale"
+            ],
+            "type": "string"
+          },
+          "tenant_id": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "plan",
+          "active_devices",
+          "max_devices",
+          "packets_used",
+          "packets_included",
+          "hard_spend_cap_cents",
+          "estimated_total_usd",
+          "period_end"
+        ],
+        "type": "object"
+      },
+      "WebhookRoute": {
+        "additionalProperties": false,
+        "properties": {
+          "ack_mode": {
+            "enum": [
+              "ack_on_parse",
+              "ack_on_webhook"
+            ],
+            "type": "string"
+          },
+          "batch_max_events": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "batch_max_wait_ms": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "events_delivered": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "format": {
+            "enum": [
+              "canonical",
+              "geojson"
+            ],
+            "type": "string"
+          },
+          "last_delivery_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "last_error": {
+            "type": "string"
+          },
+          "last_status_code": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "route_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "tenant_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "webhook_url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "route_id",
+          "tenant_id",
+          "webhook_url",
+          "format",
+          "ack_mode",
+          "enabled",
+          "events_delivered",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "WebhookRouteCreateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "ack_mode": {
+            "enum": [
+              "ack_on_parse",
+              "ack_on_webhook"
+            ],
+            "type": "string"
+          },
+          "batch_max_events": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "batch_max_wait_ms": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "format": {
+            "enum": [
+              "canonical",
+              "geojson"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "webhook_url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "webhook_url"
+        ],
+        "type": "object"
+      },
+      "WebhookRouteDeleteResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "deleted": {
+            "const": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "type": "object"
+      },
+      "WebhookRouteListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "routes": {
+            "items": {
+              "$ref": "#/components/schemas/WebhookRoute"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "routes"
+        ],
+        "type": "object"
+      },
+      "WebhookRoutePatchRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "ack_mode": {
+            "enum": [
+              "ack_on_parse",
+              "ack_on_webhook"
+            ],
+            "type": "string"
+          },
+          "batch_max_events": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "batch_max_wait_ms": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "format": {
+            "enum": [
+              "canonical",
+              "geojson"
+            ],
+            "type": "string"
+          },
+          "webhook_url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "WebhookRouteWithSecret": {
+        "additionalProperties": false,
+        "properties": {
+          "ack_mode": {
+            "enum": [
+              "ack_on_parse",
+              "ack_on_webhook"
+            ],
+            "type": "string"
+          },
+          "batch_max_events": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "batch_max_wait_ms": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "events_delivered": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "format": {
+            "enum": [
+              "canonical",
+              "geojson"
+            ],
+            "type": "string"
+          },
+          "last_delivery_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "last_error": {
+            "type": "string"
+          },
+          "last_status_code": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "route_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "tenant_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "webhook_secret": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "webhook_url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "route_id",
+          "tenant_id",
+          "webhook_url",
+          "webhook_secret",
+          "format",
+          "ack_mode",
+          "enabled",
+          "events_delivered",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "bearerFormat": "API Key",
+        "description": "Authenticate with Authorization: Bearer <GPSHOOK_API_KEY>",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "Zero-storage Teltonika, Queclink, Concox GT06, and CalAmp TCP/UDP-to-Webhook gateway and decode API.",
+    "title": "GpsHook Hardware GPS Gateway API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/healthz": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Healthy service metadata"
+          }
+        },
+        "security": [],
+        "summary": "Service health probe"
+      }
+    },
+    "/ingest/osmand": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OsmAndIngestResponse"
+                }
+              }
+            },
+            "description": "OsmAnd telemetry accepted"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid OsmAnd query parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized device ID, IP, or password"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit or quota exceeded"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Synchronous ack_on_webhook delivery failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Ingest hub unavailable"
+          }
+        },
+        "security": [],
+        "summary": "Ingest OsmAnd / Traccar HTTP GET tracker fix"
+      },
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OsmAndIngestResponse"
+                }
+              }
+            },
+            "description": "OsmAnd telemetry accepted"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid OsmAnd parameters"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized device ID, IP, or password"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request body exceeds 16 KiB limit"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit or quota exceeded"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Synchronous ack_on_webhook delivery failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Ingest hub unavailable"
+          }
+        },
+        "security": [],
+        "summary": "Ingest OsmAnd / Traccar HTTP POST tracker fix"
+      }
+    },
+    "/v1/auth/sandbox-key": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SandboxKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxKeyResponse"
+                }
+              }
+            },
+            "description": "Sandbox API key provisioned"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxKeyResponse"
+                }
+              }
+            },
+            "description": "Sandbox key request accepted"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Valid email required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupClosedError"
+                }
+              }
+            },
+            "description": "Signups are currently closed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many sandbox requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal error generating sandbox key"
+          }
+        },
+        "security": [],
+        "summary": "Request 5-device sandbox API key"
+      }
+    },
+    "/v1/billing/checkout": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Paid plan tier",
+            "in": "query",
+            "name": "plan",
+            "required": false,
+            "schema": {
+              "enum": [
+                "starter",
+                "fleet",
+                "scale"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Billing interval",
+            "in": "query",
+            "name": "interval",
+            "required": false,
+            "schema": {
+              "enum": [
+                "monthly",
+                "annual"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingCheckoutRequest"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingURLResponse"
+                }
+              }
+            },
+            "description": "Stripe Checkout Session URL"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid checkout plan or billing interval"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupClosedError"
+                }
+              }
+            },
+            "description": "Signups are currently closed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many checkout requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Stripe checkout unavailable"
+          }
+        },
+        "security": [],
+        "summary": "Create Stripe Checkout Session for starter, fleet, or scale"
+      }
+    },
+    "/v1/billing/portal": {
+      "get": {
+        "responses": {
+          "302": {
+            "description": "Redirect to Stripe Billing Portal",
+            "headers": {
+              "Location": {
+                "required": true,
+                "schema": {
+                  "format": "uri",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Stripe billing portal unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Redirect to customer-scoped Stripe Billing Portal session"
+      },
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingURLResponse"
+                }
+              }
+            },
+            "description": "Stripe Billing Portal URL"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Stripe billing portal unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create customer-scoped Stripe Billing Portal session"
+      }
+    },
+    "/v1/decode": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Optional protocol parser hint",
+            "in": "query",
+            "name": "proto",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Output format (canonical or geojson)",
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "enum": [
+                "canonical",
+                "geojson"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DecodeResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GeoJSONFeature"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GeoJSONFeatureCollection"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Decoded canonical telemetry or GeoJSON payload",
+            "headers": {
+              "X-Active-Devices": {
+                "required": true,
+                "schema": {
+                  "pattern": "^\\d+$",
+                  "type": "string"
+                }
+              },
+              "X-CRC-OK": {
+                "required": true,
+                "schema": {
+                  "enum": [
+                    "true",
+                    "false"
+                  ],
+                  "type": "string"
+                }
+              },
+              "X-Decode-Time-Us": {
+                "required": true,
+                "schema": {
+                  "pattern": "^\\d+$",
+                  "type": "string"
+                }
+              },
+              "X-Period-Packets-Used": {
+                "required": true,
+                "schema": {
+                  "pattern": "^\\d+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request body"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/CRCMismatchError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Frame decode error or CRC checksum mismatch"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit or monthly packet quota exceeded"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Stateless hex/binary/ASCII decode to gpshook.telemetry/v1 or GeoJSON"
+      }
+    },
+    "/v1/demo/inspect": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoInspectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DemoInspectSuccess"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DemoInspectDecodeError"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Dissection result (decoded telemetry or diagnostic failure)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON request"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demo rate limit exceeded",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "summary": "Public hex/ASCII packet dissector for the web workbench"
+      }
+    },
+    "/v1/demo/pricing": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Pricing tier identifier",
+            "in": "query",
+            "name": "plan",
+            "required": false,
+            "schema": {
+              "enum": [
+                "sandbox",
+                "starter",
+                "fleet",
+                "scale"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Monthly active device count",
+            "in": "query",
+            "name": "devices",
+            "required": false,
+            "schema": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillBreakdown"
+                }
+              }
+            },
+            "description": "Calculated monthly bill breakdown"
+          }
+        },
+        "security": [],
+        "summary": "Calculate exact monthly bill breakdown for a plan and device count"
+      }
+    },
+    "/v1/devices": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceListResponse"
+                }
+              }
+            },
+            "description": "Registered masked devices"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List registered masked devices"
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceRecord"
+                }
+              }
+            },
+            "description": "Device registered"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON, IMEI, or allowed_ips"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Device IMEI already registered"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Device cap or rate limit exceeded"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal store error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Register tracker IMEI (SHA-256 allowlist)"
+      }
+    },
+    "/v1/devices/{imei}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceDeleteResponse"
+                }
+              }
+            },
+            "description": "Device deleted"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Device not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Deregister device IMEI and close active socket"
+      },
+      "parameters": [
+        {
+          "description": "15-digit hardware tracker IMEI",
+          "in": "path",
+          "name": "imei",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/v1/devices/{imei}/command": {
+      "parameters": [
+        {
+          "description": "15-digit hardware tracker IMEI",
+          "in": "path",
+          "name": "imei",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceCommandRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceCommandResponse"
+                }
+              }
+            },
+            "description": "Downlink command queued to active socket"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON or unsupported command"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Plan requires Fleet or Scale for downlink commands"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Device not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Device has no active TCP session"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Session hub unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Send downlink Codec 12 or Queclink AT+GT command"
+      }
+    },
+    "/v1/devices/{imei}/status": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceHealth"
+                }
+              }
+            },
+            "description": "Volatile-RAM socket health"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Device not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Live volatile-RAM socket health"
+      },
+      "parameters": [
+        {
+          "description": "15-digit hardware tracker IMEI",
+          "in": "path",
+          "name": "imei",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/v1/geofences": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeofenceListResponse"
+                }
+              }
+            },
+            "description": "Tenant geofences"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Fleet or Scale plan required"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Geofence store unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List circle and polygon geofences (Fleet / Scale)"
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeofenceResponse"
+                }
+              }
+            },
+            "description": "Geofence created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid geofence geometry or name"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Fleet or Scale plan required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant geofence limit reached"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Geofence store unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create a circle or polygon geofence using integer 1e-7 degree coordinates (Fleet / Scale)"
+      }
+    },
+    "/v1/geofences/evaluate": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeofenceEvaluateResponse"
+                }
+              }
+            },
+            "description": "Geofence transition events and trip rollups with GeoJSON LineString"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON or empty events array"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Fleet or Scale plan required"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Evaluate geofence enter/exit transitions and ignition-to-ignition trip rollups on a batch of telemetry events"
+      }
+    },
+    "/v1/geofences/{geofence_id}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeofenceDeleteResponse"
+                }
+              }
+            },
+            "description": "Geofence deleted"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Fleet or Scale plan required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Geofence not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete a geofence"
+      },
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeofenceResponse"
+                }
+              }
+            },
+            "description": "Geofence record"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Fleet or Scale plan required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Geofence not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get a geofence"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "geofence_id",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ],
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeofenceResponse"
+                }
+              }
+            },
+            "description": "Geofence updated"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid geofence geometry"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Fleet or Scale plan required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Geofence not found"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update a geofence"
+      }
+    },
+    "/v1/keys": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API key metadata list"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List API keys for the authenticated tenant"
+      }
+    },
+    "/v1/keys/rotate": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Newly rotated API key"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Mint a new API key with optional revocation of the caller key"
+      }
+    },
+    "/v1/keys/{prefix}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Key revoked"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Key not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Cannot revoke last active API key"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Revoke an API key by prefix (cannot revoke the last active key)"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "prefix",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/v1/routes": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRouteListResponse"
+                }
+              }
+            },
+            "description": "Configured webhook routes (secrets omitted)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List webhook routes"
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookRouteCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRouteWithSecret"
+                }
+              }
+            },
+            "description": "Webhook route created with one-time webhook_secret"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON or webhook URL"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Micro-batching requires Fleet or Scale plan"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Route limit or rate limit exceeded"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal error creating route"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Webhook encryption key unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create HMAC-SHA256 webhook destination"
+      }
+    },
+    "/v1/routes/{id}": {
+      "delete": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRouteDeleteResponse"
+                }
+              }
+            },
+            "description": "Route deleted"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Route not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal error deleting route"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete webhook route"
+      },
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRoute"
+                }
+              }
+            },
+            "description": "Webhook route metadata"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Route not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get webhook route metadata (secret omitted)"
+      },
+      "parameters": [
+        {
+          "description": "Webhook route identifier",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ],
+      "patch": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookRoutePatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRoute"
+                }
+              }
+            },
+            "description": "Updated webhook route"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON or field value"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Micro-batching requires Fleet or Scale plan"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Route not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal error updating route"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Webhook encryption key unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update webhook route settings"
+      }
+    },
+    "/v1/routes/{id}/rotate-secret": {
+      "parameters": [
+        {
+          "description": "Webhook route identifier",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRouteWithSecret"
+                }
+              }
+            },
+            "description": "Webhook route with rotated webhook_secret"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Route not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal error rotating secret"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Webhook encryption key unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Rotate HMAC-SHA256 webhook signing secret"
+      }
+    },
+    "/v1/routes/{id}/test": {
+      "parameters": [
+        {
+          "description": "Webhook route identifier",
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteTestSuccess"
+                }
+              }
+            },
+            "description": "Test webhook accepted by destination"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Route not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteTestFailure"
+                }
+              }
+            },
+            "description": "Destination rejected or failed test webhook"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Dispatcher unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Send a synthetic signed test telemetry event without enqueueing retries"
+      }
+    },
+    "/v1/sandbox/key": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SandboxKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxKeyResponse"
+                }
+              }
+            },
+            "description": "Sandbox API key provisioned"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxKeyResponse"
+                }
+              }
+            },
+            "description": "Sandbox key request accepted"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Valid email required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupClosedError"
+                }
+              }
+            },
+            "description": "Signups are currently closed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many sandbox requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal error generating sandbox key"
+          }
+        },
+        "security": [],
+        "summary": "Request 5-device sandbox API key (alias of /v1/auth/sandbox-key)"
+      }
+    },
+    "/v1/stripe/webhook": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Stripe webhook HMAC signature header",
+            "in": "header",
+            "name": "Stripe-Signature",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StripeWebhookResponse"
+                }
+              }
+            },
+            "description": "Stripe event processed or ignored"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid signature or malformed Stripe event JSON"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal store error"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Upstream Stripe meter item attachment failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Webhook handler unavailable"
+          }
+        },
+        "security": [],
+        "summary": "Stripe billing webhook receiver"
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageResponse"
+                }
+              }
+            },
+            "description": "Current billing period usage"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal store error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Monthly active devices, packet count, and hard spend cap"
+      }
+    },
+    "/v1/usage/cap": {
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsageCapRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageCapResponse"
+                }
+              }
+            },
+            "description": "Updated spend cap and derived device limit"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON, cap below plan base, or invalid alert_webhook_url"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid API key"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal store error"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Set hard monthly spend cap in USD cents"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://api.gpshook.dev"
+    },
+    {
+      "url": "https://gpshook.dev"
+    }
+  ]
+}

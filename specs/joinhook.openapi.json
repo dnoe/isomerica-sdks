@@ -1,0 +1,3761 @@
+{
+  "components": {
+    "schemas": {
+      "Barrier": {
+        "additionalProperties": false,
+        "properties": {
+          "auth_mode": {
+            "enum": [
+              "none",
+              "bearer",
+              "hmac_hook",
+              "hmac_stripe",
+              "hmac_github",
+              "hmac_shopify"
+            ],
+            "type": "string"
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "exception_url": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "max_attempts": {
+            "type": "integer"
+          },
+          "max_payload_bytes": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "reconcile_count": {
+            "type": "integer"
+          },
+          "slot_count": {
+            "type": "integer"
+          },
+          "target_url": {
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "string"
+          },
+          "ttl_sec": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "integer"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "name",
+          "enabled",
+          "auth_mode",
+          "target_url",
+          "ttl_sec",
+          "slot_count",
+          "reconcile_count",
+          "max_payload_bytes",
+          "max_attempts",
+          "version",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "BarrierCreateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "barrier": {
+            "$ref": "#/components/schemas/Barrier"
+          },
+          "inbound_secret": {
+            "type": "string"
+          },
+          "ingest_url": {
+            "type": "string"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/BarrierPolicy"
+          },
+          "signing_secret": {
+            "type": "string"
+          },
+          "slot_urls": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "barrier",
+          "inbound_secret",
+          "signing_secret",
+          "ingest_url",
+          "slot_urls"
+        ],
+        "type": "object"
+      },
+      "BarrierDetailResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "barrier": {
+            "$ref": "#/components/schemas/Barrier"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/BarrierPolicy"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/BarrierStats"
+          }
+        },
+        "required": [
+          "barrier",
+          "stats"
+        ],
+        "type": "object"
+      },
+      "BarrierListItem": {
+        "additionalProperties": false,
+        "properties": {
+          "barrier": {
+            "$ref": "#/components/schemas/Barrier"
+          },
+          "ingest": {
+            "additionalProperties": false,
+            "properties": {
+              "multiplexed": {
+                "type": "string"
+              },
+              "slot_prefix": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "multiplexed",
+              "slot_prefix"
+            ],
+            "type": "object"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/BarrierStats"
+          }
+        },
+        "required": [
+          "barrier",
+          "stats",
+          "ingest"
+        ],
+        "type": "object"
+      },
+      "BarrierListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "barriers": {
+            "items": {
+              "$ref": "#/components/schemas/BarrierListItem"
+            },
+            "type": "array"
+          },
+          "plan": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "barriers",
+          "plan"
+        ],
+        "type": "object"
+      },
+      "BarrierPolicy": {
+        "additionalProperties": false,
+        "properties": {
+          "exception_hold": {
+            "type": "boolean"
+          },
+          "exception_ttl_sec": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "sla_warnings": {
+            "$ref": "#/components/schemas/SLAWarnConfig"
+          },
+          "tolerance_rules": {
+            "items": {
+              "$ref": "#/components/schemas/ToleranceRule"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "BarrierStats": {
+        "additionalProperties": false,
+        "properties": {
+          "active_encrypted_bytes": {
+            "type": "integer"
+          },
+          "auto_approved_total": {
+            "type": "integer"
+          },
+          "barrier_id": {
+            "type": "string"
+          },
+          "bytes_dispatched_total": {
+            "type": "integer"
+          },
+          "bytes_ingested_total": {
+            "type": "integer"
+          },
+          "deduped_total": {
+            "type": "integer"
+          },
+          "discrepancy_total": {
+            "type": "integer"
+          },
+          "ingested_total": {
+            "type": "integer"
+          },
+          "late_arrival_total": {
+            "type": "integer"
+          },
+          "matched_total": {
+            "type": "integer"
+          },
+          "open_correlations": {
+            "type": "integer"
+          },
+          "outbox_err_total": {
+            "type": "integer"
+          },
+          "outbox_ok_total": {
+            "type": "integer"
+          },
+          "shredded_total": {
+            "type": "integer"
+          },
+          "sla_warn_total": {
+            "type": "integer"
+          },
+          "timeout_total": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "barrier_id",
+          "open_correlations",
+          "active_encrypted_bytes",
+          "ingested_total",
+          "deduped_total",
+          "matched_total",
+          "discrepancy_total",
+          "timeout_total",
+          "late_arrival_total",
+          "outbox_ok_total",
+          "outbox_err_total",
+          "shredded_total",
+          "bytes_ingested_total",
+          "bytes_dispatched_total",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "BarrierStatsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "barrier_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/BarrierStats"
+          }
+        },
+        "required": [
+          "barrier_id",
+          "name",
+          "stats"
+        ],
+        "type": "object"
+      },
+      "BarrierUpdatedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "barrier": {
+            "$ref": "#/components/schemas/Barrier"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/BarrierPolicy"
+          }
+        },
+        "required": [
+          "barrier"
+        ],
+        "type": "object"
+      },
+      "BarrierWriteRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "auth_mode": {
+            "enum": [
+              "none",
+              "bearer",
+              "hmac_hook",
+              "hmac_stripe",
+              "hmac_github",
+              "hmac_shopify"
+            ],
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "exception_hold": {
+            "type": "boolean"
+          },
+          "exception_ttl_sec": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "inbound_secret": {
+            "type": "string"
+          },
+          "max_attempts": {
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "max_payload_bytes": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "signing_secret": {
+            "type": "string"
+          },
+          "sla_warnings": {
+            "$ref": "#/components/schemas/SLAWarnConfig"
+          },
+          "slot_secrets": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "spec": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            ]
+          },
+          "tolerance_rules": {
+            "items": {
+              "$ref": "#/components/schemas/ToleranceRule"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "BillingCheckoutRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "bundle": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "string"
+          },
+          "interval": {
+            "enum": [
+              "monthly",
+              "annual"
+            ],
+            "type": "string"
+          },
+          "plan": {
+            "enum": [
+              "pro",
+              "scale",
+              "pipeline_pro",
+              "bundle_pro",
+              "pipeline_scale",
+              "bundle_scale"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan"
+        ],
+        "type": "object"
+      },
+      "CorrelationStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "barrier_id": {
+            "type": "string"
+          },
+          "completed_at": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "expires_at": {
+            "type": "integer"
+          },
+          "have_slots": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SlotMeta"
+            },
+            "type": "object"
+          },
+          "key_hash": {
+            "type": "string"
+          },
+          "missing_slots": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "sla_deadlines": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "sla_fired": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "state": {
+            "enum": [
+              "open",
+              "closed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "barrier_id",
+          "key_hash",
+          "state",
+          "have_slots",
+          "missing_slots",
+          "created_at",
+          "expires_at"
+        ],
+        "type": "object"
+      },
+      "DLQItem": {
+        "additionalProperties": false,
+        "properties": {
+          "attempt_count": {
+            "type": "integer"
+          },
+          "barrier_id": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "last_error": {
+            "type": "string"
+          },
+          "last_status": {
+            "type": "integer"
+          },
+          "outcome": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "barrier_id",
+          "outcome",
+          "attempt_count",
+          "last_status",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "DLQListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DLQItem"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "DLQReplayRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "delivery_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "DLQReplayResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "replayed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "replayed"
+        ],
+        "type": "object"
+      },
+      "DeletedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      },
+      "EvalRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "barrier": {
+            "type": "string"
+          },
+          "timeline": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "barrier",
+          "timeline"
+        ],
+        "type": "object"
+      },
+      "HealthzResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "service": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "service",
+          "version"
+        ],
+        "type": "object"
+      },
+      "IngestSlotResult": {
+        "additionalProperties": false,
+        "properties": {
+          "auto_approved": {
+            "type": "boolean"
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "delivery_id": {
+            "type": "string"
+          },
+          "duplicate": {
+            "type": "boolean"
+          },
+          "enqueued_outbox": {
+            "type": "boolean"
+          },
+          "key_hash": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "slot": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "open",
+              "closed"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "accepted",
+              "deduped",
+              "kept_first",
+              "quorum_emitted",
+              "late_arrival"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "key_hash",
+          "slot",
+          "state"
+        ],
+        "type": "object"
+      },
+      "Receipt": {
+        "additionalProperties": false,
+        "properties": {
+          "ack_timestamp_unix": {
+            "type": "integer"
+          },
+          "algorithm": {
+            "type": "string"
+          },
+          "document_type": {
+            "type": "string"
+          },
+          "external_ref": {
+            "type": "string"
+          },
+          "issued_at": {
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "payload_bytes": {
+            "type": "integer"
+          },
+          "payload_sha256": {
+            "type": "string"
+          },
+          "protocol": {
+            "type": "string"
+          },
+          "public_key_b64": {
+            "type": "string"
+          },
+          "receipt_id": {
+            "type": "string"
+          },
+          "schema": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "signature_b64": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "service",
+          "receipt_id",
+          "key_id",
+          "algorithm",
+          "issued_at",
+          "ack_timestamp_unix",
+          "payload_sha256",
+          "payload_bytes",
+          "protocol",
+          "status",
+          "public_key_b64",
+          "signature_b64"
+        ],
+        "type": "object"
+      },
+      "ReceiptIssueRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "document_type": {
+            "type": "string"
+          },
+          "external_ref": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "string"
+          },
+          "payload_bytes": {
+            "type": "integer"
+          },
+          "payload_sha256": {
+            "type": "string"
+          },
+          "protocol": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ReceiptKeyInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "algorithm": {
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "public_key_b64": {
+            "type": "string"
+          },
+          "public_key_hex": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key_id",
+          "algorithm",
+          "public_key_b64",
+          "public_key_hex",
+          "status"
+        ],
+        "type": "object"
+      },
+      "ReceiptKeySet": {
+        "additionalProperties": false,
+        "properties": {
+          "keys": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptKeyInfo"
+            },
+            "type": "array"
+          },
+          "schema": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "service",
+          "keys"
+        ],
+        "type": "object"
+      },
+      "ReceiptVerifyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "payload": {
+            "type": "string"
+          },
+          "payload_sha256": {
+            "type": "string"
+          },
+          "receipt": {
+            "$ref": "#/components/schemas/Receipt"
+          }
+        },
+        "required": [
+          "receipt"
+        ],
+        "type": "object"
+      },
+      "ReceiptVerifyResult": {
+        "additionalProperties": false,
+        "properties": {
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "issued_at": {
+            "type": "string"
+          },
+          "key_id": {
+            "type": "string"
+          },
+          "payload_match": {
+            "type": "boolean"
+          },
+          "payload_sha256": {
+            "type": "string"
+          },
+          "receipt_id": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "signature_valid": {
+            "type": "boolean"
+          },
+          "trusted_issuer": {
+            "type": "boolean"
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid",
+          "signature_valid",
+          "trusted_issuer"
+        ],
+        "type": "object"
+      },
+      "SLAWarnConfig": {
+        "additionalProperties": false,
+        "properties": {
+          "warn_at_percents": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "warn_url": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ShareAuthError": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "share_expired": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ShareLink": {
+        "additionalProperties": false,
+        "properties": {
+          "access_count": {
+            "type": "integer"
+          },
+          "barrier_id": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "created_by": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "last_accessed_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "revoked_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "active",
+              "revoked",
+              "expired"
+            ],
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "barrier_id",
+          "created_at",
+          "expires_at",
+          "access_count",
+          "status",
+          "url"
+        ],
+        "type": "object"
+      },
+      "ShareLinkCreateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "barrier_id": {
+            "type": "string"
+          },
+          "duration_hours": {
+            "maximum": 8760,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "label": {
+            "maxLength": 120,
+            "type": "string"
+          }
+        },
+        "required": [
+          "barrier_id"
+        ],
+        "type": "object"
+      },
+      "ShareLinkListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "shares": {
+            "items": {
+              "$ref": "#/components/schemas/ShareLink"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "shares"
+        ],
+        "type": "object"
+      },
+      "ShareRevokedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "revoked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "revoked"
+        ],
+        "type": "object"
+      },
+      "SharedBarrierStatsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "barrier_id": {
+            "type": "string"
+          },
+          "barrier_name": {
+            "type": "string"
+          },
+          "read_only": {
+            "type": "boolean"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/BarrierStats"
+          }
+        },
+        "required": [
+          "read_only",
+          "barrier_id",
+          "barrier_name",
+          "stats"
+        ],
+        "type": "object"
+      },
+      "SharedCorrelationStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "barrier_name": {
+            "type": "string"
+          },
+          "read_only": {
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CorrelationStatus"
+          }
+        },
+        "required": [
+          "read_only",
+          "barrier_name",
+          "status"
+        ],
+        "type": "object"
+      },
+      "SignupAcceptedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "plan": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "plan",
+          "message"
+        ],
+        "type": "object"
+      },
+      "SignupClosedError": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "enum": [
+              "signups_closed"
+            ],
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "headline": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "ok": {
+            "const": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "code",
+          "error",
+          "headline",
+          "message"
+        ],
+        "type": "object"
+      },
+      "SignupCreatedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "api_key": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "plan": {
+            "enum": [
+              "sandbox",
+              "pro",
+              "scale"
+            ],
+            "type": "string"
+          },
+          "tenant_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "plan"
+        ],
+        "type": "object"
+      },
+      "SignupRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "format": "email",
+            "type": "string"
+          },
+          "website": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      },
+      "SimEmission": {
+        "additionalProperties": false,
+        "properties": {
+          "emitted_at": {
+            "type": "integer"
+          },
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "schema": {
+            "type": "string"
+          },
+          "target_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "target_url",
+          "outcome",
+          "emitted_at",
+          "headers",
+          "payload"
+        ],
+        "type": "object"
+      },
+      "SimReport": {
+        "additionalProperties": false,
+        "properties": {
+          "barrier_name": {
+            "type": "string"
+          },
+          "failure_count": {
+            "type": "integer"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "step_count": {
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/SimStepTrace"
+            },
+            "type": "array"
+          },
+          "total_emitted": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "barrier_name",
+          "passed",
+          "failure_count",
+          "step_count",
+          "total_emitted",
+          "steps"
+        ],
+        "type": "object"
+      },
+      "SimStepTrace": {
+        "additionalProperties": false,
+        "properties": {
+          "assertion_error": {
+            "type": "string"
+          },
+          "deduplicated": {
+            "type": "boolean"
+          },
+          "emissions": {
+            "items": {
+              "$ref": "#/components/schemas/SimEmission"
+            },
+            "type": "array"
+          },
+          "have_slots": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "missing_slots": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "normalized_key": {
+            "type": "string"
+          },
+          "offset_sec": {
+            "type": "integer"
+          },
+          "op": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "raw_key": {
+            "type": "string"
+          },
+          "sim_time": {
+            "type": "integer"
+          },
+          "slot": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "step_index": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "step_index",
+          "offset_sec",
+          "sim_time",
+          "op",
+          "status"
+        ],
+        "type": "object"
+      },
+      "SlotMeta": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "first_at": {
+            "type": "integer"
+          },
+          "last_at": {
+            "type": "integer"
+          },
+          "ready": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "count",
+          "ready"
+        ],
+        "type": "object"
+      },
+      "SpendControlsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "alert_webhook_url": {
+            "type": "string"
+          },
+          "spend_cap_cents": {
+            "maximum": 100000000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "SpendControlsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "alert_webhook_url": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "spend_cap_cents": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "spend_cap_cents",
+          "alert_webhook_url"
+        ],
+        "type": "object"
+      },
+      "StripeWebhookResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "ignored": {
+            "type": "boolean"
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ToleranceEvaluateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "payload": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/ToleranceRule"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "rules",
+          "payload"
+        ],
+        "type": "object"
+      },
+      "ToleranceReport": {
+        "additionalProperties": false,
+        "properties": {
+          "all_passed": {
+            "type": "boolean"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/ToleranceRuleResult"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "all_passed"
+        ],
+        "type": "object"
+      },
+      "ToleranceRule": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "left_path": {
+            "type": "string"
+          },
+          "max_abs_delta": {
+            "type": "string"
+          },
+          "max_pct_bps": {
+            "type": "integer"
+          },
+          "reconcile_id": {
+            "type": "string"
+          },
+          "right_path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "left_path",
+          "right_path"
+        ],
+        "type": "object"
+      },
+      "ToleranceRuleResult": {
+        "additionalProperties": false,
+        "properties": {
+          "abs_delta": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "left_value": {
+            "type": "string"
+          },
+          "matched_by": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "reconcile_id": {
+            "type": "string"
+          },
+          "right_value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "passed"
+        ],
+        "type": "object"
+      },
+      "URLResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "bearerFormat": "API Key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "inboundAuth": {
+        "in": "header",
+        "name": "X-Hook-Signature",
+        "type": "apiKey"
+      },
+      "shareTokenAuth": {
+        "in": "header",
+        "name": "X-Share-Token",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "description": "Cross-protocol webhook correlation barrier, zero-float 3-way match reconciler, SLA watchdog engine, and metadata-only inspection API.",
+    "title": "JoinHook API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/.well-known/receipt-keys.json": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptKeySet"
+                }
+              }
+            },
+            "description": "Public key set"
+          }
+        },
+        "summary": "Published Ed25519 verification keys for JoinHook proof-of-receipt certificates"
+      }
+    },
+    "/healthz": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthzResponse"
+                }
+              }
+            },
+            "description": "Healthy",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Liveness probe"
+      }
+    },
+    "/v1/account/spend-controls": {
+      "patch": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpendControlsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpendControlsResponse"
+                }
+              }
+            },
+            "description": "Updated spend controls",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid spend cap or alert URL",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Configure monthly spend cap cents and threshold alert webhook"
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpendControlsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpendControlsResponse"
+                }
+              }
+            },
+            "description": "Updated spend controls",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid spend cap or alert URL",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Configure monthly spend cap cents and threshold alert webhook"
+      }
+    },
+    "/v1/barriers": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BarrierListResponse"
+                }
+              }
+            },
+            "description": "Tenant barriers and stats"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List correlation barriers"
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BarrierWriteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BarrierCreateResponse"
+                }
+              }
+            },
+            "description": "Created barrier and provisioned secrets"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Paid plan required for policy feature"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid barrier spec or blocked target URL"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Plan barrier quota or control rate limit reached"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create a correlation barrier"
+      }
+    },
+    "/v1/barriers/{id}": {
+      "delete": {
+        "parameters": [
+          {
+            "description": "Barrier ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedResponse"
+                }
+              }
+            },
+            "description": "Barrier deleted"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Barrier not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete barrier"
+      },
+      "get": {
+        "parameters": [
+          {
+            "description": "Barrier ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BarrierDetailResponse"
+                }
+              }
+            },
+            "description": "Barrier and stats"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Barrier not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get barrier config & stats"
+      },
+      "patch": {
+        "parameters": [
+          {
+            "description": "Barrier ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BarrierWriteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BarrierUpdatedResponse"
+                }
+              }
+            },
+            "description": "Updated barrier"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Paid plan required for policy feature"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Barrier not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid spec or limit exceeded"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update barrier config"
+      }
+    },
+    "/v1/barriers/{id}/dlq": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Barrier ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DLQListResponse"
+                }
+              }
+            },
+            "description": "Dead-letter outbox deliveries"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Barrier not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List failed outbox deliveries"
+      }
+    },
+    "/v1/barriers/{id}/dlq/replay": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Barrier ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DLQReplayRequest"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DLQReplayResponse"
+                }
+              }
+            },
+            "description": "Deliveries re-queued"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Barrier not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Replay failed outbox deliveries"
+      }
+    },
+    "/v1/barriers/{id}/stats": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Barrier ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/BarrierStatsResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SharedBarrierStatsResponse"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Barrier statistics"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareAuthError"
+                }
+              }
+            },
+            "description": "Unauthorized or expired share token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Share token does not grant access to this barrier"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Barrier not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareAuthError"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "shareTokenAuth": []
+          }
+        ],
+        "summary": "Barrier open/matched/discrepancy/timeout counters"
+      }
+    },
+    "/v1/barriers/{id}/status": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Barrier ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Raw correlation key (normalized and HMAC-hashed before lookup)",
+            "in": "query",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/CorrelationStatus"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SharedCorrelationStatus"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Correlation metadata status",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing query key",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareAuthError"
+                }
+              }
+            },
+            "description": "Unauthorized or expired share token",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Share token does not grant access to this barrier",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Barrier or correlation not found",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid correlation key",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareAuthError"
+                }
+              }
+            },
+            "description": "Rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "shareTokenAuth": []
+          }
+        ],
+        "summary": "Metadata-only correlation status by raw key (HMAC lookup, zero payload cleartext)"
+      }
+    },
+    "/v1/billing/checkout": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingCheckoutRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/URLResponse"
+                }
+              }
+            },
+            "description": "Stripe Checkout URL"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid plan or email"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupClosedError"
+                }
+              }
+            },
+            "description": "Paid checkouts closed"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Existing paid customer must authenticate"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many checkout attempts"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Stripe upstream error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Billing checkout not configured"
+          }
+        },
+        "summary": "Create a Stripe Checkout Session for Pro, Scale, or the 4-service Webhook Pipeline Bundle"
+      }
+    },
+    "/v1/billing/portal": {
+      "post": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/URLResponse"
+                }
+              }
+            },
+            "description": "Stripe Customer Portal URL"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "No Stripe customer linked"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Stripe upstream error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Billing portal not configured"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create a Stripe Customer Portal Session"
+      }
+    },
+    "/v1/eval": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimReport"
+                }
+              }
+            },
+            "description": "Simulation report"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid barrier or timeline spec"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit reached"
+          }
+        },
+        "summary": "Stateless virtual-clock timeline simulator"
+      }
+    },
+    "/v1/in/{barrier_id}": {
+      "post": {
+        "parameters": [
+          {
+            "description": "JoinHook barrier ID",
+            "in": "path",
+            "name": "barrier_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestSlotResult"
+                }
+              }
+            },
+            "description": "Deduplicated retry or late arrival"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestSlotResult"
+                }
+              }
+            },
+            "description": "Slot accepted or quorum emitted"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON payload"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Inbound signature or token failed"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Monthly spend cap or downgraded plan limit reached"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Barrier or slot not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Slot conflict or max_items reached"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Payload exceeds plan limit"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Slot match, key extraction, or rule evaluation failed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Ingest rate limit or Sandbox monthly cap reached"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Barrier disabled"
+          },
+          "508": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Webhook hop limit exceeded or self-cycle loop detected"
+          }
+        },
+        "security": [
+          {
+            "inboundAuth": []
+          },
+          {}
+        ],
+        "summary": "Multiplexed slot ingest via X-Hook-Slot or match predicates"
+      }
+    },
+    "/v1/in/{barrier_id}/{slot}": {
+      "post": {
+        "parameters": [
+          {
+            "description": "JoinHook barrier ID",
+            "in": "path",
+            "name": "barrier_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Target slot name",
+            "in": "path",
+            "name": "slot",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestSlotResult"
+                }
+              }
+            },
+            "description": "Deduplicated retry or late arrival"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestSlotResult"
+                }
+              }
+            },
+            "description": "Slot accepted or quorum emitted"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON payload"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Inbound signature or token failed"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Monthly spend cap or downgraded plan limit reached"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Barrier or slot not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Slot conflict or max_items reached"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Payload exceeds plan limit"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Slot match, key extraction, or rule evaluation failed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Ingest rate limit or Sandbox monthly cap reached"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Barrier disabled"
+          },
+          "508": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Webhook hop limit exceeded or self-cycle loop detected"
+          }
+        },
+        "security": [
+          {
+            "inboundAuth": []
+          },
+          {}
+        ],
+        "summary": "Direct zero-glue per-slot ingest"
+      }
+    },
+    "/v1/playground/evaluate": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimReport"
+                }
+              }
+            },
+            "description": "Simulation report"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid barrier or timeline spec"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit reached"
+          }
+        },
+        "summary": "Stateless virtual-clock timeline simulator"
+      }
+    },
+    "/v1/receipts/issue": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptIssueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            },
+            "description": "Signed Ed25519 receipt",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit reached",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Issue a signed Ed25519 proof-of-receipt certificate"
+      }
+    },
+    "/v1/receipts/verify": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptVerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptVerifyResult"
+                }
+              }
+            },
+            "description": "Verification result",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit reached",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Verify an Ed25519 proof-of-receipt certificate and optional SHA-256 digest"
+      }
+    },
+    "/v1/shares": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareLinkListResponse"
+                }
+              }
+            },
+            "description": "Share links",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List read-only share links"
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareLinkCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareLink"
+                }
+              }
+            },
+            "description": "Created share link",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Barrier not found",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create a time-limited read-only share link"
+      }
+    },
+    "/v1/shares/{id}": {
+      "delete": {
+        "parameters": [
+          {
+            "description": "Share link ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareRevokedResponse"
+                }
+              }
+            },
+            "description": "Share link revoked",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Share link not found",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Revoke a read-only share link"
+      }
+    },
+    "/v1/signup": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupCreatedResponse"
+                }
+              }
+            },
+            "description": "Sandbox tenant provisioned (dev mode)"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupAcceptedResponse"
+                }
+              }
+            },
+            "description": "Signup request accepted (live email mode)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid email or JSON"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupClosedError"
+                }
+              }
+            },
+            "description": "Signups closed"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Account already exists (dev mode)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too many signup attempts"
+          }
+        },
+        "summary": "Provision a Sandbox API key"
+      }
+    },
+    "/v1/stripe/webhook": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StripeWebhookResponse"
+                }
+              }
+            },
+            "description": "Webhook processed"
+          },
+          "400": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Invalid signature or payload"
+          }
+        },
+        "summary": "Receive signed Stripe billing webhooks"
+      }
+    },
+    "/v1/tolerance/evaluate": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ToleranceEvaluateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToleranceReport"
+                }
+              }
+            },
+            "description": "Tolerance evaluation report"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid tolerance rules"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit reached"
+          }
+        },
+        "summary": "Stateless exact *big.Rat tolerance-band dry-run evaluator"
+      }
+    }
+  },
+  "servers": [
+    {
+      "description": "JoinHook API",
+      "url": "https://api.joinhook.dev"
+    }
+  ]
+}
