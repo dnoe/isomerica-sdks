@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -226,8 +227,8 @@ def server_url(spec: dict, slug: str) -> str:
     return default_api_url(slug)
 
 
-def write_ts_package(slug: str, title: str, sig_hdr: str, desc: str, base_url: str, version: str, ops: list[dict]) -> None:
-    pkg_dir = ROOT / "typescript" / "packages" / slug
+def write_ts_package(slug: str, title: str, sig_hdr: str, desc: str, base_url: str, version: str, ops: list[dict], out_root: Path = ROOT) -> None:
+    pkg_dir = out_root / "typescript" / "packages" / slug
     (pkg_dir / "src").mkdir(parents=True, exist_ok=True)
     (pkg_dir / "dist").mkdir(parents=True, exist_ok=True)
 
@@ -974,8 +975,8 @@ const health = await client.request("GET", "/healthz");
     (pkg_dir / "README.md").write_text(readme, encoding="utf-8")
 
 
-def write_python_package(slug: str, title: str, sig_hdr: str, desc: str, base_url: str, version: str, ops: list[dict]) -> None:
-    pkg_dir = ROOT / "python" / "packages" / f"isomerica-{slug}"
+def write_python_package(slug: str, title: str, sig_hdr: str, desc: str, base_url: str, version: str, ops: list[dict], out_root: Path = ROOT) -> None:
+    pkg_dir = out_root / "python" / "packages" / f"isomerica-{slug}"
     mod_name = f"isomerica_{slug}"
     mod_dir = pkg_dir / "src" / mod_name
     mod_dir.mkdir(parents=True, exist_ok=True)
@@ -1269,8 +1270,8 @@ client = {title}Client(api_key="YOUR_API_KEY")
     (pkg_dir / "README.md").write_text(readme, encoding="utf-8")
 
 
-def write_make_blueprint(slug: str, title: str, base_url: str, ops: list[dict]) -> None:
-    make_dir = ROOT / "connectors" / "make"
+def write_make_blueprint(slug: str, title: str, base_url: str, ops: list[dict], out_root: Path = ROOT) -> None:
+    make_dir = out_root / "connectors" / "make"
     make_dir.mkdir(parents=True, exist_ok=True)
     if slug in PRIMARY_MAKE_ENDPOINTS:
         primary_method, primary_path = PRIMARY_MAKE_ENDPOINTS[slug]
@@ -1323,8 +1324,8 @@ def write_make_blueprint(slug: str, title: str, base_url: str, ops: list[dict]) 
     (make_dir / f"{slug}-blueprint.json").write_text(json.dumps(bp, indent=2) + "\n", encoding="utf-8")
 
 
-def write_pipeline_make_blueprint() -> None:
-    make_dir = ROOT / "connectors" / "make"
+def write_pipeline_make_blueprint(out_root: Path = ROOT) -> None:
+    make_dir = out_root / "connectors" / "make"
     make_dir.mkdir(parents=True, exist_ok=True)
     stages = [
         (1, "SieveHook Verify & Dedup", "https://api.sievehook.dev/v1/in/{{SIEVEHOOK_ROUTE_ID}}"),
@@ -1366,8 +1367,8 @@ def write_pipeline_make_blueprint() -> None:
     (make_dir / "00-webhook-pipeline-blueprint.json").write_text(json.dumps(bp, indent=2) + "\n", encoding="utf-8")
 
 
-def write_zapier_app(slug: str, title: str, base_url: str, version: str, ops: list[dict]) -> None:
-    zdir = ROOT / "connectors" / "zapier" / slug
+def write_zapier_app(slug: str, title: str, base_url: str, version: str, ops: list[dict], out_root: Path = ROOT) -> None:
+    zdir = out_root / "connectors" / "zapier" / slug
     creates_dir = zdir / "creates"
     (zdir / "triggers").mkdir(parents=True, exist_ok=True)
     creates_dir.mkdir(parents=True, exist_ok=True)
@@ -1507,31 +1508,76 @@ module.exports = {{
     )
 
 
-def main() -> int:
-    specs_dir = ROOT / "specs"
+def _collect_generated_files(base: Path) -> set[str]:
+    rels: set[str] = set()
+    for top in ("specs", "python", "typescript", "connectors"):
+        tdir = base / top
+        if not tdir.exists():
+            continue
+        for p in tdir.rglob("*"):
+            if p.is_file() and "__pycache__" not in p.parts:
+                rels.add(p.relative_to(base).as_posix())
+    return rels
+
+
+def generate_all(out_root: Path, use_cached: bool, specs_source: Path) -> tuple[int, int]:
+    specs_dir = out_root / "specs"
     specs_dir.mkdir(parents=True, exist_ok=True)
-    use_cached = "--offline" in sys.argv
     total_ops = 0
 
     for slug, title, sig_hdr, desc in SERVICES:
-        spec_path = specs_dir / f"{slug}.openapi.json"
-        if use_cached and spec_path.exists():
-            spec = normalize_spec_servers(slug, json.loads(spec_path.read_text(encoding="utf-8")))
+        src_spec_path = specs_source / f"{slug}.openapi.json"
+        dst_spec_path = specs_dir / f"{slug}.openapi.json"
+        if use_cached and src_spec_path.exists():
+            spec = normalize_spec_servers(slug, json.loads(src_spec_path.read_text(encoding="utf-8")))
         else:
             spec = fetch_spec(slug)
-            spec_path.write_text(json.dumps(spec, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        dst_spec_path.write_text(json.dumps(spec, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         version = str((spec.get("info") or {}).get("version") or "0.1.0")
         base_url = server_url(spec, slug)
         ops = extract_ops(spec)
         total_ops += len(ops)
-        write_ts_package(slug, title, sig_hdr, desc, base_url, version, ops)
-        write_python_package(slug, title, sig_hdr, desc, base_url, version, ops)
-        write_make_blueprint(slug, title, base_url, ops)
-        write_zapier_app(slug, title, base_url, version, ops)
-        print(f"generated {slug}: {len(ops)} ops ({base_url})")
+        write_ts_package(slug, title, sig_hdr, desc, base_url, version, ops, out_root=out_root)
+        write_python_package(slug, title, sig_hdr, desc, base_url, version, ops, out_root=out_root)
+        write_make_blueprint(slug, title, base_url, ops, out_root=out_root)
+        write_zapier_app(slug, title, base_url, version, ops, out_root=out_root)
+        if out_root == ROOT:
+            print(f"generated {slug}: {len(ops)} ops ({base_url})")
 
-    write_pipeline_make_blueprint()
-    print(f"DONE: {len(SERVICES)} services, {total_ops} total operations, 16 Make blueprints, 15 Zapier apps")
+    write_pipeline_make_blueprint(out_root=out_root)
+    return len(SERVICES), total_ops
+
+
+def main() -> int:
+    use_cached = "--offline" in sys.argv
+    check_only = "--check" in sys.argv
+    if check_only:
+        with tempfile.TemporaryDirectory(prefix="isomerica-sdks-check-") as td:
+            tmp_root = Path(td)
+            n_svcs, total_ops = generate_all(tmp_root, use_cached=use_cached, specs_source=ROOT / "specs")
+            expected = _collect_generated_files(tmp_root)
+            actual = _collect_generated_files(ROOT)
+            missing = sorted(expected - actual)
+            extra = sorted(actual - expected)
+            changed = sorted(
+                rel
+                for rel in (expected & actual)
+                if (tmp_root / rel).read_bytes() != (ROOT / rel).read_bytes()
+            )
+            if missing or extra or changed:
+                print("DRIFT DETECTED in generated SDK/connector artifacts:", file=sys.stderr)
+                for r in missing:
+                    print(f"  MISSING: {r}", file=sys.stderr)
+                for r in extra:
+                    print(f"  EXTRA:   {r}", file=sys.stderr)
+                for r in changed:
+                    print(f"  CHANGED: {r}", file=sys.stderr)
+                return 1
+            print(f"CHECK OK: {n_svcs} services, {total_ops} ops match committed artifacts byte-for-byte")
+            return 0
+
+    n_svcs, total_ops = generate_all(ROOT, use_cached=use_cached, specs_source=ROOT / "specs")
+    print(f"DONE: {n_svcs} services, {total_ops} total operations, 16 Make blueprints, 15 Zapier apps")
     return 0
 
 
