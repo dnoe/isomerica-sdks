@@ -25,7 +25,7 @@
         "useNewZLibDeCompress": true
       },
       "mapper": {
-        "url": "https://api.maphook.dev/v1/account/spend-controls",
+        "url": "https://api.maphook.dev/v1/in/{{MAPHOOK_ROUTE_ID}}",
         "method": "post",
         "headers": [
           {

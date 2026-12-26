@@ -13,5 +13,5 @@ module.exports = {
     url: "https://api.as2hook.dev/v1/usage",
     headers: { Authorization: "Bearer {{bundle.authData.apiKey}}" },
   },
-  connectionLabel: "AS2Hook ({{bundle.authData.apiKey}})",
+  connectionLabel: "AS2Hook ({{bundle.inputData.plan}})",
 };

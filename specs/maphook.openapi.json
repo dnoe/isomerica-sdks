@@ -8834,6 +8834,19 @@
         "summary": "Receive and verify signed Stripe subscription and checkout webhook events"
       }
     },
+    "/v1/suite/status": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Suite auth status"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "summary": "Inspect authenticated tenant and unified iso_suite_* bundle status"
+      }
+    },
     "/v1/templates": {
       "get": {
         "responses": {

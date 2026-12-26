@@ -1,6 +1,7 @@
 export const DEFAULT_BASE_URL: string;
+export const DEFAULT_MAX_RESPONSE_BYTES: number;
 export const SIGNATURE_HEADERS: readonly string[];
-export interface ClientOptions { apiKey?: string; baseUrl?: string; timeoutMs?: number; fetchImpl?: typeof fetch; }
+export interface ClientOptions { apiKey?: string; baseUrl?: string; timeoutMs?: number; maxResponseBytes?: number; fetchImpl?: typeof fetch; }
 export interface RequestOptions { query?: Record<string, string | number | boolean | undefined>; body?: unknown; headers?: Record<string, string>; raw?: boolean; }
 export interface VerifyOptions { rawBody: string | Uint8Array; headers: Record<string, string | undefined>; secret: string; toleranceSec?: number; nowUnix?: number; }
 export class IsomericaAPIError extends Error { readonly status: number; readonly body: unknown; constructor(status: number, message: string, body: unknown); }
@@ -13,6 +14,14 @@ export class OcppHookClient {
   getHealthz(options?: RequestOptions): Promise<any>;
   /** Issue free 2-charger sandbox API key */
   createSandboxKeyAuthAlias(options?: RequestOptions): Promise<any>;
+  /** Get tenant Stripe EV session billing bridge tariff config (redacted) */
+  getBillingBridge(options?: RequestOptions): Promise<any>;
+  /** Configure tenant Stripe EV session billing bridge rates and encrypted Stripe key (paid plans) */
+  putBillingBridge(options?: RequestOptions): Promise<any>;
+  /** Delete tenant Stripe EV session billing bridge config */
+  deleteBillingBridge(options?: RequestOptions): Promise<any>;
+  /** Rate an EV charging session (Wh/OCMF/frame) and optionally dispatch to Stripe (paid plans) */
+  chargeEvsession(options?: RequestOptions): Promise<any>;
   /** Create Stripe Checkout Session for starter, network, or scale */
   createBillingCheckout(options?: RequestOptions): Promise<any>;
   /** Create customer-scoped Stripe Billing Portal session */
@@ -21,20 +30,30 @@ export class OcppHookClient {
   listChargers(options?: RequestOptions): Promise<any>;
   /** Provision Charge Point ID and Basic Auth credentials */
   createCharger(options?: RequestOptions): Promise<any>;
+  /** List live WebSocket ONLINE/OFFLINE presence for all tenant chargers */
+  listChargerStatuses(options?: RequestOptions): Promise<any>;
   /** Rotate charger Basic Auth password or metadata */
   updateCharger(pathParams: { cpId: string }, options?: RequestOptions): Promise<any>;
   /** Delete registered Charge Point ID */
   deleteCharger(pathParams: { cpId: string }, options?: RequestOptions): Promise<any>;
   /** Send serialized unified or raw downlink OCPP CALL */
   sendChargerCall(pathParams: { cpId: string }, options?: RequestOptions): Promise<any>;
+  /** Get vendor provisioning steps, QR matrix, and live WebSocket status for one charger */
+  getChargerSetup(pathParams: { cpId: string }, options?: RequestOptions): Promise<any>;
   /** Live volatile-RAM charger WebSocket status */
   getChargerStatus(pathParams: { cpId: string }, options?: RequestOptions): Promise<any>;
+  /** Simulate exact int64 EV charging session billing and Stripe PaymentIntent/MeterEvent payload */
+  demoBillingSimulate(options?: RequestOptions): Promise<any>;
   /** Unauthenticated virtual charger / RPC inspector endpoint */
   demoInspect(options?: RequestOptions): Promise<any>;
   /** Unauthenticated Eichrecht OCMF signature & energy delta verifier (20 req/min) */
   demoVerifyOcmf(options?: RequestOptions): Promise<any>;
+  /** Sign an ISO 15118 Plug & Charge CSR with an ephemeral sandbox V2G Sub-CA */
+  demoPnCsign(options?: RequestOptions): Promise<any>;
   /** Calculate monthly bill breakdown for a plan and charger count */
   demoPricing(options?: RequestOptions): Promise<any>;
+  /** Generate vendor-specific OCPP WebSocket provisioning instructions and QR code matrix */
+  demoSetupWizard(options?: RequestOptions): Promise<any>;
   /** Sync up to 50,000 SHA-256(idTag) tokens for edge Authorize fallback */
   syncIdtags(options?: RequestOptions): Promise<any>;
   /** Delete pre-hashed idTag token */
@@ -57,6 +76,8 @@ export class OcppHookClient {
   verifyOcmf(options?: RequestOptions): Promise<any>;
   /** Emit OCPI 2.2.1 Location, Session, or CDR object from exact integer EVSE units */
   emitOcpi(options?: RequestOptions): Promise<any>;
+  /** Sign an ISO 15118 Plug & Charge CSR and optionally push CertificateSigned to a live charger (paid plans) */
+  signPnCcsr(options?: RequestOptions): Promise<any>;
   /** List webhook routes */
   listRoutes(options?: RequestOptions): Promise<any>;
   /** Create HMAC-SHA256 webhook and Authorize callout route */

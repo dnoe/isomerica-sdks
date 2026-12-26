@@ -2,7 +2,25 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 export const DEFAULT_BASE_URL = "https://api.cargohook.dev";
+export const DEFAULT_MAX_RESPONSE_BYTES = 50 * 1024 * 1024;
 export const SIGNATURE_HEADERS = ["x-cargohook-signature", "x-hook-signature", "x-webhook-signature"];
+
+const STRICT_INT_TS = /^[1-9][0-9]*$/;
+const HEX64 = /^[0-9a-f]{64}$/;
+const CTRL_RE = /[\x00-\x1f\x7f]/;
+const BINARY_CT_PREFIXES = [
+  "application/pdf",
+  "application/zstd",
+  "application/octet-stream",
+  "application/zip",
+  "application/gzip",
+  "application/x-tar",
+  "application/x-zstd",
+  "application/x-gzip",
+  "image/",
+  "audio/",
+  "video/",
+];
 
 export class IsomericaAPIError extends Error {
   constructor(status, message, body) {
@@ -14,102 +32,225 @@ export class IsomericaAPIError extends Error {
 }
 
 function normalizeHeaders(h) {
-  const out = {};
+  const out = Object.create(null);
   for (const [k, v] of Object.entries(h || {})) {
     if (typeof v === "string") out[k.toLowerCase()] = v.trim();
   }
   return out;
 }
 
-function parseSignatureHeader(raw, fallbackTs) {
-  if (!raw) return null;
+function parseSignatureCandidates(raw, fallbackTs) {
+  if (!raw) return [];
   if (raw.includes("t=") && raw.includes("v1=")) {
-    const parts = {};
+    let ts = "";
+    const v1List = [];
     for (const seg of raw.split(",")) {
-      const [k, v] = seg.split("=", 2);
-      if (k && v) parts[k.trim()] = v.trim();
+      const eq = seg.indexOf("=");
+      if (eq <= 0) continue;
+      const k = seg.slice(0, eq).trim();
+      const v = seg.slice(eq + 1).trim();
+      if (k === "t" && !ts) {
+        ts = v;
+      } else if (k === "v1" && v) {
+        const low = v.toLowerCase();
+        if (HEX64.test(low)) v1List.push(low);
+      }
     }
-    if (parts.t && parts.v1) return { ts: parts.t, v1: parts.v1.toLowerCase() };
+    if (ts && STRICT_INT_TS.test(ts) && v1List.length > 0) {
+      return [{ ts, v1List }];
+    }
+    return [];
   }
   const sig = raw.replace(/^sha256=/i, "").trim().toLowerCase();
-  if (fallbackTs && /^[0-9a-f]{64}$/.test(sig)) return { ts: fallbackTs, v1: sig };
-  return null;
+  const fts = (fallbackTs ?? "").trim();
+  if (fts && STRICT_INT_TS.test(fts) && HEX64.test(sig)) {
+    return [{ ts: fts, v1List: [sig] }];
+  }
+  return [];
+}
+
+function collectCandidates(hdrs) {
+  const fallbackTs = hdrs["x-hook-timestamp"] || hdrs["x-webhook-timestamp"] || "";
+  const out = [];
+  for (const name of SIGNATURE_HEADERS) {
+    if (hdrs[name]) {
+      out.push(...parseSignatureCandidates(hdrs[name], fallbackTs));
+    }
+  }
+  return out;
 }
 
 function bytesFromBody(rawBody) {
   return typeof rawBody === "string" ? new TextEncoder().encode(rawBody) : rawBody;
 }
 
+function assertNonNegativeTolerance(toleranceSec) {
+  const tol = toleranceSec === undefined ? 300 : toleranceSec;
+  if (typeof tol !== "number" || !Number.isFinite(tol) || tol < 0) {
+    throw new RangeError("toleranceSec must be a finite number >= 0");
+  }
+  return tol;
+}
+
 export function verifyHookSignature(opts) {
+  const tol = assertNonNegativeTolerance(opts?.toleranceSec);
   if (!opts || !opts.secret) return false;
   const hdrs = normalizeHeaders(opts.headers);
-  let rawSig = "";
-  for (const name of SIGNATURE_HEADERS) {
-    if (hdrs[name]) { rawSig = hdrs[name]; break; }
-  }
-  const parsed = parseSignatureHeader(rawSig, hdrs["x-hook-timestamp"] || hdrs["x-webhook-timestamp"]);
-  if (!parsed) return false;
-  const tsNum = Number(parsed.ts);
-  if (!Number.isFinite(tsNum)) return false;
-  const tol = opts.toleranceSec ?? 300;
+  const candidates = collectCandidates(hdrs);
+  if (candidates.length === 0) return false;
   const now = opts.nowUnix ?? Math.floor(Date.now() / 1000);
-  if (tol > 0 && Math.abs(now - tsNum) > tol) return false;
   const body = bytesFromBody(opts.rawBody);
-  const mac = createHmac("sha256", opts.secret);
-  mac.update(parsed.ts + ".");
-  mac.update(body);
-  const expected = Buffer.from(mac.digest("hex"), "utf8");
-  const actual = Buffer.from(parsed.v1, "utf8");
-  if (expected.length !== actual.length) return false;
-  return timingSafeEqual(expected, actual);
+  let matched = false;
+  for (const cand of candidates) {
+    const tsNum = Number(cand.ts);
+    if (!Number.isSafeInteger(tsNum) || Math.abs(now - tsNum) > tol) continue;
+    const mac = createHmac("sha256", opts.secret);
+    mac.update(cand.ts + ".");
+    mac.update(body);
+    const expected = Buffer.from(mac.digest("hex"), "utf8");
+    for (const v1 of cand.v1List) {
+      const actual = Buffer.from(v1, "utf8");
+      if (expected.length === actual.length && timingSafeEqual(expected, actual)) {
+        matched = true;
+      }
+    }
+  }
+  return matched;
 }
 
 export async function verifyHookSignatureAsync(opts) {
+  const tol = assertNonNegativeTolerance(opts?.toleranceSec);
   if (!opts || !opts.secret) return false;
   const hdrs = normalizeHeaders(opts.headers);
-  let rawSig = "";
-  for (const name of SIGNATURE_HEADERS) {
-    if (hdrs[name]) { rawSig = hdrs[name]; break; }
-  }
-  const parsed = parseSignatureHeader(rawSig, hdrs["x-hook-timestamp"] || hdrs["x-webhook-timestamp"]);
-  if (!parsed) return false;
-  const tsNum = Number(parsed.ts);
-  if (!Number.isFinite(tsNum)) return false;
-  const tol = opts.toleranceSec ?? 300;
+  const candidates = collectCandidates(hdrs);
+  if (candidates.length === 0) return false;
   const now = opts.nowUnix ?? Math.floor(Date.now() / 1000);
-  if (tol > 0 && Math.abs(now - tsNum) > tol) return false;
   const enc = new TextEncoder();
   const body = bytesFromBody(opts.rawBody);
-  const prefix = enc.encode(parsed.ts + ".");
-  const msg = new Uint8Array(prefix.length + body.length);
-  msg.set(prefix, 0);
-  msg.set(body, prefix.length);
   const key = await crypto.subtle.importKey("raw", enc.encode(opts.secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const sigBuf = await crypto.subtle.sign("HMAC", key, msg);
-  const hex = Array.from(new Uint8Array(sigBuf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-  if (hex.length !== parsed.v1.length) return false;
-  let diff = 0;
-  for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ parsed.v1.charCodeAt(i);
-  return diff === 0;
+  let matched = false;
+  for (const cand of candidates) {
+    const tsNum = Number(cand.ts);
+    if (!Number.isSafeInteger(tsNum) || Math.abs(now - tsNum) > tol) continue;
+    const prefix = enc.encode(cand.ts + ".");
+    const msg = new Uint8Array(prefix.length + body.length);
+    msg.set(prefix, 0);
+    msg.set(body, prefix.length);
+    const sigBuf = await crypto.subtle.sign("HMAC", key, msg);
+    const hex = Array.from(new Uint8Array(sigBuf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    for (const v1 of cand.v1List) {
+      if (hex.length !== v1.length) continue;
+      let diff = 0;
+      for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ v1.charCodeAt(i);
+      if (diff === 0) matched = true;
+    }
+  }
+  return matched;
+}
+
+function encodePathSegment(value, name = "parameter") {
+  const s = String(value ?? "");
+  if (!s || s === "." || s === ".." || s.includes("/") || s.includes("\\") || s.includes("?") || s.includes("#") || CTRL_RE.test(s)) {
+    throw new TypeError(`invalid path segment for ${name}`);
+  }
+  return encodeURIComponent(s);
+}
+
+function isBinaryContentType(ct) {
+  const low = ct.split(";", 1)[0].trim().toLowerCase();
+  return BINARY_CT_PREFIXES.some((p) => low === p || (p.endsWith("/") && low.startsWith(p)));
+}
+
+async function readBytesBounded(res, maxBytes) {
+  const clHeader = res.headers.get("content-length");
+  if (clHeader) {
+    const cl = Number(clHeader);
+    if (Number.isFinite(cl) && cl > maxBytes) {
+      throw new Error(`response exceeds maxResponseBytes (${maxBytes})`);
+    }
+  }
+  if (res.body && typeof res.body.getReader === "function") {
+    const reader = res.body.getReader();
+    const chunks = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) {
+          total += value.byteLength;
+          if (total > maxBytes) {
+            await reader.cancel().catch(() => {});
+            throw new Error(`response exceeds maxResponseBytes (${maxBytes})`);
+          }
+          chunks.push(value);
+        }
+      }
+    } finally {
+      reader.releaseLock?.();
+    }
+    const out = new Uint8Array(total);
+    let offset = 0;
+    for (const c of chunks) {
+      out.set(c, offset);
+      offset += c.byteLength;
+    }
+    return out;
+  }
+  const buf = new Uint8Array(await res.arrayBuffer());
+  if (buf.byteLength > maxBytes) {
+    throw new Error(`response exceeds maxResponseBytes (${maxBytes})`);
+  }
+  return buf;
 }
 
 export class CargoHookClient {
   constructor(opts = {}) {
-    this.apiKey = opts.apiKey ?? "";
-    this.baseUrl = (opts.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
+    const apiKey = opts.apiKey ?? "";
+    if (/[\r\n\x00]/.test(apiKey)) {
+      throw new TypeError("apiKey must not contain CR, LF, or NUL characters");
+    }
+    this.apiKey = apiKey;
+    const rawBase = (opts.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
+    const parsedBase = new URL(rawBase);
+    if (parsedBase.protocol !== "https:" && parsedBase.protocol !== "http:") {
+      throw new TypeError("baseUrl must use http:// or https://");
+    }
+    if (parsedBase.username || parsedBase.password || parsedBase.search || parsedBase.hash) {
+      throw new TypeError("baseUrl must not include userinfo, query, or fragment");
+    }
+    this.baseUrl = rawBase;
+    this.baseOrigin = parsedBase.origin;
     this.timeoutMs = opts.timeoutMs ?? 30000;
+    const maxBytes = opts.maxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES;
+    if (!Number.isFinite(maxBytes) || maxBytes <= 0) {
+      throw new RangeError("maxResponseBytes must be > 0");
+    }
+    this.maxResponseBytes = Math.floor(maxBytes);
     this.fetchImpl = opts.fetchImpl ?? globalThis.fetch;
   }
 
   async request(method, path, options = {}) {
+    if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//") || path.includes("\\") || CTRL_RE.test(path)) {
+      throw new TypeError("path must be a relative path starting with a single '/'");
+    }
     const url = new URL(this.baseUrl + path);
+    if (url.origin !== this.baseOrigin || url.username || url.password) {
+      throw new TypeError("resolved URL origin does not match baseUrl");
+    }
     if (options.query) {
       for (const [k, v] of Object.entries(options.query)) {
         if (v !== undefined) url.searchParams.set(k, String(v));
       }
     }
-    const headers = { ...(options.headers ?? {}) };
-    if (this.apiKey && !headers["Authorization"]) {
+    const headers = Object.create(null);
+    if (options.headers) {
+      for (const [k, v] of Object.entries(options.headers)) {
+        if (typeof v === "string") headers[k] = v;
+      }
+    }
+    const hasAuth = Object.keys(headers).some((k) => k.toLowerCase() === "authorization");
+    if (this.apiKey && !hasAuth) {
       headers["Authorization"] = `Bearer ${this.apiKey}`;
     }
     let body;
@@ -117,7 +258,8 @@ export class CargoHookClient {
       if (typeof options.body === "string" || options.body instanceof Uint8Array) {
         body = options.body;
       } else {
-        headers["Content-Type"] = headers["Content-Type"] ?? "application/json";
+        const hasCT = Object.keys(headers).some((k) => k.toLowerCase() === "content-type");
+        if (!hasCT) headers["Content-Type"] = "application/json";
         body = JSON.stringify(options.body);
       }
     }
@@ -125,191 +267,227 @@ export class CargoHookClient {
       method,
       headers,
       body,
+      redirect: "error",
       signal: AbortSignal.timeout(this.timeoutMs),
     });
-    const ct = res.headers.get("content-type") ?? "";
-    const data = options.raw
-      ? await res.text()
-      : ct.includes("application/json")
-        ? await res.json().catch(() => null)
-        : await res.text();
-    if (!res.ok) {
-      const msg = (data && typeof data === "object" && "error" in data && String(data.error)) || `HTTP ${res.status}`;
-      throw new IsomericaAPIError(res.status, msg, data);
+    if (res.status >= 300 && res.status < 400) {
+      throw new IsomericaAPIError(res.status, `HTTP ${res.status} redirect rejected`, null);
     }
-    return data;
+    const ct = res.headers.get("content-type") ?? "";
+    const rawBytes = await readBytesBounded(res, this.maxResponseBytes);
+    if (!res.ok) {
+      const text = new TextDecoder("utf-8").decode(rawBytes);
+      let parsed = text;
+      if (ct.toLowerCase().includes("application/json")) {
+        try { parsed = JSON.parse(text); } catch { parsed = text; }
+      }
+      const msg = (parsed && typeof parsed === "object" && "error" in parsed && String(parsed.error)) || `HTTP ${res.status}`;
+      throw new IsomericaAPIError(res.status, msg, parsed);
+    }
+    if (options.raw || isBinaryContentType(ct)) {
+      return rawBytes;
+    }
+    const text = new TextDecoder("utf-8").decode(rawBytes);
+    if (ct.toLowerCase().includes("application/json")) {
+      try { return JSON.parse(text); } catch { return null; }
+    }
+    return text;
   }
 
   /** Service health check */
   async getHealthz(options) {
-    return this.request("GET", '/healthz', options);
+    return this.request("GET", "/healthz", options);
+  }
+  /** Public read-only IATA ONE Record JSON-LD LogisticsObject dereference endpoint */
+  async getOneRecordLogisticsObjectsId(pathParams, options) {
+    return this.request("GET", `/one-record/logistics-objects/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Run EU ICS2 Release 3 and US ACAS CBP 7+1 pre-loading security readiness audit */
   async postV1Audit(options) {
-    return this.request("POST", '/v1/audit', options);
+    return this.request("POST", "/v1/audit", options);
   }
   /** 302 redirect to Stripe Checkout for ?plan=starter|production|scale&interval=monthly|annual */
   async getV1BillingCheckout(options) {
-    return this.request("GET", '/v1/billing/checkout', options);
+    return this.request("GET", "/v1/billing/checkout", options);
   }
   /** Create dynamic Stripe Checkout session for starter, production, or scale (monthly or annual) */
   async postV1BillingCheckout(options) {
-    return this.request("POST", '/v1/billing/checkout', options);
+    return this.request("POST", "/v1/billing/checkout", options);
   }
   /** Create customer-scoped Stripe Billing Portal session using Bearer API key */
   async postV1BillingPortal(options) {
-    return this.request("POST", '/v1/billing/portal', options);
+    return this.request("POST", "/v1/billing/portal", options);
   }
   /** Convert between Cargo-IMP, Cargo-XML (XFWB/XFHL/XFSU), ONE Record JSON-LD, and Domain JSON */
   async postV1Convert(options) {
-    return this.request("POST", '/v1/convert', options);
+    return this.request("POST", "/v1/convert", options);
   }
   /** Public IATA AWB Mod-7 check-digit validator */
   async postV1DemoAwb(options) {
-    return this.request("POST", '/v1/demo/awb', options);
+    return this.request("POST", "/v1/demo/awb", options);
   }
   /** Public Cargo-IMP / Type B sandbox inspector (32 KiB max) */
   async postV1DemoInspect(options) {
-    return this.request("POST", '/v1/demo/inspect', options);
+    return this.request("POST", "/v1/demo/inspect", options);
   }
   /** Public monthly CargoHook vs legacy VAN pricing calculator */
   async postV1DemoPricing(options) {
-    return this.request("POST", '/v1/demo/pricing', options);
+    return this.request("POST", "/v1/demo/pricing", options);
+  }
+  /** Stitch demo presets or mixed Cargo-IMP/Cargo-XML payloads into AWB timelines (unauthenticated demo) */
+  async postV1DemoTimelineStitch(options) {
+    return this.request("POST", "/v1/demo/timeline/stitch", options);
   }
   /** Generate 69-char wrapped Cargo-IMP from Canonical JSON */
   async postV1Generate(options) {
-    return this.request("POST", '/v1/generate', options);
+    return this.request("POST", "/v1/generate", options);
   }
   /** List tenant-hosted read-only IATA ONE Record JSON-LD objects (paid plans) */
   async getV1OneRecordObjects(options) {
-    return this.request("GET", '/v1/one-record/objects', options);
+    return this.request("GET", "/v1/one-record/objects", options);
   }
   /** Publish Cargo-IMP, Cargo-XML, or ONE Record JSON-LD to a hosted read-only /one-record/logistics-objects/{id} endpoint (paid plans) */
   async postV1OneRecordObjects(options) {
-    return this.request("POST", '/v1/one-record/objects', options);
+    return this.request("POST", "/v1/one-record/objects", options);
   }
   /** Inspect a tenant-hosted ONE Record object (paid plans) */
   async getV1OneRecordObjectsId(pathParams, options) {
-    return this.request("GET", `/v1/one-record/objects/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("GET", `/v1/one-record/objects/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Revoke and delete a hosted ONE Record object (paid plans) */
   async deleteV1OneRecordObjectsId(pathParams, options) {
-    return this.request("DELETE", `/v1/one-record/objects/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("DELETE", `/v1/one-record/objects/${encodePathSegment(pathParams.id, "id")}`, options);
   }
-  /** Parse Cargo-IMP (FWB, FHL, FSU, FFM, FFR, MVT, LDM, FNA, FMA) to Domain JSON */
+  /** Parse Cargo-IMP (FWB, FHL, FSU, FFM, FFR, MVT, LDM, FNA, FMA) or inbound Cargo-XML (XFWB, XFHL, XFZB, XFSU) to Domain JSON */
   async postV1Parse(options) {
-    return this.request("POST", '/v1/parse', options);
+    return this.request("POST", "/v1/parse", options);
   }
   /** List inbound SMTP-to-webhook routes */
   async getV1Routes(options) {
-    return this.request("GET", '/v1/routes', options);
+    return this.request("GET", "/v1/routes", options);
   }
   /** Create an @in.cargohook.dev SMTP-to-webhook route */
   async postV1Routes(options) {
-    return this.request("POST", '/v1/routes', options);
+    return this.request("POST", "/v1/routes", options);
   }
   /** Get an inbound SMTP-to-webhook route */
   async getV1RoutesId(pathParams, options) {
-    return this.request("GET", `/v1/routes/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("GET", `/v1/routes/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Update an inbound SMTP-to-webhook route */
   async patchV1RoutesId(pathParams, options) {
-    return this.request("PATCH", `/v1/routes/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("PATCH", `/v1/routes/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Delete an inbound SMTP-to-webhook route */
   async deleteV1RoutesId(pathParams, options) {
-    return this.request("DELETE", `/v1/routes/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("DELETE", `/v1/routes/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Send a signed test webhook delivery for an inbound route */
   async postV1RoutesIdTest(pathParams, options) {
-    return this.request("POST", `/v1/routes/${encodeURIComponent(String(pathParams.id))}/test`, options);
+    return this.request("POST", `/v1/routes/${encodePathSegment(pathParams.id, "id")}/test`, options);
   }
   /** Issue a free Sandbox API key (250 units/mo) */
   async postV1SandboxKey(options) {
-    return this.request("POST", '/v1/sandbox/key', options);
+    return this.request("POST", "/v1/sandbox/key", options);
   }
   /** List zero-disk sftp.cargohook.dev push-only SFTP inboxes */
   async getV1SftpInboxes(options) {
-    return this.request("GET", '/v1/sftp/inboxes', options);
+    return this.request("GET", "/v1/sftp/inboxes", options);
   }
   /** Create sftp.cargohook.dev push-only SFTP inbox (crg_<slug>, 10 MiB) */
   async postV1SftpInboxes(options) {
-    return this.request("POST", '/v1/sftp/inboxes', options);
+    return this.request("POST", "/v1/sftp/inboxes", options);
   }
   /** Get an SFTP inbox */
   async getV1SftpInboxesId(pathParams, options) {
-    return this.request("GET", `/v1/sftp/inboxes/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("GET", `/v1/sftp/inboxes/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Update an SFTP inbox */
   async patchV1SftpInboxesId(pathParams, options) {
-    return this.request("PATCH", `/v1/sftp/inboxes/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("PATCH", `/v1/sftp/inboxes/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Delete an SFTP inbox */
   async deleteV1SftpInboxesId(pathParams, options) {
-    return this.request("DELETE", `/v1/sftp/inboxes/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("DELETE", `/v1/sftp/inboxes/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Add an SSH public key to an SFTP inbox */
   async postV1SftpInboxesIdKeys(pathParams, options) {
-    return this.request("POST", `/v1/sftp/inboxes/${encodeURIComponent(String(pathParams.id))}/keys`, options);
+    return this.request("POST", `/v1/sftp/inboxes/${encodePathSegment(pathParams.id, "id")}/keys`, options);
   }
   /** Remove an SSH public key from an SFTP inbox */
   async deleteV1SftpInboxesIdKeysKeyId(pathParams, options) {
-    return this.request("DELETE", `/v1/sftp/inboxes/${encodeURIComponent(String(pathParams.id))}/keys/${encodeURIComponent(String(pathParams.keyId))}`, options);
+    return this.request("DELETE", `/v1/sftp/inboxes/${encodePathSegment(pathParams.id, "id")}/keys/${encodePathSegment(pathParams.keyId, "key_id")}`, options);
   }
   /** Rotate or enable SFTP inbox password */
   async postV1SftpInboxesIdRotatePassword(pathParams, options) {
-    return this.request("POST", `/v1/sftp/inboxes/${encodeURIComponent(String(pathParams.id))}/rotate-password`, options);
+    return this.request("POST", `/v1/sftp/inboxes/${encodePathSegment(pathParams.id, "id")}/rotate-password`, options);
   }
   /** List tenant Managed SFTP Pull sources and quotas */
   async getV1SftpPullSources(options) {
-    return this.request("GET", '/v1/sftp/pull-sources', options);
+    return this.request("GET", "/v1/sftp/pull-sources", options);
   }
   /** Create a Managed SFTP Pull source backed by Cloud KMS SSH keys */
   async postV1SftpPullSources(options) {
-    return this.request("POST", '/v1/sftp/pull-sources', options);
+    return this.request("POST", "/v1/sftp/pull-sources", options);
   }
   /** Probe and fetch SSH host-key fingerprints for Managed SFTP Pull pinning */
   async postV1SftpPullSourcesProbeHostkey(options) {
-    return this.request("POST", '/v1/sftp/pull-sources/probe-hostkey', options);
+    return this.request("POST", "/v1/sftp/pull-sources/probe-hostkey", options);
   }
   /** Inspect Managed SFTP Pull source */
   async getV1SftpPullSourcesId(pathParams, options) {
-    return this.request("GET", `/v1/sftp/pull-sources/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("GET", `/v1/sftp/pull-sources/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Update mutable Managed SFTP Pull source settings */
   async patchV1SftpPullSourcesId(pathParams, options) {
-    return this.request("PATCH", `/v1/sftp/pull-sources/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("PATCH", `/v1/sftp/pull-sources/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Delete Managed SFTP Pull source */
   async deleteV1SftpPullSourcesId(pathParams, options) {
-    return this.request("DELETE", `/v1/sftp/pull-sources/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("DELETE", `/v1/sftp/pull-sources/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Pause Managed SFTP Pull source */
   async postV1SftpPullSourcesIdPause(pathParams, options) {
-    return this.request("POST", `/v1/sftp/pull-sources/${encodeURIComponent(String(pathParams.id))}/pause`, options);
+    return this.request("POST", `/v1/sftp/pull-sources/${encodePathSegment(pathParams.id, "id")}/pause`, options);
   }
   /** Trigger immediate poll on Managed SFTP Pull source */
   async postV1SftpPullSourcesIdPollNow(pathParams, options) {
-    return this.request("POST", `/v1/sftp/pull-sources/${encodeURIComponent(String(pathParams.id))}/poll-now`, options);
+    return this.request("POST", `/v1/sftp/pull-sources/${encodePathSegment(pathParams.id, "id")}/poll-now`, options);
   }
   /** Promote pending SSH key to active */
   async postV1SftpPullSourcesIdPromoteKey(pathParams, options) {
-    return this.request("POST", `/v1/sftp/pull-sources/${encodeURIComponent(String(pathParams.id))}/promote-key`, options);
+    return this.request("POST", `/v1/sftp/pull-sources/${encodePathSegment(pathParams.id, "id")}/promote-key`, options);
   }
   /** Generate pending SSH key version for zero-downtime rotation */
   async postV1SftpPullSourcesIdRotateKey(pathParams, options) {
-    return this.request("POST", `/v1/sftp/pull-sources/${encodeURIComponent(String(pathParams.id))}/rotate-key`, options);
+    return this.request("POST", `/v1/sftp/pull-sources/${encodePathSegment(pathParams.id, "id")}/rotate-key`, options);
+  }
+  /** List persisted stateful AWB timelines for the authenticated tenant */
+  async getV1Timelines(options) {
+    return this.request("GET", "/v1/timelines", options);
+  }
+  /** Stitch mixed Cargo-IMP and Cargo-XML messages into deduplicated AWB milestone timelines */
+  async postV1TimelinesStitch(options) {
+    return this.request("POST", "/v1/timelines/stitch", options);
+  }
+  /** Fetch a persisted stateful AWB milestone timeline */
+  async getV1TimelinesAwb(pathParams, options) {
+    return this.request("GET", `/v1/timelines/${encodePathSegment(pathParams.awb, "awb")}`, options);
+  }
+  /** Delete a persisted stateful AWB milestone timeline */
+  async deleteV1TimelinesAwb(pathParams, options) {
+    return this.request("DELETE", `/v1/timelines/${encodePathSegment(pathParams.awb, "awb")}`, options);
   }
   /** Get current billing period usage and spend cap */
   async getV1Usage(options) {
-    return this.request("GET", '/v1/usage', options);
+    return this.request("GET", "/v1/usage", options);
   }
   /** Set hard monthly spend cap in USD cents */
   async putV1UsageCap(options) {
-    return this.request("PUT", '/v1/usage/cap', options);
+    return this.request("PUT", "/v1/usage/cap", options);
   }
   /** Receive signed Stripe subscription & invoice lifecycle webhooks */
   async postV1WebhooksStripe(options) {
-    return this.request("POST", '/v1/webhooks/stripe', options);
+    return this.request("POST", "/v1/webhooks/stripe", options);
   }
 }

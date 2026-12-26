@@ -32,6 +32,111 @@
         ],
         "type": "object"
       },
+      "AWBTimeline": {
+        "properties": {
+          "airline_name": {
+            "type": "string"
+          },
+          "airline_prefix": {
+            "type": "string"
+          },
+          "awb": {
+            "type": "string"
+          },
+          "awb_valid": {
+            "type": "boolean"
+          },
+          "booked_pieces": {
+            "type": "integer"
+          },
+          "completed_stages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "current_phase": {
+            "type": "string"
+          },
+          "current_status": {
+            "type": "string"
+          },
+          "current_status_name": {
+            "type": "string"
+          },
+          "delivered_complete": {
+            "type": "boolean"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "has_discrepancy": {
+            "type": "boolean"
+          },
+          "message_count": {
+            "type": "integer"
+          },
+          "milestones": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineMilestone"
+            },
+            "type": "array"
+          },
+          "missing_stages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "origin": {
+            "type": "string"
+          },
+          "pieces_arrived": {
+            "type": "integer"
+          },
+          "pieces_delivered": {
+            "type": "integer"
+          },
+          "pieces_departed": {
+            "type": "integer"
+          },
+          "pieces_received": {
+            "type": "integer"
+          },
+          "pieces_short": {
+            "type": "integer"
+          },
+          "progress_pct": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "schema": {
+            "const": "cargohook.timeline/v1",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "awb",
+          "awb_valid",
+          "current_status",
+          "current_phase",
+          "progress_pct",
+          "delivered_complete",
+          "has_discrepancy",
+          "completed_stages",
+          "missing_stages",
+          "message_count",
+          "updated_at",
+          "milestones"
+        ],
+        "type": "object"
+      },
       "AckMessage": {
         "additionalProperties": false,
         "properties": {
@@ -482,6 +587,9 @@
       "DemoInspectResponse": {
         "additionalProperties": false,
         "properties": {
+          "cargo_imp": {
+            "type": "string"
+          },
           "cargo_xml": {
             "type": "string"
           },
@@ -1131,6 +1239,9 @@
           },
           "route_id": {
             "type": "string"
+          },
+          "stitch_timelines": {
+            "type": "boolean"
           },
           "tenant_id": {
             "type": "string"
@@ -1938,6 +2049,189 @@
         "required": [
           "status"
         ],
+        "type": "object"
+      },
+      "TimelineDeleteResponse": {
+        "properties": {
+          "awb": {
+            "type": "string"
+          },
+          "deleted": {
+            "const": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted",
+          "awb"
+        ],
+        "type": "object"
+      },
+      "TimelineListResponse": {
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "max_timelines": {
+            "type": "integer"
+          },
+          "timelines": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineSummary"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "timelines",
+          "count",
+          "max_timelines"
+        ],
+        "type": "object"
+      },
+      "TimelineMilestone": {
+        "properties": {
+          "destination": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          },
+          "discrepancy_code": {
+            "type": "string"
+          },
+          "discrepancy_name": {
+            "type": "string"
+          },
+          "event_key": {
+            "type": "string"
+          },
+          "flight": {
+            "type": "string"
+          },
+          "message_hash": {
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "origin": {
+            "type": "string"
+          },
+          "pieces": {
+            "type": "integer"
+          },
+          "sequence": {
+            "type": "integer"
+          },
+          "source_type": {
+            "type": "string"
+          },
+          "stage_order": {
+            "type": "integer"
+          },
+          "station": {
+            "type": "string"
+          },
+          "status_code": {
+            "type": "string"
+          },
+          "status_name": {
+            "type": "string"
+          },
+          "timestamp_raw": {
+            "type": "string"
+          },
+          "uld": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TimelineStitchResponse": {
+        "properties": {
+          "message_count": {
+            "type": "integer"
+          },
+          "persisted": {
+            "type": "boolean"
+          },
+          "preset": {
+            "type": "string"
+          },
+          "raw_messages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "schema": {
+            "const": "cargohook.timeline/v1",
+            "type": "string"
+          },
+          "timelines": {
+            "items": {
+              "$ref": "#/components/schemas/AWBTimeline"
+            },
+            "type": "array"
+          },
+          "xml_messages": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema",
+          "message_count",
+          "timelines"
+        ],
+        "type": "object"
+      },
+      "TimelineSummary": {
+        "properties": {
+          "awb": {
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "current_phase": {
+            "type": "string"
+          },
+          "current_status": {
+            "type": "string"
+          },
+          "delivered_complete": {
+            "type": "boolean"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "has_discrepancy": {
+            "type": "boolean"
+          },
+          "message_count": {
+            "type": "integer"
+          },
+          "origin": {
+            "type": "string"
+          },
+          "progress_pct": {
+            "type": "integer"
+          },
+          "tenant_id": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "TypeBHeader": {
@@ -3243,6 +3537,100 @@
         "summary": "Public monthly CargoHook vs legacy VAN pricing calculator"
       }
     },
+    "/v1/demo/timeline/stitch": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "messages": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "preset": {
+                    "enum": [
+                      "emirates-happy-path",
+                      "lufthansa-split-discrepancy",
+                      "cargoxml-xfwb-xfsu"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineStitchResponse"
+                }
+              }
+            },
+            "description": "Stitched AWB milestone timeline(s)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON or unknown preset"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demo payload exceeds 64 KiB"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid Cargo-IMP or Cargo-XML payload"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demo rate limit exceeded"
+          }
+        },
+        "security": [],
+        "summary": "Stitch demo presets or mixed Cargo-IMP/Cargo-XML payloads into AWB timelines (unauthenticated demo)"
+      }
+    },
     "/v1/generate": {
       "post": {
         "parameters": [
@@ -3915,6 +4303,11 @@
         ],
         "requestBody": {
           "content": {
+            "application/xml": {
+              "schema": {
+                "type": "string"
+              }
+            },
             "text/plain": {
               "schema": {
                 "type": "string"
@@ -4055,7 +4448,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Parse Cargo-IMP (FWB, FHL, FSU, FFM, FFR, MVT, LDM, FNA, FMA) to Domain JSON"
+        "summary": "Parse Cargo-IMP (FWB, FHL, FSU, FFM, FFR, MVT, LDM, FNA, FMA) or inbound Cargo-XML (XFWB, XFHL, XFZB, XFSU) to Domain JSON"
       }
     },
     "/v1/routes": {
@@ -4161,6 +4554,9 @@
                       "onerecord"
                     ],
                     "type": "string"
+                  },
+                  "stitch_timelines": {
+                    "type": "boolean"
                   },
                   "webhook_url": {
                     "format": "uri",
@@ -4508,6 +4904,9 @@
                       "onerecord"
                     ],
                     "type": "string"
+                  },
+                  "stitch_timelines": {
+                    "type": "boolean"
                   },
                   "webhook_url": {
                     "format": "uri",
@@ -6930,6 +7329,487 @@
           }
         ],
         "summary": "Generate pending SSH key version for zero-downtime rotation"
+      }
+    },
+    "/v1/timelines": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineListResponse"
+                }
+              }
+            },
+            "description": "Persisted AWB timeline summaries"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or revoked Bearer API key"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "API key scope or plan mismatch"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit or spend cap exceeded",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until rate limit resets (present on rate-limit 429)",
+                "required": false,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal server or storage error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Backing store unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List persisted stateful AWB timelines for the authenticated tenant"
+      }
+    },
+    "/v1/timelines/stitch": {
+      "post": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "persist",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Optional per-request hard monthly spend ceiling in USD (e.g. 25.00)",
+            "in": "header",
+            "name": "X-Spend-Cap-USD",
+            "required": false,
+            "schema": {
+              "pattern": "^[0-9]+(\\.[0-9]{1,2})?$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "messages": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "persist": {
+                    "type": "boolean"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineStitchResponse"
+                }
+              }
+            },
+            "description": "Stitched AWB timeline(s)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request payload"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or revoked Bearer API key"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Paid plan required for timeline persistence"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "API key scope or plan mismatch"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Maximum stored AWB timelines reached"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unparseable message or missing AWB"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit or spend cap exceeded",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until rate limit resets (present on rate-limit 429)",
+                "required": false,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal server or storage error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Backing store unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Stitch mixed Cargo-IMP and Cargo-XML messages into deduplicated AWB milestone timelines"
+      }
+    },
+    "/v1/timelines/{awb}": {
+      "delete": {
+        "parameters": [
+          {
+            "description": "IATA Air Waybill number (e.g. 176-12345675)",
+            "in": "path",
+            "name": "awb",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineDeleteResponse"
+                }
+              }
+            },
+            "description": "Deleted timeline confirmation"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid AWB format"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or revoked Bearer API key"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "API key scope or plan mismatch"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Timeline not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit or spend cap exceeded",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until rate limit resets (present on rate-limit 429)",
+                "required": false,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal server or storage error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Backing store unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete a persisted stateful AWB milestone timeline"
+      },
+      "get": {
+        "parameters": [
+          {
+            "description": "IATA Air Waybill number (e.g. 176-12345675)",
+            "in": "path",
+            "name": "awb",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AWBTimeline"
+                }
+              }
+            },
+            "description": "Full AWB milestone timeline"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid AWB format"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or revoked Bearer API key"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "API key scope or plan mismatch"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Timeline not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit or spend cap exceeded",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until rate limit resets (present on rate-limit 429)",
+                "required": false,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal server or storage error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Backing store unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Fetch a persisted stateful AWB milestone timeline"
       }
     },
     "/v1/usage": {

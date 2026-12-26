@@ -9,10 +9,10 @@ module.exports = {
     [webhookTrigger.key]: webhookTrigger,
   },
   creates: {
-    "post_v1_connectors_shopify_cart_return": require("./creates/post_v1_connectors_shopify_cart_return"),
-    "post_v1_connectors_shopify_draft_order": require("./creates/post_v1_connectors_shopify_draft_order"),
-    "post_v1_connectors_woocommerce_cart_return": require("./creates/post_v1_connectors_woocommerce_cart_return"),
-    "post_v1_connectors_woocommerce_order": require("./creates/post_v1_connectors_woocommerce_order"),
-    "post_v1_demo_buyer_harness_roundtrip": require("./creates/post_v1_demo_buyer_harness_roundtrip"),
+    "post_v1_parse": require("./creates/post_v1_parse"),
+    "post_v1_validate": require("./creates/post_v1_validate"),
+    "post_v1_generate": require("./creates/post_v1_generate"),
+    "post_v1_send": require("./creates/post_v1_send"),
+    "post_v1_routes": require("./creates/post_v1_routes"),
   },
 };

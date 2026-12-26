@@ -13,5 +13,5 @@ module.exports = {
     url: "https://api.cxmlhook.dev/v1/usage",
     headers: { Authorization: "Bearer {{bundle.authData.apiKey}}" },
   },
-  connectionLabel: "CxmlHook ({{bundle.authData.apiKey}})",
+  connectionLabel: "CxmlHook ({{bundle.inputData.plan}})",
 };

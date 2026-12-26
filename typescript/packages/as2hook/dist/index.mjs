@@ -2,7 +2,25 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 export const DEFAULT_BASE_URL = "https://api.as2hook.dev";
+export const DEFAULT_MAX_RESPONSE_BYTES = 50 * 1024 * 1024;
 export const SIGNATURE_HEADERS = ["x-as2hook-signature", "x-hook-signature", "x-webhook-signature"];
+
+const STRICT_INT_TS = /^[1-9][0-9]*$/;
+const HEX64 = /^[0-9a-f]{64}$/;
+const CTRL_RE = /[\x00-\x1f\x7f]/;
+const BINARY_CT_PREFIXES = [
+  "application/pdf",
+  "application/zstd",
+  "application/octet-stream",
+  "application/zip",
+  "application/gzip",
+  "application/x-tar",
+  "application/x-zstd",
+  "application/x-gzip",
+  "image/",
+  "audio/",
+  "video/",
+];
 
 export class IsomericaAPIError extends Error {
   constructor(status, message, body) {
@@ -14,102 +32,225 @@ export class IsomericaAPIError extends Error {
 }
 
 function normalizeHeaders(h) {
-  const out = {};
+  const out = Object.create(null);
   for (const [k, v] of Object.entries(h || {})) {
     if (typeof v === "string") out[k.toLowerCase()] = v.trim();
   }
   return out;
 }
 
-function parseSignatureHeader(raw, fallbackTs) {
-  if (!raw) return null;
+function parseSignatureCandidates(raw, fallbackTs) {
+  if (!raw) return [];
   if (raw.includes("t=") && raw.includes("v1=")) {
-    const parts = {};
+    let ts = "";
+    const v1List = [];
     for (const seg of raw.split(",")) {
-      const [k, v] = seg.split("=", 2);
-      if (k && v) parts[k.trim()] = v.trim();
+      const eq = seg.indexOf("=");
+      if (eq <= 0) continue;
+      const k = seg.slice(0, eq).trim();
+      const v = seg.slice(eq + 1).trim();
+      if (k === "t" && !ts) {
+        ts = v;
+      } else if (k === "v1" && v) {
+        const low = v.toLowerCase();
+        if (HEX64.test(low)) v1List.push(low);
+      }
     }
-    if (parts.t && parts.v1) return { ts: parts.t, v1: parts.v1.toLowerCase() };
+    if (ts && STRICT_INT_TS.test(ts) && v1List.length > 0) {
+      return [{ ts, v1List }];
+    }
+    return [];
   }
   const sig = raw.replace(/^sha256=/i, "").trim().toLowerCase();
-  if (fallbackTs && /^[0-9a-f]{64}$/.test(sig)) return { ts: fallbackTs, v1: sig };
-  return null;
+  const fts = (fallbackTs ?? "").trim();
+  if (fts && STRICT_INT_TS.test(fts) && HEX64.test(sig)) {
+    return [{ ts: fts, v1List: [sig] }];
+  }
+  return [];
+}
+
+function collectCandidates(hdrs) {
+  const fallbackTs = hdrs["x-hook-timestamp"] || hdrs["x-webhook-timestamp"] || "";
+  const out = [];
+  for (const name of SIGNATURE_HEADERS) {
+    if (hdrs[name]) {
+      out.push(...parseSignatureCandidates(hdrs[name], fallbackTs));
+    }
+  }
+  return out;
 }
 
 function bytesFromBody(rawBody) {
   return typeof rawBody === "string" ? new TextEncoder().encode(rawBody) : rawBody;
 }
 
+function assertNonNegativeTolerance(toleranceSec) {
+  const tol = toleranceSec === undefined ? 300 : toleranceSec;
+  if (typeof tol !== "number" || !Number.isFinite(tol) || tol < 0) {
+    throw new RangeError("toleranceSec must be a finite number >= 0");
+  }
+  return tol;
+}
+
 export function verifyHookSignature(opts) {
+  const tol = assertNonNegativeTolerance(opts?.toleranceSec);
   if (!opts || !opts.secret) return false;
   const hdrs = normalizeHeaders(opts.headers);
-  let rawSig = "";
-  for (const name of SIGNATURE_HEADERS) {
-    if (hdrs[name]) { rawSig = hdrs[name]; break; }
-  }
-  const parsed = parseSignatureHeader(rawSig, hdrs["x-hook-timestamp"] || hdrs["x-webhook-timestamp"]);
-  if (!parsed) return false;
-  const tsNum = Number(parsed.ts);
-  if (!Number.isFinite(tsNum)) return false;
-  const tol = opts.toleranceSec ?? 300;
+  const candidates = collectCandidates(hdrs);
+  if (candidates.length === 0) return false;
   const now = opts.nowUnix ?? Math.floor(Date.now() / 1000);
-  if (tol > 0 && Math.abs(now - tsNum) > tol) return false;
   const body = bytesFromBody(opts.rawBody);
-  const mac = createHmac("sha256", opts.secret);
-  mac.update(parsed.ts + ".");
-  mac.update(body);
-  const expected = Buffer.from(mac.digest("hex"), "utf8");
-  const actual = Buffer.from(parsed.v1, "utf8");
-  if (expected.length !== actual.length) return false;
-  return timingSafeEqual(expected, actual);
+  let matched = false;
+  for (const cand of candidates) {
+    const tsNum = Number(cand.ts);
+    if (!Number.isSafeInteger(tsNum) || Math.abs(now - tsNum) > tol) continue;
+    const mac = createHmac("sha256", opts.secret);
+    mac.update(cand.ts + ".");
+    mac.update(body);
+    const expected = Buffer.from(mac.digest("hex"), "utf8");
+    for (const v1 of cand.v1List) {
+      const actual = Buffer.from(v1, "utf8");
+      if (expected.length === actual.length && timingSafeEqual(expected, actual)) {
+        matched = true;
+      }
+    }
+  }
+  return matched;
 }
 
 export async function verifyHookSignatureAsync(opts) {
+  const tol = assertNonNegativeTolerance(opts?.toleranceSec);
   if (!opts || !opts.secret) return false;
   const hdrs = normalizeHeaders(opts.headers);
-  let rawSig = "";
-  for (const name of SIGNATURE_HEADERS) {
-    if (hdrs[name]) { rawSig = hdrs[name]; break; }
-  }
-  const parsed = parseSignatureHeader(rawSig, hdrs["x-hook-timestamp"] || hdrs["x-webhook-timestamp"]);
-  if (!parsed) return false;
-  const tsNum = Number(parsed.ts);
-  if (!Number.isFinite(tsNum)) return false;
-  const tol = opts.toleranceSec ?? 300;
+  const candidates = collectCandidates(hdrs);
+  if (candidates.length === 0) return false;
   const now = opts.nowUnix ?? Math.floor(Date.now() / 1000);
-  if (tol > 0 && Math.abs(now - tsNum) > tol) return false;
   const enc = new TextEncoder();
   const body = bytesFromBody(opts.rawBody);
-  const prefix = enc.encode(parsed.ts + ".");
-  const msg = new Uint8Array(prefix.length + body.length);
-  msg.set(prefix, 0);
-  msg.set(body, prefix.length);
   const key = await crypto.subtle.importKey("raw", enc.encode(opts.secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const sigBuf = await crypto.subtle.sign("HMAC", key, msg);
-  const hex = Array.from(new Uint8Array(sigBuf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-  if (hex.length !== parsed.v1.length) return false;
-  let diff = 0;
-  for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ parsed.v1.charCodeAt(i);
-  return diff === 0;
+  let matched = false;
+  for (const cand of candidates) {
+    const tsNum = Number(cand.ts);
+    if (!Number.isSafeInteger(tsNum) || Math.abs(now - tsNum) > tol) continue;
+    const prefix = enc.encode(cand.ts + ".");
+    const msg = new Uint8Array(prefix.length + body.length);
+    msg.set(prefix, 0);
+    msg.set(body, prefix.length);
+    const sigBuf = await crypto.subtle.sign("HMAC", key, msg);
+    const hex = Array.from(new Uint8Array(sigBuf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    for (const v1 of cand.v1List) {
+      if (hex.length !== v1.length) continue;
+      let diff = 0;
+      for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ v1.charCodeAt(i);
+      if (diff === 0) matched = true;
+    }
+  }
+  return matched;
+}
+
+function encodePathSegment(value, name = "parameter") {
+  const s = String(value ?? "");
+  if (!s || s === "." || s === ".." || s.includes("/") || s.includes("\\") || s.includes("?") || s.includes("#") || CTRL_RE.test(s)) {
+    throw new TypeError(`invalid path segment for ${name}`);
+  }
+  return encodeURIComponent(s);
+}
+
+function isBinaryContentType(ct) {
+  const low = ct.split(";", 1)[0].trim().toLowerCase();
+  return BINARY_CT_PREFIXES.some((p) => low === p || (p.endsWith("/") && low.startsWith(p)));
+}
+
+async function readBytesBounded(res, maxBytes) {
+  const clHeader = res.headers.get("content-length");
+  if (clHeader) {
+    const cl = Number(clHeader);
+    if (Number.isFinite(cl) && cl > maxBytes) {
+      throw new Error(`response exceeds maxResponseBytes (${maxBytes})`);
+    }
+  }
+  if (res.body && typeof res.body.getReader === "function") {
+    const reader = res.body.getReader();
+    const chunks = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) {
+          total += value.byteLength;
+          if (total > maxBytes) {
+            await reader.cancel().catch(() => {});
+            throw new Error(`response exceeds maxResponseBytes (${maxBytes})`);
+          }
+          chunks.push(value);
+        }
+      }
+    } finally {
+      reader.releaseLock?.();
+    }
+    const out = new Uint8Array(total);
+    let offset = 0;
+    for (const c of chunks) {
+      out.set(c, offset);
+      offset += c.byteLength;
+    }
+    return out;
+  }
+  const buf = new Uint8Array(await res.arrayBuffer());
+  if (buf.byteLength > maxBytes) {
+    throw new Error(`response exceeds maxResponseBytes (${maxBytes})`);
+  }
+  return buf;
 }
 
 export class AS2HookClient {
   constructor(opts = {}) {
-    this.apiKey = opts.apiKey ?? "";
-    this.baseUrl = (opts.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
+    const apiKey = opts.apiKey ?? "";
+    if (/[\r\n\x00]/.test(apiKey)) {
+      throw new TypeError("apiKey must not contain CR, LF, or NUL characters");
+    }
+    this.apiKey = apiKey;
+    const rawBase = (opts.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
+    const parsedBase = new URL(rawBase);
+    if (parsedBase.protocol !== "https:" && parsedBase.protocol !== "http:") {
+      throw new TypeError("baseUrl must use http:// or https://");
+    }
+    if (parsedBase.username || parsedBase.password || parsedBase.search || parsedBase.hash) {
+      throw new TypeError("baseUrl must not include userinfo, query, or fragment");
+    }
+    this.baseUrl = rawBase;
+    this.baseOrigin = parsedBase.origin;
     this.timeoutMs = opts.timeoutMs ?? 30000;
+    const maxBytes = opts.maxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES;
+    if (!Number.isFinite(maxBytes) || maxBytes <= 0) {
+      throw new RangeError("maxResponseBytes must be > 0");
+    }
+    this.maxResponseBytes = Math.floor(maxBytes);
     this.fetchImpl = opts.fetchImpl ?? globalThis.fetch;
   }
 
   async request(method, path, options = {}) {
+    if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//") || path.includes("\\") || CTRL_RE.test(path)) {
+      throw new TypeError("path must be a relative path starting with a single '/'");
+    }
     const url = new URL(this.baseUrl + path);
+    if (url.origin !== this.baseOrigin || url.username || url.password) {
+      throw new TypeError("resolved URL origin does not match baseUrl");
+    }
     if (options.query) {
       for (const [k, v] of Object.entries(options.query)) {
         if (v !== undefined) url.searchParams.set(k, String(v));
       }
     }
-    const headers = { ...(options.headers ?? {}) };
-    if (this.apiKey && !headers["Authorization"]) {
+    const headers = Object.create(null);
+    if (options.headers) {
+      for (const [k, v] of Object.entries(options.headers)) {
+        if (typeof v === "string") headers[k] = v;
+      }
+    }
+    const hasAuth = Object.keys(headers).some((k) => k.toLowerCase() === "authorization");
+    if (this.apiKey && !hasAuth) {
       headers["Authorization"] = `Bearer ${this.apiKey}`;
     }
     let body;
@@ -117,7 +258,8 @@ export class AS2HookClient {
       if (typeof options.body === "string" || options.body instanceof Uint8Array) {
         body = options.body;
       } else {
-        headers["Content-Type"] = headers["Content-Type"] ?? "application/json";
+        const hasCT = Object.keys(headers).some((k) => k.toLowerCase() === "content-type");
+        if (!hasCT) headers["Content-Type"] = "application/json";
         body = JSON.stringify(options.body);
       }
     }
@@ -125,227 +267,251 @@ export class AS2HookClient {
       method,
       headers,
       body,
+      redirect: "error",
       signal: AbortSignal.timeout(this.timeoutMs),
     });
-    const ct = res.headers.get("content-type") ?? "";
-    const data = options.raw
-      ? await res.text()
-      : ct.includes("application/json")
-        ? await res.json().catch(() => null)
-        : await res.text();
-    if (!res.ok) {
-      const msg = (data && typeof data === "object" && "error" in data && String(data.error)) || `HTTP ${res.status}`;
-      throw new IsomericaAPIError(res.status, msg, data);
+    if (res.status >= 300 && res.status < 400) {
+      throw new IsomericaAPIError(res.status, `HTTP ${res.status} redirect rejected`, null);
     }
-    return data;
+    const ct = res.headers.get("content-type") ?? "";
+    const rawBytes = await readBytesBounded(res, this.maxResponseBytes);
+    if (!res.ok) {
+      const text = new TextDecoder("utf-8").decode(rawBytes);
+      let parsed = text;
+      if (ct.toLowerCase().includes("application/json")) {
+        try { parsed = JSON.parse(text); } catch { parsed = text; }
+      }
+      const msg = (parsed && typeof parsed === "object" && "error" in parsed && String(parsed.error)) || `HTTP ${res.status}`;
+      throw new IsomericaAPIError(res.status, msg, parsed);
+    }
+    if (options.raw || isBinaryContentType(ct)) {
+      return rawBytes;
+    }
+    const text = new TextDecoder("utf-8").decode(rawBytes);
+    if (ct.toLowerCase().includes("application/json")) {
+      try { return JSON.parse(text); } catch { return null; }
+    }
+    return text;
   }
 
+  /** List published Ed25519 proof-of-receipt verification keys */
+  async getWellKnownReceiptKeysJson(options) {
+    return this.request("GET", "/.well-known/receipt-keys.json", options);
+  }
+  /** Receive RFC 4130 AS2 message and return synchronous/asynchronous signed MDN */
+  async postAs2StationId(pathParams, options) {
+    return this.request("POST", `/as2/${encodePathSegment(pathParams.stationId, "station_id")}`, options);
+  }
+  /** Receive asynchronous RFC 4130 MDN callback for an outbound AS2 transmission */
+  async postAs2StationIdMdn(pathParams, options) {
+    return this.request("POST", `/as2/${encodePathSegment(pathParams.stationId, "station_id")}/mdn`, options);
+  }
   /** Liveness health check */
   async getHealthz(options) {
-    return this.request("GET", '/healthz', options);
+    return this.request("GET", "/healthz", options);
   }
   /** Request email magic-link login for tenant portal */
   async postV1AuthMagicLink(options) {
-    return this.request("POST", '/v1/auth/magic-link', options);
+    return this.request("POST", "/v1/auth/magic-link", options);
   }
   /** Render magic-link confirmation form without consuming token */
   async getV1AuthVerify(options) {
-    return this.request("GET", '/v1/auth/verify', options);
+    return this.request("GET", "/v1/auth/verify", options);
   }
   /** Consume magic-link token and establish portal session cookie */
   async postV1AuthVerify(options) {
-    return this.request("POST", '/v1/auth/verify', options);
+    return this.request("POST", "/v1/auth/verify", options);
   }
   /** Redirect to Stripe Checkout session for the selected plan */
   async getV1BillingCheckout(options) {
-    return this.request("GET", '/v1/billing/checkout', options);
+    return this.request("GET", "/v1/billing/checkout", options);
   }
   /** Create Stripe Checkout redirect from JSON or query parameters */
   async postV1BillingCheckout(options) {
-    return this.request("POST", '/v1/billing/checkout', options);
+    return this.request("POST", "/v1/billing/checkout", options);
   }
   /** Redirect authenticated tenant to Stripe Billing Portal */
   async getV1BillingPortal(options) {
-    return this.request("GET", '/v1/billing/portal', options);
+    return this.request("GET", "/v1/billing/portal", options);
   }
   /** Process signed Stripe webhook events */
   async postV1BillingStripeWebhook(options) {
-    return this.request("POST", '/v1/billing/stripe-webhook', options);
+    return this.request("POST", "/v1/billing/stripe-webhook", options);
   }
   /** Allocate ephemeral 2-hour LOOP-* diagnostic station (CLI / v1 format) */
   async postV1LoopbackSessions(options) {
-    return this.request("POST", '/v1/loopback/sessions', options);
+    return this.request("POST", "/v1/loopback/sessions", options);
   }
   /** List read-only AS2 loopback conformance share links */
   async getV1LoopbackShares(options) {
-    return this.request("GET", '/v1/loopback/shares', options);
+    return this.request("GET", "/v1/loopback/shares", options);
   }
   /** Create a time-limited, revocable read-only AS2 loopback conformance report */
   async postV1LoopbackShares(options) {
-    return this.request("POST", '/v1/loopback/shares', options);
+    return this.request("POST", "/v1/loopback/shares", options);
   }
   /** Revoke a read-only loopback conformance share link */
   async deleteV1LoopbackSharesShareId(pathParams, options) {
-    return this.request("DELETE", `/v1/loopback/shares/${encodeURIComponent(String(pathParams.shareId))}`, options);
+    return this.request("DELETE", `/v1/loopback/shares/${encodePathSegment(pathParams.shareId, "share_id")}`, options);
   }
   /** Inspect ephemeral loopback session and diagnostic events */
   async getV1LoopbackId(pathParams, options) {
-    return this.request("GET", `/v1/loopback/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("GET", `/v1/loopback/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Download ephemeral loopback station X.509 certificate in PEM format */
   async getV1LoopbackIdCertPem(pathParams, options) {
-    return this.request("GET", `/v1/loopback/${encodeURIComponent(String(pathParams.id))}/cert.pem`, options);
+    return this.request("GET", `/v1/loopback/${encodePathSegment(pathParams.id, "id")}/cert.pem`, options);
   }
   /** Stream loopback diagnostic events over Server-Sent Events */
   async getV1LoopbackIdEvents(pathParams, options) {
-    return this.request("GET", `/v1/loopback/${encodeURIComponent(String(pathParams.id))}/events`, options);
+    return this.request("GET", `/v1/loopback/${encodePathSegment(pathParams.id, "id")}/events`, options);
   }
   /** Trigger loopback preset self-test */
   async postV1LoopbackIdSelftest(pathParams, options) {
-    return this.request("POST", `/v1/loopback/${encodeURIComponent(String(pathParams.id))}/selftest`, options);
+    return this.request("POST", `/v1/loopback/${encodePathSegment(pathParams.id, "id")}/selftest`, options);
   }
   /** Download .tar.zst WORM audit archive */
   async getV1MessagesDedupIdBundle(pathParams, options) {
-    return this.request("GET", `/v1/messages/${encodeURIComponent(String(pathParams.dedupId))}/bundle`, options);
+    return this.request("GET", `/v1/messages/${encodePathSegment(pathParams.dedupId, "dedup_id")}/bundle`, options);
   }
   /** Download raw decrypted payload for >512 KiB webhooks */
   async getV1MessagesDedupIdPayload(pathParams, options) {
-    return this.request("GET", `/v1/messages/${encodeURIComponent(String(pathParams.dedupId))}/payload`, options);
+    return this.request("GET", `/v1/messages/${encodePathSegment(pathParams.dedupId, "dedup_id")}/payload`, options);
   }
   /** Replay webhook from GCS audit bundle (Growth & Compliance plans) */
   async postV1MessagesDedupIdReplay(pathParams, options) {
-    return this.request("POST", `/v1/messages/${encodeURIComponent(String(pathParams.dedupId))}/replay`, options);
+    return this.request("POST", `/v1/messages/${encodePathSegment(pathParams.dedupId, "dedup_id")}/replay`, options);
   }
   /** Issue a signed isomerica.receipt/v1 Ed25519 proof-of-receipt certificate */
   async postV1ReceiptsIssue(options) {
-    return this.request("POST", '/v1/receipts/issue', options);
+    return this.request("POST", "/v1/receipts/issue", options);
   }
   /** Verify an isomerica.receipt/v1 Ed25519 signature and optional payload digest */
   async postV1ReceiptsVerify(options) {
-    return this.request("POST", '/v1/receipts/verify', options);
+    return this.request("POST", "/v1/receipts/verify", options);
   }
   /** List stations */
   async getV1Stations(options) {
-    return this.request("GET", '/v1/stations', options);
+    return this.request("GET", "/v1/stations", options);
   }
   /** Create AS2 station with KMS-wrapped RSA-2048 key */
   async postV1Stations(options) {
-    return this.request("POST", '/v1/stations', options);
+    return this.request("POST", "/v1/stations", options);
   }
   /** Get station details and inbound AS2 URL */
   async getV1StationsId(pathParams, options) {
-    return this.request("GET", `/v1/stations/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("GET", `/v1/stations/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Update station webhook or X12 settings */
   async patchV1StationsId(pathParams, options) {
-    return this.request("PATCH", `/v1/stations/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("PATCH", `/v1/stations/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Delete an AS2 station */
   async deleteV1StationsId(pathParams, options) {
-    return this.request("DELETE", `/v1/stations/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("DELETE", `/v1/stations/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** List partner self-serve certificate exchange invites for a station */
   async getV1StationsIdCertExchange(pathParams, options) {
-    return this.request("GET", `/v1/stations/${encodeURIComponent(String(pathParams.id))}/cert-exchange`, options);
+    return this.request("GET", `/v1/stations/${encodePathSegment(pathParams.id, "id")}/cert-exchange`, options);
   }
   /** Create a time-limited partner self-serve certificate exchange invite link */
   async postV1StationsIdCertExchange(pathParams, options) {
-    return this.request("POST", `/v1/stations/${encodeURIComponent(String(pathParams.id))}/cert-exchange`, options);
+    return this.request("POST", `/v1/stations/${encodePathSegment(pathParams.id, "id")}/cert-exchange`, options);
   }
   /** Revoke a partner self-serve certificate exchange invite immediately */
   async deleteV1StationsIdCertExchangeInviteId(pathParams, options) {
-    return this.request("DELETE", `/v1/stations/${encodeURIComponent(String(pathParams.id))}/cert-exchange/${encodeURIComponent(String(pathParams.inviteId))}`, options);
+    return this.request("DELETE", `/v1/stations/${encodePathSegment(pathParams.id, "id")}/cert-exchange/${encodePathSegment(pathParams.inviteId, "invite_id")}`, options);
   }
   /** Download station public X.509 certificate in PEM format */
   async getV1StationsIdCertPem(pathParams, options) {
-    return this.request("GET", `/v1/stations/${encodeURIComponent(String(pathParams.id))}/cert.pem`, options);
+    return this.request("GET", `/v1/stations/${encodePathSegment(pathParams.id, "id")}/cert.pem`, options);
   }
   /** List recent inbound and outbound AS2 messages for a station */
   async getV1StationsIdMessages(pathParams, options) {
-    return this.request("GET", `/v1/stations/${encodeURIComponent(String(pathParams.id))}/messages`, options);
+    return this.request("GET", `/v1/stations/${encodePathSegment(pathParams.id, "id")}/messages`, options);
   }
   /** List station partners */
   async getV1StationsIdPartners(pathParams, options) {
-    return this.request("GET", `/v1/stations/${encodeURIComponent(String(pathParams.id))}/partners`, options);
+    return this.request("GET", `/v1/stations/${encodePathSegment(pathParams.id, "id")}/partners`, options);
   }
   /** Register trading partner (enforces 3 Starter / 10 Growth / 30 Compliance cap) */
   async postV1StationsIdPartners(pathParams, options) {
-    return this.request("POST", `/v1/stations/${encodeURIComponent(String(pathParams.id))}/partners`, options);
+    return this.request("POST", `/v1/stations/${encodePathSegment(pathParams.id, "id")}/partners`, options);
   }
   /** Update trading partner certificates, URLs, or AS2 crypto settings */
   async patchV1StationsIdPartnersPartnerId(pathParams, options) {
-    return this.request("PATCH", `/v1/stations/${encodeURIComponent(String(pathParams.id))}/partners/${encodeURIComponent(String(pathParams.partnerId))}`, options);
+    return this.request("PATCH", `/v1/stations/${encodePathSegment(pathParams.id, "id")}/partners/${encodePathSegment(pathParams.partnerId, "partner_id")}`, options);
   }
   /** Delete a trading partner */
   async deleteV1StationsIdPartnersPartnerId(pathParams, options) {
-    return this.request("DELETE", `/v1/stations/${encodeURIComponent(String(pathParams.id))}/partners/${encodeURIComponent(String(pathParams.partnerId))}`, options);
+    return this.request("DELETE", `/v1/stations/${encodePathSegment(pathParams.id, "id")}/partners/${encodePathSegment(pathParams.partnerId, "partner_id")}`, options);
   }
   /** Rotate station X.509 cert keeping previous key in secondary overlap slot */
   async postV1StationsIdRotateCert(pathParams, options) {
-    return this.request("POST", `/v1/stations/${encodeURIComponent(String(pathParams.id))}/rotate-cert`, options);
+    return this.request("POST", `/v1/stations/${encodePathSegment(pathParams.id, "id")}/rotate-cert`, options);
   }
   /** Clear secondary certificate overlap slot on a station */
   async deleteV1StationsIdSecondaryCert(pathParams, options) {
-    return this.request("DELETE", `/v1/stations/${encodeURIComponent(String(pathParams.id))}/secondary-cert`, options);
+    return this.request("DELETE", `/v1/stations/${encodePathSegment(pathParams.id, "id")}/secondary-cert`, options);
   }
   /** Send encrypted, signed, Zlib-compressed outbound AS2 message */
   async postV1StationsIdSend(pathParams, options) {
-    return this.request("POST", `/v1/stations/${encodeURIComponent(String(pathParams.id))}/send`, options);
+    return this.request("POST", `/v1/stations/${encodePathSegment(pathParams.id, "id")}/send`, options);
   }
   /** Get AS2 <-> SFTP bridge configuration for a station (Growth / Compliance) */
   async getV1StationsIdSftpBridge(pathParams, options) {
-    return this.request("GET", `/v1/stations/${encodeURIComponent(String(pathParams.id))}/sftp-bridge`, options);
+    return this.request("GET", `/v1/stations/${encodePathSegment(pathParams.id, "id")}/sftp-bridge`, options);
   }
   /** Create or update AS2 <-> SFTP bridge configuration (Growth / Compliance) */
   async putV1StationsIdSftpBridge(pathParams, options) {
-    return this.request("PUT", `/v1/stations/${encodeURIComponent(String(pathParams.id))}/sftp-bridge`, options);
+    return this.request("PUT", `/v1/stations/${encodePathSegment(pathParams.id, "id")}/sftp-bridge`, options);
   }
   /** Delete station AS2 <-> SFTP bridge configuration */
   async deleteV1StationsIdSftpBridge(pathParams, options) {
-    return this.request("DELETE", `/v1/stations/${encodeURIComponent(String(pathParams.id))}/sftp-bridge`, options);
+    return this.request("DELETE", `/v1/stations/${encodePathSegment(pathParams.id, "id")}/sftp-bridge`, options);
   }
   /** List inbound AS2 payloads ready for SFTP bridge delivery */
   async getV1StationsIdSftpBridgeManifest(pathParams, options) {
-    return this.request("GET", `/v1/stations/${encodeURIComponent(String(pathParams.id))}/sftp-bridge/manifest`, options);
+    return this.request("GET", `/v1/stations/${encodePathSegment(pathParams.id, "id")}/sftp-bridge/manifest`, options);
   }
   /** Download .tar.zst non-repudiation audit bundle using station X-Bridge-Token or portal/API auth */
   async getV1StationsIdSftpBridgeMessagesDedupIdBundle(pathParams, options) {
-    return this.request("GET", `/v1/stations/${encodeURIComponent(String(pathParams.id))}/sftp-bridge/messages/${encodeURIComponent(String(pathParams.dedupId))}/bundle`, options);
+    return this.request("GET", `/v1/stations/${encodePathSegment(pathParams.id, "id")}/sftp-bridge/messages/${encodePathSegment(pathParams.dedupId, "dedup_id")}/bundle`, options);
   }
   /** Download decrypted inbound payload using station X-Bridge-Token or portal/API auth */
   async getV1StationsIdSftpBridgeMessagesDedupIdPayload(pathParams, options) {
-    return this.request("GET", `/v1/stations/${encodeURIComponent(String(pathParams.id))}/sftp-bridge/messages/${encodeURIComponent(String(pathParams.dedupId))}/payload`, options);
+    return this.request("GET", `/v1/stations/${encodePathSegment(pathParams.id, "id")}/sftp-bridge/messages/${encodePathSegment(pathParams.dedupId, "dedup_id")}/payload`, options);
   }
   /** Bridge an outbound SFTP file payload to an AS2 trading partner */
   async postV1StationsIdSftpBridgeOutboundEnqueue(pathParams, options) {
-    return this.request("POST", `/v1/stations/${encodeURIComponent(String(pathParams.id))}/sftp-bridge/outbound-enqueue`, options);
+    return this.request("POST", `/v1/stations/${encodePathSegment(pathParams.id, "id")}/sftp-bridge/outbound-enqueue`, options);
   }
   /** List station and partner certificate expiry alerts */
   async getV1TenantCertAlerts(options) {
-    return this.request("GET", '/v1/tenant/cert-alerts', options);
+    return this.request("GET", "/v1/tenant/cert-alerts", options);
   }
   /** Evaluate dual-certificate zero-downtime rollover readiness across stations and partners */
   async getV1TenantCertRollover(options) {
-    return this.request("GET", '/v1/tenant/cert-rollover', options);
+    return this.request("GET", "/v1/tenant/cert-rollover", options);
   }
   /** Create tenant Bearer API key */
   async postV1TenantKeys(options) {
-    return this.request("POST", '/v1/tenant/keys', options);
+    return this.request("POST", "/v1/tenant/keys", options);
   }
   /** Revoke a tenant Bearer API key */
   async deleteV1TenantKeysKeyHash(pathParams, options) {
-    return this.request("DELETE", `/v1/tenant/keys/${encodeURIComponent(String(pathParams.keyHash))}`, options);
+    return this.request("DELETE", `/v1/tenant/keys/${encodePathSegment(pathParams.keyHash, "key_hash")}`, options);
   }
   /** Inspect tenant quotas, overage counters, and stations */
   async getV1TenantMe(options) {
-    return this.request("GET", '/v1/tenant/me', options);
+    return this.request("GET", "/v1/tenant/me", options);
   }
   /** Inspect monthly AS2 usage, estimated overage, and hard spend cap */
   async getV1Usage(options) {
-    return this.request("GET", '/v1/usage', options);
+    return this.request("GET", "/v1/usage", options);
   }
   /** Set or clear monthly hard overage spend cap in USD cents (0 clears) */
   async putV1UsageCap(options) {
-    return this.request("PUT", '/v1/usage/cap', options);
+    return this.request("PUT", "/v1/usage/cap", options);
   }
 }

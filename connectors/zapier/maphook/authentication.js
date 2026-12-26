@@ -10,8 +10,8 @@ module.exports = {
     },
   ],
   test: {
-    url: "https://api.maphook.dev/v1/usage",
+    url: "https://api.maphook.dev/v1/suite/status",
     headers: { Authorization: "Bearer {{bundle.authData.apiKey}}" },
   },
-  connectionLabel: "MapHook ({{bundle.authData.apiKey}})",
+  connectionLabel: "MapHook ({{bundle.inputData.tenant_id}})",
 };

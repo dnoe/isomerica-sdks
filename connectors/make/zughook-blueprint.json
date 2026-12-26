@@ -25,7 +25,7 @@
         "useNewZLibDeCompress": true
       },
       "mapper": {
-        "url": "https://zughook.dev/v1/auth/magic-link",
+        "url": "https://zughook.dev/v1/parse",
         "method": "post",
         "headers": [
           {

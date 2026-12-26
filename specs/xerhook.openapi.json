@@ -324,15 +324,31 @@
           "kind": {
             "enum": [
               "tia",
-              "diff"
+              "diff",
+              "dcma"
             ],
             "type": "string"
           },
           "label": {
             "type": "string"
           },
+          "profile": {
+            "type": "string"
+          },
           "redact_names": {
             "type": "boolean"
+          },
+          "schedule": {
+            "type": "string"
+          },
+          "schedule_b64": {
+            "type": "string"
+          },
+          "schedule_base64": {
+            "type": "string"
+          },
+          "schedule_text": {
+            "type": "string"
           },
           "strict_pii": {
             "type": "boolean"
@@ -367,7 +383,8 @@
           "kind": {
             "enum": [
               "tia",
-              "diff"
+              "diff",
+              "dcma"
             ],
             "type": "string"
           },
@@ -1098,6 +1115,70 @@
         ],
         "type": "object"
       },
+      "ReportPDFResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "bytes": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "content_type": {
+            "const": "application/pdf",
+            "type": "string"
+          },
+          "dcma_grade": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "filename": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "finish_slip_days": {
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "dcma",
+              "tia",
+              "diff"
+            ],
+            "type": "string"
+          },
+          "pdf_base64": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "profile": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "request_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "schema": {
+            "const": "xerhook.report_pdf/v1",
+            "type": "string"
+          },
+          "score_bps": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema",
+          "request_id",
+          "kind",
+          "profile",
+          "filename",
+          "content_type",
+          "bytes",
+          "pdf_base64",
+          "dcma_grade",
+          "score_bps"
+        ],
+        "type": "object"
+      },
       "RevokeShareResponse": {
         "additionalProperties": false,
         "properties": {
@@ -1493,6 +1574,77 @@
         "required": [
           "ok",
           "message"
+        ],
+        "type": "object"
+      },
+      "SanitizeResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "bytes_saved": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "cleaned_xer": {
+            "type": "string"
+          },
+          "filename": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "input_bytes": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "mojibake_repaired": {
+            "type": "boolean"
+          },
+          "output_bytes": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "pobs_bytes_removed": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "pobs_rows_removed": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "reduction_bps": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "request_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "risk_type_bytes_removed": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "risk_type_rows_removed": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "schema": {
+            "const": "xerhook.sanitize/v1",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "request_id",
+          "filename",
+          "cleaned_xer",
+          "pobs_rows_removed",
+          "pobs_bytes_removed",
+          "risk_type_rows_removed",
+          "risk_type_bytes_removed",
+          "mojibake_repaired",
+          "input_bytes",
+          "output_bytes",
+          "bytes_saved",
+          "reduction_bps"
         ],
         "type": "object"
       },
@@ -2427,14 +2579,15 @@
             }
           },
           {
-            "description": "Set to json for machine-readable audit packet JSON.",
+            "description": "Set to json for machine-readable JSON or pdf for a downloadable executive PDF 1.4 report.",
             "in": "query",
             "name": "format",
             "required": false,
             "schema": {
               "enum": [
                 "html",
-                "json"
+                "json",
+                "pdf"
               ],
               "type": "string"
             }
@@ -2448,13 +2601,19 @@
                   "type": "object"
                 }
               },
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              },
               "text/html": {
                 "schema": {
                   "type": "string"
                 }
               }
             },
-            "description": "Read-only TIA / Diff audit packet (HTML or JSON)"
+            "description": "Read-only TIA / Diff / DCMA audit packet (HTML, JSON, or PDF)"
           },
           "302": {
             "description": "Trailing-slash redirect to canonical /s/{token}",
@@ -3204,6 +3363,294 @@
         "summary": "Unauthenticated 64 KiB sandbox schedule parser and DCMA inspector"
       }
     },
+    "/v1/demo/report/pdf": {
+      "post": {
+        "operationId": "demoReportPDF",
+        "parameters": [
+          {
+            "description": "Conformance profile: dcma14, usace_nas, dot_highway, or owner_strict.",
+            "in": "query",
+            "name": "profile",
+            "required": false,
+            "schema": {
+              "enum": [
+                "dcma14",
+                "usace_nas",
+                "dot_highway",
+                "owner_strict"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated repair flags (e.g. mojibake,pobs).",
+            "in": "query",
+            "name": "repair",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional report title.",
+            "in": "query",
+            "name": "title",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Output format: pdf (default) or json (base64 envelope).",
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "enum": [
+                "pdf",
+                "json"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoDiffRequest"
+              }
+            },
+            "application/octet-stream": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Raw schedule (<= 64 KiB) or JSON {baseline, update, profile?, title?} (<= 128 KiB).",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportPDFResponse"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Generated executive PDF 1.4 report or base64 JSON envelope"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON or missing schedules"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demo payload exceeds limit"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid schedule or prohibited XML DTD"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demo rate limit exceeded"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "PDF rendering failed"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Parser workers busy"
+          }
+        },
+        "security": [],
+        "summary": "Unauthenticated sandbox executive DCMA 14-Point & TIA PDF report generator"
+      }
+    },
+    "/v1/demo/sanitize": {
+      "post": {
+        "operationId": "demoSanitizeXER",
+        "parameters": [
+          {
+            "description": "Strip %T POBS orphan bloat table (default true).",
+            "in": "query",
+            "name": "strip_pobs",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Strip %T RISKTYPE table (default false).",
+            "in": "query",
+            "name": "strip_risk_type",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Repair Windows-1252 mojibake bytes to UTF-8 (default true).",
+            "in": "query",
+            "name": "repair_mojibake",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Output format: xer (default) or json.",
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "enum": [
+                "xer",
+                "json"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Raw Primavera P6 .xer schedule up to 512 KiB.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SanitizeResponse"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Sanitized .xer download or JSON summary payload"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demo payload exceeds 512 KiB limit"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid Primavera P6 .xer input"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demo rate limit exceeded"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Parser workers busy"
+          }
+        },
+        "security": [],
+        "summary": "Unauthenticated sandbox .xer sanitizer (strip POBS/RISKTYPE bloat and repair CP1252)"
+      }
+    },
     "/v1/diff": {
       "post": {
         "operationId": "diffSchedules",
@@ -3803,6 +4250,287 @@
         "summary": "Parse .xer or MSPDI .xml to xerhook.schedule/v1 JSON"
       }
     },
+    "/v1/report/pdf": {
+      "post": {
+        "operationId": "generateReportPDF",
+        "parameters": [
+          {
+            "description": "Optional per-request spend ceiling in USD (e.g. 5.00).",
+            "in": "header",
+            "name": "X-Spend-Cap-USD",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Conformance profile: dcma14, usace_nas, dot_highway, or owner_strict.",
+            "in": "query",
+            "name": "profile",
+            "required": false,
+            "schema": {
+              "enum": [
+                "dcma14",
+                "usace_nas",
+                "dot_highway",
+                "owner_strict"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated repair flags (e.g. mojibake,pobs).",
+            "in": "query",
+            "name": "repair",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional report title.",
+            "in": "query",
+            "name": "title",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Alias for title.",
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Set to true to reject schedules containing consumer PII.",
+            "in": "query",
+            "name": "strict_pii",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Set to true to redact activity names in diff tables.",
+            "in": "query",
+            "name": "redact_names",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Output format: pdf (default) or json (base64 envelope).",
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "enum": [
+                "pdf",
+                "json"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiffJSONRequest"
+              }
+            },
+            "application/octet-stream": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "baseline": {
+                    "format": "binary",
+                    "type": "string"
+                  },
+                  "update": {
+                    "format": "binary",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "baseline",
+                  "update"
+                ],
+                "type": "object"
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Raw single schedule (DCMA PDF), JSON {baseline, update}, or multipart/form-data baseline+update (TIA+DCMA PDF).",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportPDFResponse"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Generated executive PDF 1.4 report or base64 JSON envelope",
+            "headers": {
+              "X-Meter-Units": {
+                "description": "Billable schedule units consumed by this call.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Parse-Time-Us": {
+                "description": "Server processing duration in microseconds.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Period-Unit-Cap": {
+                "description": "Effective monthly unit cap when a hard cap or X-Spend-Cap-USD is active.",
+                "required": false,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Period-Units-Used": {
+                "description": "Total units consumed by the tenant in the current billing period.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Unique request correlation ID.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request, spend cap header, or missing schedules"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "API key forbidden for tenant plan"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Schedule payload exceeds size limit"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid schedule, DTD rejection, or PII detected"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Monthly unit cap or spend cap reached"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Billing or PDF render error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Parser workers busy or store unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Generate an executive DCMA 14-Point & TIA Delay PDF 1.4 report"
+      }
+    },
     "/v1/routes": {
       "get": {
         "operationId": "listRoutes",
@@ -4331,6 +5059,238 @@
           }
         ],
         "summary": "Send a signed xer.route.test webhook delivery to a route"
+      }
+    },
+    "/v1/sanitize": {
+      "post": {
+        "operationId": "sanitizeXER",
+        "parameters": [
+          {
+            "description": "Optional per-request spend ceiling in USD (e.g. 5.00).",
+            "in": "header",
+            "name": "X-Spend-Cap-USD",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Strip %T POBS orphan bloat table (default true).",
+            "in": "query",
+            "name": "strip_pobs",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Strip %T RISKTYPE table (default false).",
+            "in": "query",
+            "name": "strip_risk_type",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Repair Windows-1252 mojibake bytes to UTF-8 (default true).",
+            "in": "query",
+            "name": "repair_mojibake",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Set to true to reject schedules containing consumer PII.",
+            "in": "query",
+            "name": "strict_pii",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Output format: xer (default) or json.",
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "enum": [
+                "xer",
+                "json"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Raw Primavera P6 .xer schedule up to 16 MiB.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SanitizeResponse"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Sanitized .xer download or JSON summary payload",
+            "headers": {
+              "X-Meter-Units": {
+                "description": "Billable schedule units consumed by this call.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Parse-Time-Us": {
+                "description": "Server processing duration in microseconds.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Period-Unit-Cap": {
+                "description": "Effective monthly unit cap when a hard cap or X-Spend-Cap-USD is active.",
+                "required": false,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Period-Units-Used": {
+                "description": "Total units consumed by the tenant in the current billing period.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Unique request correlation ID.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request or spend cap header"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "API key forbidden for tenant plan"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Payload exceeds 16 MiB limit"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid .xer file or consumer PII detected"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Monthly unit cap or spend cap reached"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal billing error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Parser workers busy or store unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Strip %T POBS bloat and repair CP1252 mojibake in a Primavera P6 .xer file"
       }
     },
     "/v1/sftp/inboxes": {

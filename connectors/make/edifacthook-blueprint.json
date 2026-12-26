@@ -25,7 +25,7 @@
         "useNewZLibDeCompress": true
       },
       "mapper": {
-        "url": "https://api.edifacthook.dev/v1/ack",
+        "url": "https://api.edifacthook.dev/v1/parse",
         "method": "post",
         "headers": [
           {

@@ -13,5 +13,5 @@ module.exports = {
     url: "https://api.xerhook.dev/v1/usage",
     headers: { Authorization: "Bearer {{bundle.authData.apiKey}}" },
   },
-  connectionLabel: "XerHook ({{bundle.authData.apiKey}})",
+  connectionLabel: "XerHook ({{bundle.inputData.plan}})",
 };

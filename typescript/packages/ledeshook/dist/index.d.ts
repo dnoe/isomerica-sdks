@@ -1,6 +1,7 @@
 export const DEFAULT_BASE_URL: string;
+export const DEFAULT_MAX_RESPONSE_BYTES: number;
 export const SIGNATURE_HEADERS: readonly string[];
-export interface ClientOptions { apiKey?: string; baseUrl?: string; timeoutMs?: number; fetchImpl?: typeof fetch; }
+export interface ClientOptions { apiKey?: string; baseUrl?: string; timeoutMs?: number; maxResponseBytes?: number; fetchImpl?: typeof fetch; }
 export interface RequestOptions { query?: Record<string, string | number | boolean | undefined>; body?: unknown; headers?: Record<string, string>; raw?: boolean; }
 export interface VerifyOptions { rawBody: string | Uint8Array; headers: Record<string, string | undefined>; secret: string; toleranceSec?: number; nowUnix?: number; }
 export class IsomericaAPIError extends Error { readonly status: number; readonly body: unknown; constructor(status: number, message: string, body: unknown); }
@@ -13,6 +14,8 @@ export class LedesHookClient {
   getHealthz(options?: RequestOptions): Promise<any>;
   /** Issue free lds_test_ sandbox key (50 units/mo) */
   postV1AuthSandboxKey(options?: RequestOptions): Promise<any>;
+  /** Deterministically repair delimiters, line numbers, IF/IE units, billing dates, and int64 rounding/totals */
+  postV1Autofix(options?: RequestOptions): Promise<any>;
   /** Create a Stripe checkout session for Metered Pro or Platform / OEM */
   postV1BillingCheckout(options?: RequestOptions): Promise<any>;
   /** Redirect to the Stripe customer billing portal */
@@ -21,8 +24,12 @@ export class LedesHookClient {
   postV1BillingPortal(options?: RequestOptions): Promise<any>;
   /** Lossless cross-dialect LEDES conversion (with optional JSON currency/tax overlay) */
   postV1Convert(options?: RequestOptions): Promise<any>;
+  /** Unauthenticated 48 KiB demo LEDES auto-repair (0 billed units) */
+  postV1DemoAutofix(options?: RequestOptions): Promise<any>;
   /** Unauthenticated 48 KiB demo pre-flight inspector (0 billed units) */
   postV1DemoInspect(options?: RequestOptions): Promise<any>;
+  /** Unauthenticated 64 KiB demo OCG ruleset + portal profile evaluator (0 billed units) */
+  postV1DemoOcgEvaluate(options?: RequestOptions): Promise<any>;
   /** Serialize ledeshook.invoice/v1 JSON into deterministic 1998B, 98BI V2, or XML 2.1 */
   postV1Generate(options?: RequestOptions): Promise<any>;
   /** List custom Outside Counsel Guidelines (OCG) rulesets for tenant (paid plans) */

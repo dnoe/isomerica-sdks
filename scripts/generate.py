@@ -6,7 +6,6 @@ Platform CLI definitions for all 15 isomerica *hook.dev services from /openapi.j
 from __future__ import annotations
 
 import json
-import os
 import re
 import sys
 import urllib.error
@@ -33,14 +32,94 @@ SERVICES = [
     ("joinhook", "JoinHook", "X-JoinHook-Signature", "Stateful multi-webhook join barriers & exception resolution"),
 ]
 
+# Services whose production API is served on the apex domain (no api.<slug>.dev host).
+APEX_ONLY_SERVICES = {"record88"}
+
+# Services that participate in unified iso_suite_* pipeline auth and expose /v1/suite/status.
+SUITE_AUTH_SERVICES = {"sievehook", "maphook", "joinhook", "spoolhook"}
+
+# Non-/v1/ protocol and discovery paths that SDKs should expose.
+NON_V1_ALLOWED_EXACT = {"/healthz", "/.well-known/receipt-keys.json"}
+NON_V1_ALLOWED_PREFIXES = ("/as2/", "/one-record/", "/ingest/")
+
+# Substrings excluded from Make.com blueprints and Zapier Platform CLI action generation.
+CONNECTOR_EXCLUDED_SUBSTRINGS = (
+    "/auth/",
+    "/keys/",
+    "/signup",
+    "/billing/",
+    "/account/",
+    "/shares",
+    "/receipts/issue",
+    "/demo/",
+    "/feedback",
+    "/playground/",
+    "/stripe/",
+    "/waitlist",
+    "/sandbox/key",
+    "/tenant/keys",
+    "/webhooks/stripe",
+    "/rotate-password",
+    "/rotate-secret",
+    "/rotate-key",
+    "/rotate-cert",
+)
+
+# Explicit data-plane primary endpoint for each service's Make.com blueprint.
+PRIMARY_MAKE_ENDPOINTS: dict[str, tuple[str, str]] = {
+    "record88": ("POST", "/v1/parse"),
+    "zughook": ("POST", "/v1/parse"),
+    "as2hook": ("POST", "/v1/stations/{{AS2HOOK_STATION_ID}}/send"),
+    "x12hook": ("POST", "/v1/parse"),
+    "cargohook": ("POST", "/v1/parse"),
+    "edifacthook": ("POST", "/v1/parse"),
+    "gpshook": ("POST", "/v1/decode"),
+    "ledeshook": ("POST", "/v1/parse"),
+    "ocpphook": ("POST", "/v1/normalize"),
+    "cxmlhook": ("POST", "/v1/parse"),
+    "xerhook": ("POST", "/v1/parse"),
+    "spoolhook": ("POST", "/v1/in/{{SPOOLHOOK_QUEUE_ID}}"),
+    "sievehook": ("POST", "/v1/in/{{SIEVEHOOK_ROUTE_ID}}"),
+    "maphook": ("POST", "/v1/in/{{MAPHOOK_ROUTE_ID}}"),
+    "joinhook": ("POST", "/v1/in/{{JOINHOOK_BARRIER_ID}}"),
+}
+
+# Preferred Zapier create action ordering per service (filtered to existing safe ops).
+ZAPIER_CREATE_PREFS: dict[str, list[str]] = {
+    "record88": ["/v1/parse", "/v1/lint", "/v1/redact", "/v1/compile", "/v1/reconcile/returns"],
+    "zughook": ["/v1/parse", "/v1/validate", "/v1/render", "/v1/export/datev", "/v1/verify"],
+    "as2hook": ["/v1/stations", "/v1/loopback/sessions", "/v1/receipts/verify"],
+    "x12hook": ["/v1/parse", "/v1/generate", "/v1/ack", "/v1/labels", "/v1/certifications"],
+    "cargohook": ["/v1/parse", "/v1/audit", "/v1/convert", "/v1/generate", "/v1/timelines/stitch"],
+    "edifacthook": ["/v1/parse", "/v1/generate", "/v1/ack", "/v1/routes", "/v1/receipts/verify"],
+    "gpshook": ["/v1/decode", "/v1/devices", "/v1/geofences", "/v1/geofences/evaluate", "/v1/routes"],
+    "ledeshook": ["/v1/parse", "/v1/validate", "/v1/autofix", "/v1/convert", "/v1/generate"],
+    "ocpphook": ["/v1/normalize", "/v1/ocmf/verify", "/v1/chargers", "/v1/load-groups", "/v1/routes"],
+    "cxmlhook": ["/v1/parse", "/v1/validate", "/v1/generate", "/v1/send", "/v1/routes"],
+    "xerhook": ["/v1/parse", "/v1/validate", "/v1/diff", "/v1/convert", "/v1/sanitize"],
+    "spoolhook": ["/v1/queues"],
+    "sievehook": ["/v1/routes"],
+    "maphook": ["/v1/routes", "/v1/sftp/inboxes"],
+    "joinhook": ["/v1/barriers", "/v1/eval", "/v1/tolerance/evaluate"],
+}
+
 HTTP_METHODS = ("get", "post", "put", "patch", "delete")
 
 
+def default_api_url(slug: str) -> str:
+    if slug in APEX_ONLY_SERVICES:
+        return f"https://{slug}.dev"
+    return f"https://api.{slug}.dev"
+
+
 def fetch_spec(slug: str) -> dict:
-    urls = [
-        f"https://api.{slug}.dev/openapi.json",
-        f"https://{slug}.dev/openapi.json",
-    ]
+    if slug in APEX_ONLY_SERVICES:
+        urls = [f"https://{slug}.dev/openapi.json"]
+    else:
+        urls = [
+            f"https://api.{slug}.dev/openapi.json",
+            f"https://{slug}.dev/openapi.json",
+        ]
     last_err = None
     for url in urls:
         try:
@@ -49,10 +128,23 @@ def fetch_spec(slug: str) -> dict:
                 if resp.status == 200:
                     data = json.loads(resp.read().decode("utf-8"))
                     if isinstance(data, dict) and data.get("paths"):
-                        return data
+                        return normalize_spec_servers(slug, data)
         except Exception as exc:
             last_err = exc
     raise RuntimeError(f"failed fetching OpenAPI for {slug}: {last_err}")
+
+
+def normalize_spec_servers(slug: str, spec: dict) -> dict:
+    if slug in APEX_ONLY_SERVICES:
+        canonical = default_api_url(slug)
+        servers = spec.get("servers")
+        if not isinstance(servers, list) or not servers:
+            spec["servers"] = [{"url": canonical}]
+        else:
+            for srv in servers:
+                if isinstance(srv, dict) and srv.get("url") == f"https://api.{slug}.dev":
+                    srv["url"] = canonical
+    return spec
 
 
 def to_snake(name: str) -> str:
@@ -74,12 +166,25 @@ def to_camel(snake: str) -> str:
     return out
 
 
+def is_included_spec_path(path: str) -> bool:
+    if path.startswith("/v1/") or path in NON_V1_ALLOWED_EXACT:
+        return True
+    return any(path.startswith(pref) for pref in NON_V1_ALLOWED_PREFIXES)
+
+
+def is_connector_safe_path(path: str) -> bool:
+    low = path.lower()
+    if not low.startswith("/v1/") or "{" in low:
+        return False
+    return not any(tok in low for tok in CONNECTOR_EXCLUDED_SUBSTRINGS)
+
+
 def extract_ops(spec: dict) -> list[dict]:
     paths = spec.get("paths") or {}
     ops = []
     seen_names: set[str] = set()
     for path in sorted(paths.keys()):
-        if not (path.startswith("/v1/") or path == "/healthz"):
+        if not is_included_spec_path(path):
             continue
         item = paths[path]
         if not isinstance(item, dict):
@@ -113,10 +218,12 @@ def extract_ops(spec: dict) -> list[dict]:
 
 
 def server_url(spec: dict, slug: str) -> str:
+    if slug in APEX_ONLY_SERVICES:
+        return default_api_url(slug)
     servers = spec.get("servers") or []
     if servers and isinstance(servers[0], dict) and servers[0].get("url"):
         return str(servers[0]["url"]).rstrip("/")
-    return f"https://api.{slug}.dev"
+    return default_api_url(slug)
 
 
 def write_ts_package(slug: str, title: str, sig_hdr: str, desc: str, base_url: str, version: str, ops: list[dict]) -> None:
@@ -173,7 +280,8 @@ def write_ts_package(slug: str, title: str, sig_hdr: str, desc: str, base_url: s
         doc = op["summary"].replace("*/", "* /")
         path_tpl = op["path"]
         for p in op["path_params"]:
-            path_tpl = path_tpl.replace("{" + p + "}", "${encodeURIComponent(String(pathParams." + to_camel(to_snake(p)) + "))}")
+            pp_expr = "pathParams." + to_camel(to_snake(p))
+            path_tpl = path_tpl.replace("{" + p + "}", f"${{encodePathSegment({pp_expr}, {json.dumps(p)})}}")
         has_path = len(op["path_params"]) > 0
         pp_type = ""
         if has_path:
@@ -182,18 +290,16 @@ def write_ts_package(slug: str, title: str, sig_hdr: str, desc: str, base_url: s
         sig_args_ts = f"{pp_type}options?: RequestOptions"
         sig_args_mjs = "pathParams, options" if has_path else "options"
         if has_path:
-            call_opts = "options"
             path_expr = f"`{path_tpl}`"
         else:
-            call_opts = "options"
-            path_expr = f"'{op['path']}'"
+            path_expr = json.dumps(op["path"])
         ts_methods.append(f"""  /** {doc} */
   async {m}({sig_args_ts}): Promise<any> {{
-    return this.request("{op['method']}", {path_expr}, {call_opts});
+    return this.request("{op['method']}", {path_expr}, options);
   }}""")
         mjs_methods.append(f"""  /** {doc} */
   async {m}({sig_args_mjs}) {{
-    return this.request("{op['method']}", {path_expr}, {call_opts});
+    return this.request("{op['method']}", {path_expr}, options);
   }}""")
         dts_methods.append(f"  /** {doc} */\n  {m}({sig_args_ts}): Promise<any>;")
 
@@ -203,12 +309,31 @@ def write_ts_package(slug: str, title: str, sig_hdr: str, desc: str, base_url: s
 import {{ createHmac, timingSafeEqual }} from "node:crypto";
 
 export const DEFAULT_BASE_URL = {json.dumps(base_url)};
+export const DEFAULT_MAX_RESPONSE_BYTES = 50 * 1024 * 1024;
 export const SIGNATURE_HEADERS = {sig_header_aliases} as const;
+
+const STRICT_INT_TS = /^[1-9][0-9]*$/;
+const HEX64 = /^[0-9a-f]{{64}}$/;
+const CTRL_RE = /[\\x00-\\x1f\\x7f]/;
+const BINARY_CT_PREFIXES = [
+  "application/pdf",
+  "application/zstd",
+  "application/octet-stream",
+  "application/zip",
+  "application/gzip",
+  "application/x-tar",
+  "application/x-zstd",
+  "application/x-gzip",
+  "image/",
+  "audio/",
+  "video/",
+];
 
 export interface ClientOptions {{
   apiKey?: string;
   baseUrl?: string;
   timeoutMs?: number;
+  maxResponseBytes?: number;
   fetchImpl?: typeof fetch;
 }}
 
@@ -239,109 +364,232 @@ export interface VerifyOptions {{
 }}
 
 function normalizeHeaders(h: Record<string, string | undefined>): Record<string, string> {{
-  const out: Record<string, string> = {{}};
+  const out: Record<string, string> = Object.create(null);
   for (const [k, v] of Object.entries(h || {{}})) {{
     if (typeof v === "string") out[k.toLowerCase()] = v.trim();
   }}
   return out;
 }}
 
-function parseSignatureHeader(raw: string, fallbackTs?: string): {{ ts: string; v1: string }} | null {{
-  if (!raw) return null;
+function parseSignatureCandidates(raw: string, fallbackTs?: string): Array<{{ ts: string; v1List: string[] }}> {{
+  if (!raw) return [];
   if (raw.includes("t=") && raw.includes("v1=")) {{
-    const parts: Record<string, string> = {{}};
+    let ts = "";
+    const v1List: string[] = [];
     for (const seg of raw.split(",")) {{
-      const [k, v] = seg.split("=", 2);
-      if (k && v) parts[k.trim()] = v.trim();
+      const eq = seg.indexOf("=");
+      if (eq <= 0) continue;
+      const k = seg.slice(0, eq).trim();
+      const v = seg.slice(eq + 1).trim();
+      if (k === "t" && !ts) {{
+        ts = v;
+      }} else if (k === "v1" && v) {{
+        const low = v.toLowerCase();
+        if (HEX64.test(low)) v1List.push(low);
+      }}
     }}
-    if (parts.t && parts.v1) return {{ ts: parts.t, v1: parts.v1.toLowerCase() }};
+    if (ts && STRICT_INT_TS.test(ts) && v1List.length > 0) {{
+      return [{{ ts, v1List }}];
+    }}
+    return [];
   }}
   const sig = raw.replace(/^sha256=/i, "").trim().toLowerCase();
-  if (fallbackTs && /^[0-9a-f]{{64}}$/.test(sig)) {{
-    return {{ ts: fallbackTs, v1: sig }};
+  const fts = (fallbackTs ?? "").trim();
+  if (fts && STRICT_INT_TS.test(fts) && HEX64.test(sig)) {{
+    return [{{ ts: fts, v1List: [sig] }}];
   }}
-  return null;
+  return [];
+}}
+
+function collectCandidates(hdrs: Record<string, string>): Array<{{ ts: string; v1List: string[] }}> {{
+  const fallbackTs = hdrs["x-hook-timestamp"] || hdrs["x-webhook-timestamp"] || "";
+  const out: Array<{{ ts: string; v1List: string[] }}> = [];
+  for (const name of SIGNATURE_HEADERS) {{
+    if (hdrs[name]) {{
+      out.push(...parseSignatureCandidates(hdrs[name], fallbackTs));
+    }}
+  }}
+  return out;
 }}
 
 function bytesFromBody(rawBody: string | Uint8Array): Uint8Array {{
   return typeof rawBody === "string" ? new TextEncoder().encode(rawBody) : rawBody;
 }}
 
-export function verifyHookSignature(opts: VerifyOptions): boolean {{
-  if (!opts.secret) return false;
-  const hdrs = normalizeHeaders(opts.headers);
-  let rawSig = "";
-  for (const name of SIGNATURE_HEADERS) {{
-    if (hdrs[name]) {{ rawSig = hdrs[name]; break; }}
+function assertNonNegativeTolerance(toleranceSec: number | undefined): number {{
+  const tol = toleranceSec === undefined ? 300 : toleranceSec;
+  if (typeof tol !== "number" || !Number.isFinite(tol) || tol < 0) {{
+    throw new RangeError("toleranceSec must be a finite number >= 0");
   }}
-  const parsed = parseSignatureHeader(rawSig, hdrs["x-hook-timestamp"] || hdrs["x-webhook-timestamp"]);
-  if (!parsed) return false;
-  const tsNum = Number(parsed.ts);
-  if (!Number.isFinite(tsNum)) return false;
-  const tol = opts.toleranceSec ?? 300;
+  return tol;
+}}
+
+export function verifyHookSignature(opts: VerifyOptions): boolean {{
+  const tol = assertNonNegativeTolerance(opts.toleranceSec);
+  if (!opts || !opts.secret) return false;
+  const hdrs = normalizeHeaders(opts.headers);
+  const candidates = collectCandidates(hdrs);
+  if (candidates.length === 0) return false;
   const now = opts.nowUnix ?? Math.floor(Date.now() / 1000);
-  if (tol > 0 && Math.abs(now - tsNum) > tol) return false;
   const body = bytesFromBody(opts.rawBody);
-  const mac = createHmac("sha256", opts.secret);
-  mac.update(parsed.ts + ".");
-  mac.update(body);
-  const expected = Buffer.from(mac.digest("hex"), "utf8");
-  const actual = Buffer.from(parsed.v1, "utf8");
-  if (expected.length !== actual.length) return false;
-  return timingSafeEqual(expected, actual);
+  let matched = false;
+  for (const cand of candidates) {{
+    const tsNum = Number(cand.ts);
+    if (!Number.isSafeInteger(tsNum) || Math.abs(now - tsNum) > tol) continue;
+    const mac = createHmac("sha256", opts.secret);
+    mac.update(cand.ts + ".");
+    mac.update(body);
+    const expected = Buffer.from(mac.digest("hex"), "utf8");
+    for (const v1 of cand.v1List) {{
+      const actual = Buffer.from(v1, "utf8");
+      if (expected.length === actual.length && timingSafeEqual(expected, actual)) {{
+        matched = true;
+      }}
+    }}
+  }}
+  return matched;
 }}
 
 export async function verifyHookSignatureAsync(opts: VerifyOptions): Promise<boolean> {{
-  if (!opts.secret) return false;
+  const tol = assertNonNegativeTolerance(opts.toleranceSec);
+  if (!opts || !opts.secret) return false;
   const hdrs = normalizeHeaders(opts.headers);
-  let rawSig = "";
-  for (const name of SIGNATURE_HEADERS) {{
-    if (hdrs[name]) {{ rawSig = hdrs[name]; break; }}
-  }}
-  const parsed = parseSignatureHeader(rawSig, hdrs["x-hook-timestamp"] || hdrs["x-webhook-timestamp"]);
-  if (!parsed) return false;
-  const tsNum = Number(parsed.ts);
-  if (!Number.isFinite(tsNum)) return false;
-  const tol = opts.toleranceSec ?? 300;
+  const candidates = collectCandidates(hdrs);
+  if (candidates.length === 0) return false;
   const now = opts.nowUnix ?? Math.floor(Date.now() / 1000);
-  if (tol > 0 && Math.abs(now - tsNum) > tol) return false;
   const enc = new TextEncoder();
   const body = bytesFromBody(opts.rawBody);
-  const prefix = enc.encode(parsed.ts + ".");
-  const msg = new Uint8Array(prefix.length + body.length);
-  msg.set(prefix, 0);
-  msg.set(body, prefix.length);
   const key = await crypto.subtle.importKey("raw", enc.encode(opts.secret), {{ name: "HMAC", hash: "SHA-256" }}, false, ["sign"]);
-  const sigBuf = await crypto.subtle.sign("HMAC", key, msg);
-  const hex = Array.from(new Uint8Array(sigBuf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-  if (hex.length !== parsed.v1.length) return false;
-  let diff = 0;
-  for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ parsed.v1.charCodeAt(i);
-  return diff === 0;
+  let matched = false;
+  for (const cand of candidates) {{
+    const tsNum = Number(cand.ts);
+    if (!Number.isSafeInteger(tsNum) || Math.abs(now - tsNum) > tol) continue;
+    const prefix = enc.encode(cand.ts + ".");
+    const msg = new Uint8Array(prefix.length + body.length);
+    msg.set(prefix, 0);
+    msg.set(body, prefix.length);
+    const sigBuf = await crypto.subtle.sign("HMAC", key, msg);
+    const hex = Array.from(new Uint8Array(sigBuf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    for (const v1 of cand.v1List) {{
+      if (hex.length !== v1.length) continue;
+      let diff = 0;
+      for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ v1.charCodeAt(i);
+      if (diff === 0) matched = true;
+    }}
+  }}
+  return matched;
+}}
+
+function encodePathSegment(value: string, name = "parameter"): string {{
+  const s = String(value ?? "");
+  if (!s || s === "." || s === ".." || s.includes("/") || s.includes("\\\\") || s.includes("?") || s.includes("#") || CTRL_RE.test(s)) {{
+    throw new TypeError(`invalid path segment for ${{name}}`);
+  }}
+  return encodeURIComponent(s);
+}}
+
+function isBinaryContentType(ct: string): boolean {{
+  const low = ct.split(";", 1)[0].trim().toLowerCase();
+  return BINARY_CT_PREFIXES.some((p) => low === p || (p.endsWith("/") && low.startsWith(p)));
+}}
+
+async function readBytesBounded(res: Response, maxBytes: number): Promise<Uint8Array> {{
+  const clHeader = res.headers.get("content-length");
+  if (clHeader) {{
+    const cl = Number(clHeader);
+    if (Number.isFinite(cl) && cl > maxBytes) {{
+      throw new Error(`response exceeds maxResponseBytes (${{maxBytes}})`);
+    }}
+  }}
+  if (res.body && typeof res.body.getReader === "function") {{
+    const reader = res.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    try {{
+      while (true) {{
+        const {{ done, value }} = await reader.read();
+        if (done) break;
+        if (value) {{
+          total += value.byteLength;
+          if (total > maxBytes) {{
+            await reader.cancel().catch(() => {{}});
+            throw new Error(`response exceeds maxResponseBytes (${{maxBytes}})`);
+          }}
+          chunks.push(value);
+        }}
+      }}
+    }} finally {{
+      reader.releaseLock?.();
+    }}
+    const out = new Uint8Array(total);
+    let offset = 0;
+    for (const c of chunks) {{
+      out.set(c, offset);
+      offset += c.byteLength;
+    }}
+    return out;
+  }}
+  const buf = new Uint8Array(await res.arrayBuffer());
+  if (buf.byteLength > maxBytes) {{
+    throw new Error(`response exceeds maxResponseBytes (${{maxBytes}})`);
+  }}
+  return buf;
 }}
 
 export class {title}Client {{
   private readonly apiKey: string;
   private readonly baseUrl: string;
+  private readonly baseOrigin: string;
   private readonly timeoutMs: number;
+  private readonly maxResponseBytes: number;
   private readonly fetchImpl: typeof fetch;
 
   constructor(opts: ClientOptions = {{}}) {{
-    this.apiKey = opts.apiKey ?? "";
-    this.baseUrl = (opts.baseUrl ?? DEFAULT_BASE_URL).replace(/\\/+$/, "");
+    const apiKey = opts.apiKey ?? "";
+    if (/[\\r\\n\\x00]/.test(apiKey)) {{
+      throw new TypeError("apiKey must not contain CR, LF, or NUL characters");
+    }}
+    this.apiKey = apiKey;
+    const rawBase = (opts.baseUrl ?? DEFAULT_BASE_URL).replace(/\\/+$/, "");
+    const parsedBase = new URL(rawBase);
+    if (parsedBase.protocol !== "https:" && parsedBase.protocol !== "http:") {{
+      throw new TypeError("baseUrl must use http:// or https://");
+    }}
+    if (parsedBase.username || parsedBase.password || parsedBase.search || parsedBase.hash) {{
+      throw new TypeError("baseUrl must not include userinfo, query, or fragment");
+    }}
+    this.baseUrl = rawBase;
+    this.baseOrigin = parsedBase.origin;
     this.timeoutMs = opts.timeoutMs ?? 30000;
+    const maxBytes = opts.maxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES;
+    if (!Number.isFinite(maxBytes) || maxBytes <= 0) {{
+      throw new RangeError("maxResponseBytes must be > 0");
+    }}
+    this.maxResponseBytes = Math.floor(maxBytes);
     this.fetchImpl = opts.fetchImpl ?? globalThis.fetch;
   }}
 
   async request(method: string, path: string, options: RequestOptions = {{}}): Promise<any> {{
+    if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//") || path.includes("\\\\") || CTRL_RE.test(path)) {{
+      throw new TypeError("path must be a relative path starting with a single '/'");
+    }}
     const url = new URL(this.baseUrl + path);
+    if (url.origin !== this.baseOrigin || url.username || url.password) {{
+      throw new TypeError("resolved URL origin does not match baseUrl");
+    }}
     if (options.query) {{
       for (const [k, v] of Object.entries(options.query)) {{
         if (v !== undefined) url.searchParams.set(k, String(v));
       }}
     }}
-    const headers: Record<string, string> = {{ ...(options.headers ?? {{}}) }};
-    if (this.apiKey && !headers["Authorization"]) {{
+    const headers: Record<string, string> = Object.create(null);
+    if (options.headers) {{
+      for (const [k, v] of Object.entries(options.headers)) {{
+        if (typeof v === "string") headers[k] = v;
+      }}
+    }}
+    const hasAuth = Object.keys(headers).some((k) => k.toLowerCase() === "authorization");
+    if (this.apiKey && !hasAuth) {{
       headers["Authorization"] = `Bearer ${{this.apiKey}}`;
     }}
     let body: BodyInit | undefined;
@@ -349,7 +597,8 @@ export class {title}Client {{
       if (typeof options.body === "string" || options.body instanceof Uint8Array) {{
         body = options.body;
       }} else {{
-        headers["Content-Type"] = headers["Content-Type"] ?? "application/json";
+        const hasCT = Object.keys(headers).some((k) => k.toLowerCase() === "content-type");
+        if (!hasCT) headers["Content-Type"] = "application/json";
         body = JSON.stringify(options.body);
       }}
     }}
@@ -357,19 +606,31 @@ export class {title}Client {{
       method,
       headers,
       body,
+      redirect: "error",
       signal: AbortSignal.timeout(this.timeoutMs),
     }});
-    const ct = res.headers.get("content-type") ?? "";
-    const data = options.raw
-      ? await res.text()
-      : ct.includes("application/json")
-        ? await res.json().catch(() => null)
-        : await res.text();
-    if (!res.ok) {{
-      const msg = (data && typeof data === "object" && "error" in data && String((data as any).error)) || `HTTP ${{res.status}}`;
-      throw new IsomericaAPIError(res.status, msg, data);
+    if (res.status >= 300 && res.status < 400) {{
+      throw new IsomericaAPIError(res.status, `HTTP ${{res.status}} redirect rejected`, null);
     }}
-    return data;
+    const ct = res.headers.get("content-type") ?? "";
+    const rawBytes = await readBytesBounded(res, this.maxResponseBytes);
+    if (!res.ok) {{
+      const text = new TextDecoder("utf-8").decode(rawBytes);
+      let parsed: unknown = text;
+      if (ct.toLowerCase().includes("application/json")) {{
+        try {{ parsed = JSON.parse(text); }} catch {{ parsed = text; }}
+      }}
+      const msg = (parsed && typeof parsed === "object" && "error" in parsed && String((parsed as any).error)) || `HTTP ${{res.status}}`;
+      throw new IsomericaAPIError(res.status, msg, parsed);
+    }}
+    if (options.raw || isBinaryContentType(ct)) {{
+      return rawBytes;
+    }}
+    const text = new TextDecoder("utf-8").decode(rawBytes);
+    if (ct.toLowerCase().includes("application/json")) {{
+      try {{ return JSON.parse(text); }} catch {{ return null; }}
+    }}
+    return text;
   }}
 
 {chr(10).join(ts_methods)}
@@ -381,7 +642,25 @@ export class {title}Client {{
 import {{ createHmac, timingSafeEqual }} from "node:crypto";
 
 export const DEFAULT_BASE_URL = {json.dumps(base_url)};
+export const DEFAULT_MAX_RESPONSE_BYTES = 50 * 1024 * 1024;
 export const SIGNATURE_HEADERS = {sig_header_aliases};
+
+const STRICT_INT_TS = /^[1-9][0-9]*$/;
+const HEX64 = /^[0-9a-f]{{64}}$/;
+const CTRL_RE = /[\\x00-\\x1f\\x7f]/;
+const BINARY_CT_PREFIXES = [
+  "application/pdf",
+  "application/zstd",
+  "application/octet-stream",
+  "application/zip",
+  "application/gzip",
+  "application/x-tar",
+  "application/x-zstd",
+  "application/x-gzip",
+  "image/",
+  "audio/",
+  "video/",
+];
 
 export class IsomericaAPIError extends Error {{
   constructor(status, message, body) {{
@@ -393,102 +672,225 @@ export class IsomericaAPIError extends Error {{
 }}
 
 function normalizeHeaders(h) {{
-  const out = {{}};
+  const out = Object.create(null);
   for (const [k, v] of Object.entries(h || {{}})) {{
     if (typeof v === "string") out[k.toLowerCase()] = v.trim();
   }}
   return out;
 }}
 
-function parseSignatureHeader(raw, fallbackTs) {{
-  if (!raw) return null;
+function parseSignatureCandidates(raw, fallbackTs) {{
+  if (!raw) return [];
   if (raw.includes("t=") && raw.includes("v1=")) {{
-    const parts = {{}};
+    let ts = "";
+    const v1List = [];
     for (const seg of raw.split(",")) {{
-      const [k, v] = seg.split("=", 2);
-      if (k && v) parts[k.trim()] = v.trim();
+      const eq = seg.indexOf("=");
+      if (eq <= 0) continue;
+      const k = seg.slice(0, eq).trim();
+      const v = seg.slice(eq + 1).trim();
+      if (k === "t" && !ts) {{
+        ts = v;
+      }} else if (k === "v1" && v) {{
+        const low = v.toLowerCase();
+        if (HEX64.test(low)) v1List.push(low);
+      }}
     }}
-    if (parts.t && parts.v1) return {{ ts: parts.t, v1: parts.v1.toLowerCase() }};
+    if (ts && STRICT_INT_TS.test(ts) && v1List.length > 0) {{
+      return [{{ ts, v1List }}];
+    }}
+    return [];
   }}
   const sig = raw.replace(/^sha256=/i, "").trim().toLowerCase();
-  if (fallbackTs && /^[0-9a-f]{{64}}$/.test(sig)) return {{ ts: fallbackTs, v1: sig }};
-  return null;
+  const fts = (fallbackTs ?? "").trim();
+  if (fts && STRICT_INT_TS.test(fts) && HEX64.test(sig)) {{
+    return [{{ ts: fts, v1List: [sig] }}];
+  }}
+  return [];
+}}
+
+function collectCandidates(hdrs) {{
+  const fallbackTs = hdrs["x-hook-timestamp"] || hdrs["x-webhook-timestamp"] || "";
+  const out = [];
+  for (const name of SIGNATURE_HEADERS) {{
+    if (hdrs[name]) {{
+      out.push(...parseSignatureCandidates(hdrs[name], fallbackTs));
+    }}
+  }}
+  return out;
 }}
 
 function bytesFromBody(rawBody) {{
   return typeof rawBody === "string" ? new TextEncoder().encode(rawBody) : rawBody;
 }}
 
+function assertNonNegativeTolerance(toleranceSec) {{
+  const tol = toleranceSec === undefined ? 300 : toleranceSec;
+  if (typeof tol !== "number" || !Number.isFinite(tol) || tol < 0) {{
+    throw new RangeError("toleranceSec must be a finite number >= 0");
+  }}
+  return tol;
+}}
+
 export function verifyHookSignature(opts) {{
+  const tol = assertNonNegativeTolerance(opts?.toleranceSec);
   if (!opts || !opts.secret) return false;
   const hdrs = normalizeHeaders(opts.headers);
-  let rawSig = "";
-  for (const name of SIGNATURE_HEADERS) {{
-    if (hdrs[name]) {{ rawSig = hdrs[name]; break; }}
-  }}
-  const parsed = parseSignatureHeader(rawSig, hdrs["x-hook-timestamp"] || hdrs["x-webhook-timestamp"]);
-  if (!parsed) return false;
-  const tsNum = Number(parsed.ts);
-  if (!Number.isFinite(tsNum)) return false;
-  const tol = opts.toleranceSec ?? 300;
+  const candidates = collectCandidates(hdrs);
+  if (candidates.length === 0) return false;
   const now = opts.nowUnix ?? Math.floor(Date.now() / 1000);
-  if (tol > 0 && Math.abs(now - tsNum) > tol) return false;
   const body = bytesFromBody(opts.rawBody);
-  const mac = createHmac("sha256", opts.secret);
-  mac.update(parsed.ts + ".");
-  mac.update(body);
-  const expected = Buffer.from(mac.digest("hex"), "utf8");
-  const actual = Buffer.from(parsed.v1, "utf8");
-  if (expected.length !== actual.length) return false;
-  return timingSafeEqual(expected, actual);
+  let matched = false;
+  for (const cand of candidates) {{
+    const tsNum = Number(cand.ts);
+    if (!Number.isSafeInteger(tsNum) || Math.abs(now - tsNum) > tol) continue;
+    const mac = createHmac("sha256", opts.secret);
+    mac.update(cand.ts + ".");
+    mac.update(body);
+    const expected = Buffer.from(mac.digest("hex"), "utf8");
+    for (const v1 of cand.v1List) {{
+      const actual = Buffer.from(v1, "utf8");
+      if (expected.length === actual.length && timingSafeEqual(expected, actual)) {{
+        matched = true;
+      }}
+    }}
+  }}
+  return matched;
 }}
 
 export async function verifyHookSignatureAsync(opts) {{
+  const tol = assertNonNegativeTolerance(opts?.toleranceSec);
   if (!opts || !opts.secret) return false;
   const hdrs = normalizeHeaders(opts.headers);
-  let rawSig = "";
-  for (const name of SIGNATURE_HEADERS) {{
-    if (hdrs[name]) {{ rawSig = hdrs[name]; break; }}
-  }}
-  const parsed = parseSignatureHeader(rawSig, hdrs["x-hook-timestamp"] || hdrs["x-webhook-timestamp"]);
-  if (!parsed) return false;
-  const tsNum = Number(parsed.ts);
-  if (!Number.isFinite(tsNum)) return false;
-  const tol = opts.toleranceSec ?? 300;
+  const candidates = collectCandidates(hdrs);
+  if (candidates.length === 0) return false;
   const now = opts.nowUnix ?? Math.floor(Date.now() / 1000);
-  if (tol > 0 && Math.abs(now - tsNum) > tol) return false;
   const enc = new TextEncoder();
   const body = bytesFromBody(opts.rawBody);
-  const prefix = enc.encode(parsed.ts + ".");
-  const msg = new Uint8Array(prefix.length + body.length);
-  msg.set(prefix, 0);
-  msg.set(body, prefix.length);
   const key = await crypto.subtle.importKey("raw", enc.encode(opts.secret), {{ name: "HMAC", hash: "SHA-256" }}, false, ["sign"]);
-  const sigBuf = await crypto.subtle.sign("HMAC", key, msg);
-  const hex = Array.from(new Uint8Array(sigBuf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-  if (hex.length !== parsed.v1.length) return false;
-  let diff = 0;
-  for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ parsed.v1.charCodeAt(i);
-  return diff === 0;
+  let matched = false;
+  for (const cand of candidates) {{
+    const tsNum = Number(cand.ts);
+    if (!Number.isSafeInteger(tsNum) || Math.abs(now - tsNum) > tol) continue;
+    const prefix = enc.encode(cand.ts + ".");
+    const msg = new Uint8Array(prefix.length + body.length);
+    msg.set(prefix, 0);
+    msg.set(body, prefix.length);
+    const sigBuf = await crypto.subtle.sign("HMAC", key, msg);
+    const hex = Array.from(new Uint8Array(sigBuf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    for (const v1 of cand.v1List) {{
+      if (hex.length !== v1.length) continue;
+      let diff = 0;
+      for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ v1.charCodeAt(i);
+      if (diff === 0) matched = true;
+    }}
+  }}
+  return matched;
+}}
+
+function encodePathSegment(value, name = "parameter") {{
+  const s = String(value ?? "");
+  if (!s || s === "." || s === ".." || s.includes("/") || s.includes("\\\\") || s.includes("?") || s.includes("#") || CTRL_RE.test(s)) {{
+    throw new TypeError(`invalid path segment for ${{name}}`);
+  }}
+  return encodeURIComponent(s);
+}}
+
+function isBinaryContentType(ct) {{
+  const low = ct.split(";", 1)[0].trim().toLowerCase();
+  return BINARY_CT_PREFIXES.some((p) => low === p || (p.endsWith("/") && low.startsWith(p)));
+}}
+
+async function readBytesBounded(res, maxBytes) {{
+  const clHeader = res.headers.get("content-length");
+  if (clHeader) {{
+    const cl = Number(clHeader);
+    if (Number.isFinite(cl) && cl > maxBytes) {{
+      throw new Error(`response exceeds maxResponseBytes (${{maxBytes}})`);
+    }}
+  }}
+  if (res.body && typeof res.body.getReader === "function") {{
+    const reader = res.body.getReader();
+    const chunks = [];
+    let total = 0;
+    try {{
+      while (true) {{
+        const {{ done, value }} = await reader.read();
+        if (done) break;
+        if (value) {{
+          total += value.byteLength;
+          if (total > maxBytes) {{
+            await reader.cancel().catch(() => {{}});
+            throw new Error(`response exceeds maxResponseBytes (${{maxBytes}})`);
+          }}
+          chunks.push(value);
+        }}
+      }}
+    }} finally {{
+      reader.releaseLock?.();
+    }}
+    const out = new Uint8Array(total);
+    let offset = 0;
+    for (const c of chunks) {{
+      out.set(c, offset);
+      offset += c.byteLength;
+    }}
+    return out;
+  }}
+  const buf = new Uint8Array(await res.arrayBuffer());
+  if (buf.byteLength > maxBytes) {{
+    throw new Error(`response exceeds maxResponseBytes (${{maxBytes}})`);
+  }}
+  return buf;
 }}
 
 export class {title}Client {{
   constructor(opts = {{}}) {{
-    this.apiKey = opts.apiKey ?? "";
-    this.baseUrl = (opts.baseUrl ?? DEFAULT_BASE_URL).replace(/\\/+$/, "");
+    const apiKey = opts.apiKey ?? "";
+    if (/[\\r\\n\\x00]/.test(apiKey)) {{
+      throw new TypeError("apiKey must not contain CR, LF, or NUL characters");
+    }}
+    this.apiKey = apiKey;
+    const rawBase = (opts.baseUrl ?? DEFAULT_BASE_URL).replace(/\\/+$/, "");
+    const parsedBase = new URL(rawBase);
+    if (parsedBase.protocol !== "https:" && parsedBase.protocol !== "http:") {{
+      throw new TypeError("baseUrl must use http:// or https://");
+    }}
+    if (parsedBase.username || parsedBase.password || parsedBase.search || parsedBase.hash) {{
+      throw new TypeError("baseUrl must not include userinfo, query, or fragment");
+    }}
+    this.baseUrl = rawBase;
+    this.baseOrigin = parsedBase.origin;
     this.timeoutMs = opts.timeoutMs ?? 30000;
+    const maxBytes = opts.maxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES;
+    if (!Number.isFinite(maxBytes) || maxBytes <= 0) {{
+      throw new RangeError("maxResponseBytes must be > 0");
+    }}
+    this.maxResponseBytes = Math.floor(maxBytes);
     this.fetchImpl = opts.fetchImpl ?? globalThis.fetch;
   }}
 
   async request(method, path, options = {{}}) {{
+    if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//") || path.includes("\\\\") || CTRL_RE.test(path)) {{
+      throw new TypeError("path must be a relative path starting with a single '/'");
+    }}
     const url = new URL(this.baseUrl + path);
+    if (url.origin !== this.baseOrigin || url.username || url.password) {{
+      throw new TypeError("resolved URL origin does not match baseUrl");
+    }}
     if (options.query) {{
       for (const [k, v] of Object.entries(options.query)) {{
         if (v !== undefined) url.searchParams.set(k, String(v));
       }}
     }}
-    const headers = {{ ...(options.headers ?? {{}}) }};
-    if (this.apiKey && !headers["Authorization"]) {{
+    const headers = Object.create(null);
+    if (options.headers) {{
+      for (const [k, v] of Object.entries(options.headers)) {{
+        if (typeof v === "string") headers[k] = v;
+      }}
+    }}
+    const hasAuth = Object.keys(headers).some((k) => k.toLowerCase() === "authorization");
+    if (this.apiKey && !hasAuth) {{
       headers["Authorization"] = `Bearer ${{this.apiKey}}`;
     }}
     let body;
@@ -496,7 +898,8 @@ export class {title}Client {{
       if (typeof options.body === "string" || options.body instanceof Uint8Array) {{
         body = options.body;
       }} else {{
-        headers["Content-Type"] = headers["Content-Type"] ?? "application/json";
+        const hasCT = Object.keys(headers).some((k) => k.toLowerCase() === "content-type");
+        if (!hasCT) headers["Content-Type"] = "application/json";
         body = JSON.stringify(options.body);
       }}
     }}
@@ -504,19 +907,31 @@ export class {title}Client {{
       method,
       headers,
       body,
+      redirect: "error",
       signal: AbortSignal.timeout(this.timeoutMs),
     }});
-    const ct = res.headers.get("content-type") ?? "";
-    const data = options.raw
-      ? await res.text()
-      : ct.includes("application/json")
-        ? await res.json().catch(() => null)
-        : await res.text();
-    if (!res.ok) {{
-      const msg = (data && typeof data === "object" && "error" in data && String(data.error)) || `HTTP ${{res.status}}`;
-      throw new IsomericaAPIError(res.status, msg, data);
+    if (res.status >= 300 && res.status < 400) {{
+      throw new IsomericaAPIError(res.status, `HTTP ${{res.status}} redirect rejected`, null);
     }}
-    return data;
+    const ct = res.headers.get("content-type") ?? "";
+    const rawBytes = await readBytesBounded(res, this.maxResponseBytes);
+    if (!res.ok) {{
+      const text = new TextDecoder("utf-8").decode(rawBytes);
+      let parsed = text;
+      if (ct.toLowerCase().includes("application/json")) {{
+        try {{ parsed = JSON.parse(text); }} catch {{ parsed = text; }}
+      }}
+      const msg = (parsed && typeof parsed === "object" && "error" in parsed && String(parsed.error)) || `HTTP ${{res.status}}`;
+      throw new IsomericaAPIError(res.status, msg, parsed);
+    }}
+    if (options.raw || isBinaryContentType(ct)) {{
+      return rawBytes;
+    }}
+    const text = new TextDecoder("utf-8").decode(rawBytes);
+    if (ct.toLowerCase().includes("application/json")) {{
+      try {{ return JSON.parse(text); }} catch {{ return null; }}
+    }}
+    return text;
   }}
 
 {chr(10).join(mjs_methods)}
@@ -525,8 +940,9 @@ export class {title}Client {{
     (pkg_dir / "dist" / "index.mjs").write_text(mjs_src, encoding="utf-8")
 
     dts_src = f"""export const DEFAULT_BASE_URL: string;
+export const DEFAULT_MAX_RESPONSE_BYTES: number;
 export const SIGNATURE_HEADERS: readonly string[];
-export interface ClientOptions {{ apiKey?: string; baseUrl?: string; timeoutMs?: number; fetchImpl?: typeof fetch; }}
+export interface ClientOptions {{ apiKey?: string; baseUrl?: string; timeoutMs?: number; maxResponseBytes?: number; fetchImpl?: typeof fetch; }}
 export interface RequestOptions {{ query?: Record<string, string | number | boolean | undefined>; body?: unknown; headers?: Record<string, string>; raw?: boolean; }}
 export interface VerifyOptions {{ rawBody: string | Uint8Array; headers: Record<string, string | undefined>; secret: string; toleranceSec?: number; nowUnix?: number; }}
 export class IsomericaAPIError extends Error {{ readonly status: number; readonly body: unknown; constructor(status: number, message: string, body: unknown); }}
@@ -551,7 +967,7 @@ const client = new {title}Client({{ apiKey: process.env.{slug.upper()}_API_KEY }
 const health = await client.request("GET", "/healthz");
 ```
 
-- OpenAPI 3.1: `https://api.{slug}.dev/openapi.json`
+- OpenAPI 3.1: `{base_url}/openapi.json`
 - Postman v2.1: `https://{slug}.dev/postman.json`
 - Bruno v1: `https://{slug}.dev/bruno.json`
 """
@@ -581,7 +997,7 @@ dependencies = []
 [project.urls]
 Homepage = "https://{slug}.dev"
 Repository = "https://github.com/dnoe/isomerica-sdks"
-OpenAPI = "https://api.{slug}.dev/openapi.json"
+OpenAPI = "{base_url}/openapi.json"
 """
     (pkg_dir / "pyproject.toml").write_text(pyproject, encoding="utf-8")
     (mod_dir / "py.typed").write_text("", encoding="utf-8")
@@ -595,10 +1011,39 @@ import hmac
 import hashlib
 import re
 import time
-from typing import Mapping, Optional, Union
+from typing import List, Mapping, Optional, Tuple, Union
 
 SIGNATURE_HEADERS = {tuple(sig_aliases)!r}
 _HEX64 = re.compile(r"^[0-9a-f]{{64}}$")
+_STRICT_INT_TS = re.compile(r"^[1-9][0-9]*$")
+
+
+def _parse_candidates(raw_sig: str, fallback_ts: str) -> List[Tuple[str, List[str]]]:
+    if not raw_sig:
+        return []
+    if "t=" in raw_sig and "v1=" in raw_sig:
+        ts = ""
+        v1_list: List[str] = []
+        for seg in raw_sig.split(","):
+            if "=" not in seg:
+                continue
+            k, v = seg.split("=", 1)
+            k = k.strip()
+            v = v.strip()
+            if k == "t" and not ts:
+                ts = v
+            elif k == "v1" and v:
+                low = v.lower()
+                if _HEX64.match(low):
+                    v1_list.append(low)
+        if ts and _STRICT_INT_TS.match(ts) and v1_list:
+            return [(ts, v1_list)]
+        return []
+    cand = raw_sig.removeprefix("sha256=").removeprefix("SHA256=").strip().lower()
+    fts = fallback_ts.strip()
+    if fts and _STRICT_INT_TS.match(fts) and _HEX64.match(cand):
+        return [(fts, [cand])]
+    return []
 
 
 def verify_hook_signature(
@@ -608,45 +1053,32 @@ def verify_hook_signature(
     tolerance_sec: int = 300,
     now_unix: Optional[int] = None,
 ) -> bool:
+    if isinstance(tolerance_sec, bool) or tolerance_sec < 0:
+        raise ValueError("tolerance_sec must be >= 0")
     if not secret:
         return False
     norm = {{k.lower(): v.strip() for k, v in (headers or {{}}).items() if isinstance(v, str)}}
-    raw_sig = ""
+    fallback_ts = norm.get("x-hook-timestamp") or norm.get("x-webhook-timestamp") or ""
+    candidates: List[Tuple[str, List[str]]] = []
     for hdr in SIGNATURE_HEADERS:
-        if hdr in norm and norm[hdr]:
-            raw_sig = norm[hdr]
-            break
-    if not raw_sig:
+        val = norm.get(hdr)
+        if val:
+            candidates.extend(_parse_candidates(val, fallback_ts))
+    if not candidates:
         return False
 
-    ts = ""
-    v1 = ""
-    if "t=" in raw_sig and "v1=" in raw_sig:
-        parts = {{}}
-        for seg in raw_sig.split(","):
-            if "=" in seg:
-                k, v = seg.split("=", 1)
-                parts[k.strip()] = v.strip()
-        ts = parts.get("t", "")
-        v1 = parts.get("v1", "").lower()
-    else:
-        cand = raw_sig.removeprefix("sha256=").removeprefix("SHA256=").strip().lower()
-        ts = norm.get("x-hook-timestamp") or norm.get("x-webhook-timestamp") or ""
-        if _HEX64.match(cand):
-            v1 = cand
-
-    if not ts or not v1 or not _HEX64.match(v1):
-        return False
-    try:
-        ts_num = int(ts)
-    except ValueError:
-        return False
     now = int(time.time()) if now_unix is None else int(now_unix)
-    if tolerance_sec > 0 and abs(now - ts_num) > tolerance_sec:
-        return False
     body_bytes = raw_body.encode("utf-8") if isinstance(raw_body, str) else bytes(raw_body)
-    expected = hmac.new(secret.encode("utf-8"), ts.encode("utf-8") + b"." + body_bytes, hashlib.sha256).hexdigest()
-    return hmac.compare_digest(expected, v1)
+    matched = False
+    for ts, v1_list in candidates:
+        ts_num = int(ts)
+        if abs(now - ts_num) > tolerance_sec:
+            continue
+        expected = hmac.new(secret.encode("utf-8"), ts.encode("utf-8") + b"." + body_bytes, hashlib.sha256).hexdigest()
+        for v1 in v1_list:
+            if hmac.compare_digest(expected, v1):
+                matched = True
+    return matched
 '''
     (mod_dir / "webhook.py").write_text(webhook_py, encoding="utf-8")
 
@@ -659,7 +1091,7 @@ def verify_hook_signature(
         path_expr = op["path"]
         for p in op["path_params"]:
             sn = to_snake(p)
-            path_expr = path_expr.replace("{" + p + "}", f"{{urllib.parse.quote(str({sn}), safe='')}}")
+            path_expr = path_expr.replace("{" + p + "}", f'{{_encode_path_segment({sn}, {p!r})}}')
         py_methods.append(f'''    def {m}({sig_str}) -> Any:
         """{doc}"""
         return self.request("{op['method']}", f"{path_expr}", query=query, body=body, headers=headers, raw=raw)''')
@@ -669,12 +1101,63 @@ def verify_hook_signature(
 from __future__ import annotations
 
 import json
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
 from typing import Any, Dict, Optional
 
 DEFAULT_BASE_URL = {base_url!r}
+DEFAULT_MAX_RESPONSE_BYTES = 50 * 1024 * 1024
+_CTRL_RE = re.compile(r"[\\x00-\\x1f\\x7f]")
+_BINARY_CT_PREFIXES = (
+    "application/pdf",
+    "application/zstd",
+    "application/octet-stream",
+    "application/zip",
+    "application/gzip",
+    "application/x-tar",
+    "application/x-zstd",
+    "application/x-gzip",
+    "image/",
+    "audio/",
+    "video/",
+)
+
+
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str) -> None:
+        return None
+
+
+_NO_REDIRECT_OPENER = urllib.request.build_opener(_NoRedirectHandler())
+
+
+def _encode_path_segment(value: str, name: str = "parameter") -> str:
+    s = str(value)
+    if (
+        not s
+        or s in (".", "..")
+        or "/" in s
+        or "\\\\" in s
+        or "?" in s
+        or "#" in s
+        or _CTRL_RE.search(s)
+    ):
+        raise ValueError(f"invalid path segment for {{name}}")
+    return urllib.parse.quote(s, safe="")
+
+
+def _is_binary_content_type(ct: str) -> bool:
+    low = ct.split(";", 1)[0].strip().lower()
+    return any(low == p or (p.endswith("/") and low.startswith(p)) for p in _BINARY_CT_PREFIXES)
+
+
+def _read_bounded(stream: Any, max_bytes: int) -> bytes:
+    data = stream.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise ValueError(f"response exceeds max_response_bytes ({{max_bytes}})")
+    return data
 
 
 class IsomericaAPIError(Exception):
@@ -685,10 +1168,28 @@ class IsomericaAPIError(Exception):
 
 
 class {title}Client:
-    def __init__(self, api_key: str = "", base_url: str = DEFAULT_BASE_URL, timeout_sec: float = 30.0) -> None:
+    def __init__(
+        self,
+        api_key: str = "",
+        base_url: str = DEFAULT_BASE_URL,
+        timeout_sec: float = 30.0,
+        max_response_bytes: int = DEFAULT_MAX_RESPONSE_BYTES,
+    ) -> None:
+        if any(ch in api_key for ch in ("\\r", "\\n", "\\x00")):
+            raise ValueError("api_key must not contain CR, LF, or NUL characters")
+        cleaned_base = base_url.rstrip("/")
+        parsed = urllib.parse.urlsplit(cleaned_base)
+        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+            raise ValueError("base_url must be a valid http:// or https:// URL")
+        if parsed.username or parsed.password or parsed.query or parsed.fragment:
+            raise ValueError("base_url must not include userinfo, query, or fragment")
+        if max_response_bytes <= 0:
+            raise ValueError("max_response_bytes must be > 0")
         self.api_key = api_key
-        self.base_url = base_url.rstrip("/")
+        self.base_url = cleaned_base
+        self._base_origin = (parsed.scheme.lower(), parsed.netloc.lower())
         self.timeout_sec = timeout_sec
+        self.max_response_bytes = int(max_response_bytes)
 
     def request(
         self,
@@ -699,14 +1200,18 @@ class {title}Client:
         headers: Optional[Dict[str, str]] = None,
         raw: bool = False,
     ) -> Any:
+        if not isinstance(path, str) or not path.startswith("/") or path.startswith("//") or "\\\\" in path or _CTRL_RE.search(path):
+            raise ValueError("path must be a relative path starting with a single '/'")
         url = self.base_url + path
+        parsed = urllib.parse.urlsplit(url)
+        if (parsed.scheme.lower(), parsed.netloc.lower()) != self._base_origin or parsed.username or parsed.password:
+            raise ValueError("resolved URL origin does not match base_url")
         if query:
             clean = {{k: v for k, v in query.items() if v is not None}}
             if clean:
                 url = url + "?" + urllib.parse.urlencode(clean)
         hdrs = dict(headers or {{}})
-        if self.api_key and "Authorization" not in hdrs:
-            hdrs["Authorization"] = f"Bearer {{self.api_key}}"
+        has_auth = any(k.lower() == "authorization" for k in hdrs)
         data: Optional[bytes] = None
         if body is not None:
             if isinstance(body, (bytes, bytearray)):
@@ -714,37 +1219,40 @@ class {title}Client:
             elif isinstance(body, str):
                 data = body.encode("utf-8")
             else:
-                hdrs.setdefault("Content-Type", "application/json")
+                if not any(k.lower() == "content-type" for k in hdrs):
+                    hdrs["Content-Type"] = "application/json"
                 data = json.dumps(body).encode("utf-8")
         req = urllib.request.Request(url, data=data, headers=hdrs, method=method.upper())
+        if self.api_key and not has_auth:
+            req.add_unredirected_header("Authorization", f"Bearer {{self.api_key}}")
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout_sec) as resp:
-                raw_bytes = resp.read()
+            with _NO_REDIRECT_OPENER.open(req, timeout=self.timeout_sec) as resp:
+                raw_bytes = _read_bounded(resp, self.max_response_bytes)
                 ct = resp.headers.get("Content-Type", "")
-                if raw:
-                    return raw_bytes.decode("utf-8", "replace")
-                if "application/json" in ct:
+                if raw or _is_binary_content_type(ct):
+                    return raw_bytes
+                if "application/json" in ct.lower():
                     return json.loads(raw_bytes.decode("utf-8"))
                 return raw_bytes.decode("utf-8", "replace")
         except urllib.error.HTTPError as exc:
-            err_bytes = exc.read()
+            err_bytes = _read_bounded(exc, self.max_response_bytes)
             text = err_bytes.decode("utf-8", "replace")
-            parsed: Any = text
+            parsed_err: Any = text
             try:
-                parsed = json.loads(text)
+                parsed_err = json.loads(text)
             except Exception:
                 pass
-            msg = parsed.get("error", f"HTTP {{exc.code}}") if isinstance(parsed, dict) else f"HTTP {{exc.code}}"
-            raise IsomericaAPIError(exc.code, str(msg), parsed) from exc
+            msg = parsed_err.get("error", f"HTTP {{exc.code}}") if isinstance(parsed_err, dict) else f"HTTP {{exc.code}}"
+            raise IsomericaAPIError(exc.code, str(msg), parsed_err) from exc
 
 {chr(10).join(py_methods)}
 '''
     (mod_dir / "client.py").write_text(client_py, encoding="utf-8")
 
-    init_py = f'''from .client import DEFAULT_BASE_URL, IsomericaAPIError, {title}Client
+    init_py = f'''from .client import DEFAULT_BASE_URL, DEFAULT_MAX_RESPONSE_BYTES, IsomericaAPIError, {title}Client
 from .webhook import SIGNATURE_HEADERS, verify_hook_signature
 
-__all__ = ["DEFAULT_BASE_URL", "SIGNATURE_HEADERS", "IsomericaAPIError", "{title}Client", "verify_hook_signature"]
+__all__ = ["DEFAULT_BASE_URL", "DEFAULT_MAX_RESPONSE_BYTES", "SIGNATURE_HEADERS", "IsomericaAPIError", "{title}Client", "verify_hook_signature"]
 '''
     (mod_dir / "__init__.py").write_text(init_py, encoding="utf-8")
 
@@ -764,7 +1272,14 @@ client = {title}Client(api_key="YOUR_API_KEY")
 def write_make_blueprint(slug: str, title: str, base_url: str, ops: list[dict]) -> None:
     make_dir = ROOT / "connectors" / "make"
     make_dir.mkdir(parents=True, exist_ok=True)
-    primary = next((o for o in ops if o["method"] == "POST" and "/v1/" in o["path"] and "{" not in o["path"]), ops[0])
+    if slug in PRIMARY_MAKE_ENDPOINTS:
+        primary_method, primary_path = PRIMARY_MAKE_ENDPOINTS[slug]
+    else:
+        primary = next(
+            (o for o in ops if o["method"] == "POST" and is_connector_safe_path(o["path"])),
+            ops[0],
+        )
+        primary_method, primary_path = primary["method"], primary["path"]
     bp = {
         "name": f"{title} ({slug}.dev) — Webhook Intake & API Blueprint",
         "flow": [
@@ -782,8 +1297,8 @@ def write_make_blueprint(slug: str, title: str, base_url: str, ops: list[dict]) 
                 "version": 3,
                 "parameters": {"handleErrors": True, "useNewZLibDeCompress": True},
                 "mapper": {
-                    "url": f"{base_url}{primary['path']}",
-                    "method": primary["method"].lower(),
+                    "url": f"{base_url}{primary_path}",
+                    "method": primary_method.lower(),
                     "headers": [
                         {"name": "Authorization", "value": f"Bearer {{{{{slug.upper()}_API_KEY}}}}"},
                         {"name": "Content-Type", "value": "application/json"},
@@ -812,10 +1327,10 @@ def write_pipeline_make_blueprint() -> None:
     make_dir = ROOT / "connectors" / "make"
     make_dir.mkdir(parents=True, exist_ok=True)
     stages = [
-        (1, "SieveHook Verify & Dedup", "https://api.sievehook.dev/v1/ingest"),
-        (2, "MapHook Declarative Transform", "https://api.maphook.dev/v1/map"),
-        (3, "JoinHook Multi-Event Barrier", "https://api.joinhook.dev/v1/barriers"),
-        (4, "SpoolHook Durable Delivery", "https://api.spoolhook.dev/v1/events"),
+        (1, "SieveHook Verify & Dedup", "https://api.sievehook.dev/v1/in/{{SIEVEHOOK_ROUTE_ID}}"),
+        (2, "MapHook Declarative Transform", "https://api.maphook.dev/v1/in/{{MAPHOOK_ROUTE_ID}}"),
+        (3, "JoinHook Multi-Event Barrier", "https://api.joinhook.dev/v1/in/{{JOINHOOK_BARRIER_ID}}"),
+        (4, "SpoolHook Durable Delivery", "https://api.spoolhook.dev/v1/in/{{SPOOLHOOK_QUEUE_ID}}"),
     ]
     flow = []
     for idx, label, url in stages:
@@ -853,8 +1368,12 @@ def write_pipeline_make_blueprint() -> None:
 
 def write_zapier_app(slug: str, title: str, base_url: str, version: str, ops: list[dict]) -> None:
     zdir = ROOT / "connectors" / "zapier" / slug
+    creates_dir = zdir / "creates"
     (zdir / "triggers").mkdir(parents=True, exist_ok=True)
-    (zdir / "creates").mkdir(parents=True, exist_ok=True)
+    creates_dir.mkdir(parents=True, exist_ok=True)
+    # Remove stale create files so excluded endpoints never linger after regeneration.
+    for old_file in creates_dir.glob("*.js"):
+        old_file.unlink()
 
     ver = version if re.match(r"^\d+\.\d+\.\d+", version) else "0.1.0"
     pkg = {
@@ -866,6 +1385,16 @@ def write_zapier_app(slug: str, title: str, base_url: str, version: str, ops: li
         "dependencies": {"zapier-platform-core": "^15.0.0"},
     }
     (zdir / "package.json").write_text(json.dumps(pkg, indent=2) + "\n", encoding="utf-8")
+
+    if slug in SUITE_AUTH_SERVICES:
+        test_url = f"{base_url}/v1/suite/status"
+        conn_label = f"{title} ({{{{bundle.inputData.tenant_id}}}})"
+    elif slug == "zughook":
+        test_url = f"{base_url}/v1/tenant/me"
+        conn_label = f"{title} ({{{{bundle.inputData.tenant.id}}}})"
+    else:
+        test_url = f"{base_url}/v1/usage"
+        conn_label = f"{title} ({{{{bundle.inputData.plan}}}})"
 
     auth_js = f"""module.exports = {{
   type: "custom",
@@ -879,10 +1408,10 @@ def write_zapier_app(slug: str, title: str, base_url: str, version: str, ops: li
     }},
   ],
   test: {{
-    url: "{base_url}/v1/usage",
+    url: "{test_url}",
     headers: {{ Authorization: "Bearer {{{{bundle.authData.apiKey}}}}" }},
   }},
-  connectionLabel: "{title} ({{{{bundle.authData.apiKey}}}})",
+  connectionLabel: "{conn_label}",
 }};
 """
     (zdir / "authentication.js").write_text(auth_js, encoding="utf-8")
@@ -905,7 +1434,20 @@ def write_zapier_app(slug: str, title: str, base_url: str, version: str, ops: li
 """
     (zdir / "triggers" / "webhook.js").write_text(trig_js, encoding="utf-8")
 
-    create_ops = [o for o in ops if o["method"] == "POST" and "/v1/" in o["path"] and "{" not in o["path"] and "/billing/" not in o["path"] and "/auth/" not in o["path"]][:5]
+    safe_posts = [o for o in ops if o["method"] == "POST" and is_connector_safe_path(o["path"])]
+    by_path = {o["path"]: o for o in safe_posts}
+    create_ops: list[dict] = []
+    seen_paths: set[str] = set()
+    for preferred in ZAPIER_CREATE_PREFS.get(slug, []):
+        if preferred in by_path and preferred not in seen_paths:
+            create_ops.append(by_path[preferred])
+            seen_paths.add(preferred)
+    for o in safe_posts:
+        if len(create_ops) >= 5:
+            break
+        if o["path"] not in seen_paths:
+            create_ops.append(o)
+            seen_paths.add(o["path"])
     if not create_ops:
         create_ops = [{"py_name": "invoke_api", "summary": f"Call {title} API", "method": "GET", "path": "/healthz"}]
     create_requires = []
@@ -938,7 +1480,7 @@ def write_zapier_app(slug: str, title: str, base_url: str, version: str, ops: li
   }},
 }};
 """
-        (zdir / "creates" / f"{ckey}.js").write_text(cj, encoding="utf-8")
+        (creates_dir / f"{ckey}.js").write_text(cj, encoding="utf-8")
         create_requires.append((ckey, f"./creates/{ckey}"))
 
     creates_block = ",\n    ".join(f'"{k}": require("{p}")' for k, p in create_requires)
@@ -974,7 +1516,7 @@ def main() -> int:
     for slug, title, sig_hdr, desc in SERVICES:
         spec_path = specs_dir / f"{slug}.openapi.json"
         if use_cached and spec_path.exists():
-            spec = json.loads(spec_path.read_text(encoding="utf-8"))
+            spec = normalize_spec_servers(slug, json.loads(spec_path.read_text(encoding="utf-8")))
         else:
             spec = fetch_spec(slug)
             spec_path.write_text(json.dumps(spec, indent=2, sort_keys=True) + "\n", encoding="utf-8")

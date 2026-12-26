@@ -13,5 +13,5 @@ module.exports = {
     url: "https://api.ledeshook.dev/v1/usage",
     headers: { Authorization: "Bearer {{bundle.authData.apiKey}}" },
   },
-  connectionLabel: "LedesHook ({{bundle.authData.apiKey}})",
+  connectionLabel: "LedesHook ({{bundle.inputData.plan}})",
 };

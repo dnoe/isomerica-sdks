@@ -9,7 +9,7 @@
         "handleErrors": true
       },
       "mapper": {
-        "url": "https://api.sievehook.dev/v1/ingest",
+        "url": "https://api.sievehook.dev/v1/in/{{SIEVEHOOK_ROUTE_ID}}",
         "method": "post",
         "headers": [
           {
@@ -45,7 +45,7 @@
         "handleErrors": true
       },
       "mapper": {
-        "url": "https://api.maphook.dev/v1/map",
+        "url": "https://api.maphook.dev/v1/in/{{MAPHOOK_ROUTE_ID}}",
         "method": "post",
         "headers": [
           {
@@ -81,7 +81,7 @@
         "handleErrors": true
       },
       "mapper": {
-        "url": "https://api.joinhook.dev/v1/barriers",
+        "url": "https://api.joinhook.dev/v1/in/{{JOINHOOK_BARRIER_ID}}",
         "method": "post",
         "headers": [
           {
@@ -117,7 +117,7 @@
         "handleErrors": true
       },
       "mapper": {
-        "url": "https://api.spoolhook.dev/v1/events",
+        "url": "https://api.spoolhook.dev/v1/in/{{SPOOLHOOK_QUEUE_ID}}",
         "method": "post",
         "headers": [
           {

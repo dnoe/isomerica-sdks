@@ -1,4 +1,4 @@
-from .client import DEFAULT_BASE_URL, IsomericaAPIError, MapHookClient
+from .client import DEFAULT_BASE_URL, DEFAULT_MAX_RESPONSE_BYTES, IsomericaAPIError, MapHookClient
 from .webhook import SIGNATURE_HEADERS, verify_hook_signature
 
-__all__ = ["DEFAULT_BASE_URL", "SIGNATURE_HEADERS", "IsomericaAPIError", "MapHookClient", "verify_hook_signature"]
+__all__ = ["DEFAULT_BASE_URL", "DEFAULT_MAX_RESPONSE_BYTES", "SIGNATURE_HEADERS", "IsomericaAPIError", "MapHookClient", "verify_hook_signature"]

@@ -1,6 +1,7 @@
 export const DEFAULT_BASE_URL: string;
+export const DEFAULT_MAX_RESPONSE_BYTES: number;
 export const SIGNATURE_HEADERS: readonly string[];
-export interface ClientOptions { apiKey?: string; baseUrl?: string; timeoutMs?: number; fetchImpl?: typeof fetch; }
+export interface ClientOptions { apiKey?: string; baseUrl?: string; timeoutMs?: number; maxResponseBytes?: number; fetchImpl?: typeof fetch; }
 export interface RequestOptions { query?: Record<string, string | number | boolean | undefined>; body?: unknown; headers?: Record<string, string>; raw?: boolean; }
 export interface VerifyOptions { rawBody: string | Uint8Array; headers: Record<string, string | undefined>; secret: string; toleranceSec?: number; nowUnix?: number; }
 export class IsomericaAPIError extends Error { readonly status: number; readonly body: unknown; constructor(status: number, message: string, body: unknown); }
@@ -59,4 +60,6 @@ export class SpoolHookClient {
   postV1SignupWaitlist(options?: RequestOptions): Promise<any>;
   /** Receive signed Stripe subscription lifecycle webhooks */
   postV1StripeWebhook(options?: RequestOptions): Promise<any>;
+  /** Inspect authenticated tenant and unified iso_suite_* bundle status */
+  getV1SuiteStatus(options?: RequestOptions): Promise<any>;
 }

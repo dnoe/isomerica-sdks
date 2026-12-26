@@ -25,7 +25,7 @@
         "useNewZLibDeCompress": true
       },
       "mapper": {
-        "url": "https://api.sievehook.dev/v1/billing/checkout",
+        "url": "https://api.sievehook.dev/v1/in/{{SIEVEHOOK_ROUTE_ID}}",
         "method": "post",
         "headers": [
           {

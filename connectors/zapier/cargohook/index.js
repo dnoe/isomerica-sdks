@@ -9,10 +9,10 @@ module.exports = {
     [webhookTrigger.key]: webhookTrigger,
   },
   creates: {
+    "post_v1_parse": require("./creates/post_v1_parse"),
     "post_v1_audit": require("./creates/post_v1_audit"),
     "post_v1_convert": require("./creates/post_v1_convert"),
-    "post_v1_demo_awb": require("./creates/post_v1_demo_awb"),
-    "post_v1_demo_inspect": require("./creates/post_v1_demo_inspect"),
-    "post_v1_demo_pricing": require("./creates/post_v1_demo_pricing"),
+    "post_v1_generate": require("./creates/post_v1_generate"),
+    "post_v1_timelines_stitch": require("./creates/post_v1_timelines_stitch"),
   },
 };

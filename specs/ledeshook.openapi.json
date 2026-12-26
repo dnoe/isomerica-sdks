@@ -65,6 +65,134 @@
         ],
         "type": "object"
       },
+      "AutoFixAction": {
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "type": "string"
+          },
+          "before": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "message"
+        ],
+        "type": "object"
+      },
+      "AutoFixResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "after_errors": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "after_warnings": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "before_errors": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "before_warnings": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "diagnostics": {
+            "items": {
+              "$ref": "#/components/schemas/Diagnostic"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "fixes_applied": {
+            "items": {
+              "$ref": "#/components/schemas/AutoFixAction"
+            },
+            "type": "array"
+          },
+          "ledes": {
+            "type": "string"
+          },
+          "ocg_ruleset_id": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "parse_time_us": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "repaired": {
+            "type": "boolean"
+          },
+          "repairs": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "source_dialect": {
+            "type": "string"
+          },
+          "target_dialect": {
+            "type": "string"
+          },
+          "units_billed": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "request_id",
+          "source_dialect",
+          "target_dialect",
+          "profile",
+          "valid",
+          "repaired",
+          "before_errors",
+          "before_warnings",
+          "after_errors",
+          "after_warnings",
+          "fixes_applied",
+          "repairs",
+          "diagnostics",
+          "ledes",
+          "units_billed",
+          "parse_time_us"
+        ],
+        "type": "object"
+      },
       "CanonicalPayload": {
         "additionalProperties": false,
         "properties": {
@@ -355,7 +483,11 @@
               "legaltracker",
               "counsellink",
               "tymetrix360",
-              "brightflag"
+              "brightflag",
+              "simplelegal",
+              "onit",
+              "collaborati",
+              "legalx"
             ],
             "type": "string"
           },
@@ -402,7 +534,11 @@
               "legaltracker",
               "counsellink",
               "tymetrix360",
-              "brightflag"
+              "brightflag",
+              "simplelegal",
+              "onit",
+              "collaborati",
+              "legalx"
             ],
             "type": "string"
           },
@@ -517,6 +653,92 @@
           "diagnostics",
           "parse_time_us",
           "units_billed"
+        ],
+        "type": "object"
+      },
+      "DemoOCGEvaluateRequest": {
+        "properties": {
+          "ledes": {
+            "type": "string"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "ruleset": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "ledes"
+        ],
+        "type": "object"
+      },
+      "DemoOCGEvaluateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "diagnostics": {
+            "items": {
+              "$ref": "#/components/schemas/Diagnostic"
+            },
+            "type": "array"
+          },
+          "errors_count": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ocg_diagnostics": {
+            "items": {
+              "$ref": "#/components/schemas/Diagnostic"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "parse_time_us": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "portal_diagnostics": {
+            "items": {
+              "$ref": "#/components/schemas/Diagnostic"
+            },
+            "type": "array"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "ruleset": {
+            "type": "object"
+          },
+          "units_billed": {
+            "const": 0,
+            "type": "integer"
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "warnings_count": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "request_id",
+          "profile",
+          "valid",
+          "errors_count",
+          "warnings_count",
+          "ruleset",
+          "portal_diagnostics",
+          "ocg_diagnostics",
+          "diagnostics",
+          "units_billed",
+          "parse_time_us"
         ],
         "type": "object"
       },
@@ -1883,7 +2105,11 @@
               "legaltracker",
               "counsellink",
               "tymetrix360",
-              "brightflag"
+              "brightflag",
+              "simplelegal",
+              "onit",
+              "collaborati",
+              "legalx"
             ],
             "type": "string"
           },
@@ -1930,7 +2156,11 @@
               "legaltracker",
               "counsellink",
               "tymetrix360",
-              "brightflag"
+              "brightflag",
+              "simplelegal",
+              "onit",
+              "collaborati",
+              "legalx"
             ],
             "type": "string"
           },
@@ -2268,6 +2498,243 @@
         "summary": "Issue free lds_test_ sandbox key (50 units/mo)"
       }
     },
+    "/v1/autofix": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Corporate e-billing portal conformance profile",
+            "in": "query",
+            "name": "profile",
+            "required": false,
+            "schema": {
+              "enum": [
+                "standard",
+                "legaltracker",
+                "counsellink",
+                "tymetrix360",
+                "brightflag",
+                "simplelegal",
+                "onit",
+                "collaborati",
+                "legalx"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Target LEDES output dialect",
+            "in": "query",
+            "name": "target",
+            "required": false,
+            "schema": {
+              "enum": [
+                "1998b",
+                "98bi",
+                "98bi_v2",
+                "xml20",
+                "xml21",
+                "xml22"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional tenant OCG ruleset ID to enforce (paid plans only)",
+            "in": "query",
+            "name": "ocg_ruleset",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Strict consumer PII scan mode (rejects SSN/PAN patterns)",
+            "in": "query",
+            "name": "pii",
+            "required": false,
+            "schema": {
+              "enum": [
+                "strict",
+                "off"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional per-request hard monthly spend cap override in USD (e.g. 55.00)",
+            "in": "header",
+            "name": "X-Spend-Cap-USD",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/xml": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/xml": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoFixResponse"
+                }
+              }
+            },
+            "description": "Auto-repaired LEDES output and before/after diagnostics",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              },
+              "X-Meter-Units": {
+                "$ref": "#/components/headers/XMeterUnits"
+              },
+              "X-Parse-Time-Us": {
+                "$ref": "#/components/headers/XParseTimeUs"
+              },
+              "X-Period-Unit-Cap": {
+                "$ref": "#/components/headers/XPeriodUnitCap"
+              },
+              "X-Period-Units-Used": {
+                "$ref": "#/components/headers/XPeriodUnitsUsed"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request parameters, headers, or JSON body",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden for current API key mode, plan, or route limit",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request payload exceeds maximum byte limit",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable LEDES payload or strict PII rejection",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              },
+              "X-Meter-Units": {
+                "$ref": "#/components/headers/XMeterUnits"
+              },
+              "X-Parse-Time-Us": {
+                "$ref": "#/components/headers/XParseTimeUs"
+              },
+              "X-Period-Unit-Cap": {
+                "$ref": "#/components/headers/XPeriodUnitCap"
+              },
+              "X-Period-Units-Used": {
+                "$ref": "#/components/headers/XPeriodUnitsUsed"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit or monthly spend cap exceeded",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Deterministically repair delimiters, line numbers, IF/IE units, billing dates, and int64 rounding/totals"
+      }
+    },
     "/v1/billing/checkout": {
       "post": {
         "requestBody": {
@@ -2571,7 +3038,11 @@
                 "legaltracker",
                 "counsellink",
                 "tymetrix360",
-                "brightflag"
+                "brightflag",
+                "simplelegal",
+                "onit",
+                "collaborati",
+                "legalx"
               ],
               "type": "string"
             }
@@ -2805,6 +3276,190 @@
         "summary": "Lossless cross-dialect LEDES conversion (with optional JSON currency/tax overlay)"
       }
     },
+    "/v1/demo/autofix": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Corporate e-billing portal conformance profile",
+            "in": "query",
+            "name": "profile",
+            "required": false,
+            "schema": {
+              "enum": [
+                "standard",
+                "legaltracker",
+                "counsellink",
+                "tymetrix360",
+                "brightflag",
+                "simplelegal",
+                "onit",
+                "collaborati",
+                "legalx"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Target LEDES output dialect",
+            "in": "query",
+            "name": "target",
+            "required": false,
+            "schema": {
+              "enum": [
+                "1998b",
+                "98bi",
+                "98bi_v2",
+                "xml20",
+                "xml21",
+                "xml22"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Strict consumer PII scan mode (rejects SSN/PAN patterns)",
+            "in": "query",
+            "name": "pii",
+            "required": false,
+            "schema": {
+              "enum": [
+                "strict",
+                "off"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/xml": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            },
+            "text/xml": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoFixResponse"
+                }
+              }
+            },
+            "description": "Demo auto-repair result",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              },
+              "X-Meter-Units": {
+                "$ref": "#/components/headers/XMeterUnits"
+              },
+              "X-Parse-Time-Us": {
+                "$ref": "#/components/headers/XParseTimeUs"
+              },
+              "X-Period-Unit-Cap": {
+                "$ref": "#/components/headers/XPeriodUnitCap"
+              },
+              "X-Period-Units-Used": {
+                "$ref": "#/components/headers/XPeriodUnitsUsed"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request parameters, headers, or JSON body",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request payload exceeds maximum byte limit",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable LEDES payload or strict PII rejection",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              },
+              "X-Meter-Units": {
+                "$ref": "#/components/headers/XMeterUnits"
+              },
+              "X-Parse-Time-Us": {
+                "$ref": "#/components/headers/XParseTimeUs"
+              },
+              "X-Period-Unit-Cap": {
+                "$ref": "#/components/headers/XPeriodUnitCap"
+              },
+              "X-Period-Units-Used": {
+                "$ref": "#/components/headers/XPeriodUnitsUsed"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit or monthly spend cap exceeded",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            }
+          }
+        },
+        "summary": "Unauthenticated 48 KiB demo LEDES auto-repair (0 billed units)"
+      }
+    },
     "/v1/demo/inspect": {
       "post": {
         "parameters": [
@@ -2819,7 +3474,11 @@
                 "legaltracker",
                 "counsellink",
                 "tymetrix360",
-                "brightflag"
+                "brightflag",
+                "simplelegal",
+                "onit",
+                "collaborati",
+                "legalx"
               ],
               "type": "string"
             }
@@ -2977,6 +3636,128 @@
         "summary": "Unauthenticated 48 KiB demo pre-flight inspector (0 billed units)"
       }
     },
+    "/v1/demo/ocg/evaluate": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoOCGEvaluateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoOCGEvaluateResponse"
+                }
+              }
+            },
+            "description": "OCG + portal evaluation diagnostics",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              },
+              "X-Meter-Units": {
+                "$ref": "#/components/headers/XMeterUnits"
+              },
+              "X-Parse-Time-Us": {
+                "$ref": "#/components/headers/XParseTimeUs"
+              },
+              "X-Period-Unit-Cap": {
+                "$ref": "#/components/headers/XPeriodUnitCap"
+              },
+              "X-Period-Units-Used": {
+                "$ref": "#/components/headers/XPeriodUnitsUsed"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request parameters, headers, or JSON body",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request payload exceeds maximum byte limit",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable LEDES payload or strict PII rejection",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              },
+              "X-Meter-Units": {
+                "$ref": "#/components/headers/XMeterUnits"
+              },
+              "X-Parse-Time-Us": {
+                "$ref": "#/components/headers/XParseTimeUs"
+              },
+              "X-Period-Unit-Cap": {
+                "$ref": "#/components/headers/XPeriodUnitCap"
+              },
+              "X-Period-Units-Used": {
+                "$ref": "#/components/headers/XPeriodUnitsUsed"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit or monthly spend cap exceeded",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            }
+          }
+        },
+        "summary": "Unauthenticated 64 KiB demo OCG ruleset + portal profile evaluator (0 billed units)"
+      }
+    },
     "/v1/generate": {
       "post": {
         "parameters": [
@@ -3008,7 +3789,11 @@
                 "legaltracker",
                 "counsellink",
                 "tymetrix360",
-                "brightflag"
+                "brightflag",
+                "simplelegal",
+                "onit",
+                "collaborati",
+                "legalx"
               ],
               "type": "string"
             }
@@ -3870,7 +4655,11 @@
                 "legaltracker",
                 "counsellink",
                 "tymetrix360",
-                "brightflag"
+                "brightflag",
+                "simplelegal",
+                "onit",
+                "collaborati",
+                "legalx"
               ],
               "type": "string"
             }
@@ -7519,7 +8308,11 @@
                 "legaltracker",
                 "counsellink",
                 "tymetrix360",
-                "brightflag"
+                "brightflag",
+                "simplelegal",
+                "onit",
+                "collaborati",
+                "legalx"
               ],
               "type": "string"
             }

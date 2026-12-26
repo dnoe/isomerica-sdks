@@ -1,6 +1,7 @@
 export const DEFAULT_BASE_URL: string;
+export const DEFAULT_MAX_RESPONSE_BYTES: number;
 export const SIGNATURE_HEADERS: readonly string[];
-export interface ClientOptions { apiKey?: string; baseUrl?: string; timeoutMs?: number; fetchImpl?: typeof fetch; }
+export interface ClientOptions { apiKey?: string; baseUrl?: string; timeoutMs?: number; maxResponseBytes?: number; fetchImpl?: typeof fetch; }
 export interface RequestOptions { query?: Record<string, string | number | boolean | undefined>; body?: unknown; headers?: Record<string, string>; raw?: boolean; }
 export interface VerifyOptions { rawBody: string | Uint8Array; headers: Record<string, string | undefined>; secret: string; toleranceSec?: number; nowUnix?: number; }
 export class IsomericaAPIError extends Error { readonly status: number; readonly body: unknown; constructor(status: number, message: string, body: unknown); }
@@ -23,12 +24,18 @@ export class XerHookClient {
   demoDiff(options?: RequestOptions): Promise<any>;
   /** Unauthenticated 64 KiB sandbox schedule parser and DCMA inspector */
   demoInspect(options?: RequestOptions): Promise<any>;
+  /** Unauthenticated sandbox executive DCMA 14-Point & TIA PDF report generator */
+  demoReportPdf(options?: RequestOptions): Promise<any>;
+  /** Unauthenticated sandbox .xer sanitizer (strip POBS/RISKTYPE bloat and repair CP1252) */
+  demoSanitizeXer(options?: RequestOptions): Promise<any>;
   /** Compare baseline vs. update schedules into xerhook.diff/v1 JSON */
   diffSchedules(options?: RequestOptions): Promise<any>;
   /** Generate clean .xer or MSPDI .xml from Domain JSON */
   generateSchedule(options?: RequestOptions): Promise<any>;
   /** Parse .xer or MSPDI .xml to xerhook.schedule/v1 JSON */
   parseSchedule(options?: RequestOptions): Promise<any>;
+  /** Generate an executive DCMA 14-Point & TIA Delay PDF 1.4 report */
+  generateReportPdf(options?: RequestOptions): Promise<any>;
   /** List @in.xerhook.dev SMTP routes */
   listRoutes(options?: RequestOptions): Promise<any>;
   /** Create @in.xerhook.dev SMTP route */
@@ -41,6 +48,8 @@ export class XerHookClient {
   deleteRoute(pathParams: { id: string }, options?: RequestOptions): Promise<any>;
   /** Send a signed xer.route.test webhook delivery to a route */
   testRoute(pathParams: { id: string }, options?: RequestOptions): Promise<any>;
+  /** Strip %T POBS bloat and repair CP1252 mojibake in a Primavera P6 .xer file */
+  sanitizeXer(options?: RequestOptions): Promise<any>;
   /** List zero-disk sftp.xerhook.dev push-only SFTP inboxes */
   listSftpinboxes(options?: RequestOptions): Promise<any>;
   /** Create sftp.xerhook.dev push-only SFTP inbox (xer_<slug>, 24 MiB) */

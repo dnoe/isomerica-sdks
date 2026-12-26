@@ -25,7 +25,7 @@
         "useNewZLibDeCompress": true
       },
       "mapper": {
-        "url": "https://api.cxmlhook.dev/v1/auth/rotate-key",
+        "url": "https://api.cxmlhook.dev/v1/parse",
         "method": "post",
         "headers": [
           {

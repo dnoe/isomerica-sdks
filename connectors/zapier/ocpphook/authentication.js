@@ -13,5 +13,5 @@ module.exports = {
     url: "https://api.ocpphook.dev/v1/usage",
     headers: { Authorization: "Bearer {{bundle.authData.apiKey}}" },
   },
-  connectionLabel: "OcppHook ({{bundle.authData.apiKey}})",
+  connectionLabel: "OcppHook ({{bundle.inputData.plan}})",
 };

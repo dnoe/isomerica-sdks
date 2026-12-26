@@ -13,5 +13,5 @@ module.exports = {
     url: "https://record88.dev/v1/usage",
     headers: { Authorization: "Bearer {{bundle.authData.apiKey}}" },
   },
-  connectionLabel: "Record88 ({{bundle.authData.apiKey}})",
+  connectionLabel: "Record88 ({{bundle.inputData.plan}})",
 };

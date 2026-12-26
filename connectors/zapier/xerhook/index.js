@@ -9,10 +9,10 @@ module.exports = {
     [webhookTrigger.key]: webhookTrigger,
   },
   creates: {
-    "convert_schedule": require("./creates/convert_schedule"),
-    "demo_diff": require("./creates/demo_diff"),
-    "demo_inspect": require("./creates/demo_inspect"),
+    "parse_schedule": require("./creates/parse_schedule"),
+    "validate_schedule": require("./creates/validate_schedule"),
     "diff_schedules": require("./creates/diff_schedules"),
-    "generate_schedule": require("./creates/generate_schedule"),
+    "convert_schedule": require("./creates/convert_schedule"),
+    "sanitize_xer": require("./creates/sanitize_xer"),
   },
 };

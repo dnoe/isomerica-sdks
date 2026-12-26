@@ -13,5 +13,5 @@ module.exports = {
     url: "https://api.cargohook.dev/v1/usage",
     headers: { Authorization: "Bearer {{bundle.authData.apiKey}}" },
   },
-  connectionLabel: "CargoHook ({{bundle.authData.apiKey}})",
+  connectionLabel: "CargoHook ({{bundle.inputData.plan}})",
 };

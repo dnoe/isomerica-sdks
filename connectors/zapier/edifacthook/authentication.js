@@ -13,5 +13,5 @@ module.exports = {
     url: "https://api.edifacthook.dev/v1/usage",
     headers: { Authorization: "Bearer {{bundle.authData.apiKey}}" },
   },
-  connectionLabel: "EdifactHook ({{bundle.authData.apiKey}})",
+  connectionLabel: "EdifactHook ({{bundle.inputData.plan}})",
 };

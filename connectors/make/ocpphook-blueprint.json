@@ -25,7 +25,7 @@
         "useNewZLibDeCompress": true
       },
       "mapper": {
-        "url": "https://api.ocpphook.dev/v1/auth/sandbox-key",
+        "url": "https://api.ocpphook.dev/v1/normalize",
         "method": "post",
         "headers": [
           {

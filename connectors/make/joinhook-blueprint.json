@@ -25,7 +25,7 @@
         "useNewZLibDeCompress": true
       },
       "mapper": {
-        "url": "https://api.joinhook.dev/v1/account/spend-controls",
+        "url": "https://api.joinhook.dev/v1/in/{{JOINHOOK_BARRIER_ID}}",
         "method": "post",
         "headers": [
           {

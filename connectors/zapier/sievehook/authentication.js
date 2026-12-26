@@ -10,8 +10,8 @@ module.exports = {
     },
   ],
   test: {
-    url: "https://api.sievehook.dev/v1/usage",
+    url: "https://api.sievehook.dev/v1/suite/status",
     headers: { Authorization: "Bearer {{bundle.authData.apiKey}}" },
   },
-  connectionLabel: "SieveHook ({{bundle.authData.apiKey}})",
+  connectionLabel: "SieveHook ({{bundle.inputData.tenant_id}})",
 };

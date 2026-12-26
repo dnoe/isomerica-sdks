@@ -3694,6 +3694,19 @@
         "summary": "Receive signed Stripe billing webhooks"
       }
     },
+    "/v1/suite/status": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Suite auth status"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "summary": "Inspect authenticated tenant and unified iso_suite_* bundle status"
+      }
+    },
     "/v1/tolerance/evaluate": {
       "post": {
         "requestBody": {

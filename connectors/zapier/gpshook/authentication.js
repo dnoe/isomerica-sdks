@@ -13,5 +13,5 @@ module.exports = {
     url: "https://api.gpshook.dev/v1/usage",
     headers: { Authorization: "Bearer {{bundle.authData.apiKey}}" },
   },
-  connectionLabel: "GpsHook ({{bundle.authData.apiKey}})",
+  connectionLabel: "GpsHook ({{bundle.inputData.plan}})",
 };

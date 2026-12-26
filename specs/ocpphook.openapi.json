@@ -1085,6 +1085,24 @@
           "availability": {
             "type": "string"
           },
+          "certificate": {
+            "type": "string"
+          },
+          "certificate_chain": {
+            "type": "string"
+          },
+          "certificate_hash_data": {
+            "type": "object"
+          },
+          "certificate_type": {
+            "type": "string"
+          },
+          "certificate_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "charging_profile": {},
           "command": {
             "type": "string"
@@ -1288,6 +1306,10 @@
           "name": {
             "type": "string"
           },
+          "pnc_webhook_url": {
+            "format": "uri",
+            "type": "string"
+          },
           "route_id": {
             "type": "string"
           },
@@ -1338,6 +1360,9 @@
             "type": "boolean"
           },
           "name": {
+            "type": "string"
+          },
+          "pnc_webhook_url": {
             "type": "string"
           },
           "webhook_url": {
@@ -1400,6 +1425,10 @@
             "type": "integer"
           },
           "name": {
+            "type": "string"
+          },
+          "pnc_webhook_url": {
+            "format": "uri",
             "type": "string"
           },
           "route_id": {
@@ -1476,6 +1505,9 @@
           },
           "include_raw_frame": {
             "type": "boolean"
+          },
+          "pnc_webhook_url": {
+            "type": "string"
           },
           "webhook_url": {
             "format": "uri",
@@ -1605,6 +1637,358 @@
         },
         "security": [],
         "summary": "Issue free 2-charger sandbox API key"
+      }
+    },
+    "/v1/billing-bridge": {
+      "delete": {
+        "operationId": "deleteBillingBridge",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedResponse"
+                }
+              }
+            },
+            "description": "Deleted",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete tenant Stripe EV session billing bridge config"
+      },
+      "get": {
+        "operationId": "getBillingBridge",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Billing bridge configuration",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Store unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get tenant Stripe EV session billing bridge tariff config (redacted)"
+      },
+      "put": {
+        "operationId": "putBillingBridge",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Saved billing bridge config",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid tariff config"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Paid plan required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Configure tenant Stripe EV session billing bridge rates and encrypted Stripe key (paid plans)"
+      }
+    },
+    "/v1/billing-bridge/charge": {
+      "post": {
+        "operationId": "chargeEVSession",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Charge breakdown and optional Stripe dispatch result",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid charge input"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Paid plan required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Stripe dispatch failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Rate an EV charging session (Wh/OCMF/frame) and optionally dispatch to Stripe (paid plans)"
       }
     },
     "/v1/billing/checkout": {
@@ -1986,6 +2370,75 @@
         "summary": "Provision Charge Point ID and Basic Auth credentials"
       }
     },
+    "/v1/chargers/status": {
+      "get": {
+        "operationId": "listChargerStatuses",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Tenant charger live status list",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List live WebSocket ONLINE/OFFLINE presence for all tenant chargers"
+      }
+    },
     "/v1/chargers/{cp_id}": {
       "delete": {
         "operationId": "deleteCharger",
@@ -2347,6 +2800,125 @@
         "summary": "Send serialized unified or raw downlink OCPP CALL"
       }
     },
+    "/v1/chargers/{cp_id}/setup": {
+      "get": {
+        "operationId": "getChargerSetup",
+        "parameters": [
+          {
+            "description": "Charge Point ID",
+            "in": "path",
+            "name": "cp_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Hardware vendor ID",
+            "in": "query",
+            "name": "vendor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "OCPP version",
+            "in": "query",
+            "name": "ocpp_version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Charger setup plan and live status",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid vendor or cp_id"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Charger not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get vendor provisioning steps, QR matrix, and live WebSocket status for one charger"
+      }
+    },
     "/v1/chargers/{cp_id}/status": {
       "get": {
         "operationId": "getChargerStatus",
@@ -2446,6 +3018,55 @@
           }
         ],
         "summary": "Live volatile-RAM charger WebSocket status"
+      }
+    },
+    "/v1/demo/billing/simulate": {
+      "post": {
+        "operationId": "demoBillingSimulate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Billing breakdown and Stripe preview"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid simulation payload"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demo rate limit exceeded"
+          }
+        },
+        "security": [],
+        "summary": "Simulate exact int64 EV charging session billing and Stripe PaymentIntent/MeterEvent payload"
       }
     },
     "/v1/demo/inspect": {
@@ -2556,6 +3177,55 @@
         "summary": "Unauthenticated Eichrecht OCMF signature & energy delta verifier (20 req/min)"
       }
     },
+    "/v1/demo/pnc/sign": {
+      "post": {
+        "operationId": "demoPnCSign",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Signed sandbox certificate chain and hash data"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid CSR"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demo rate limit exceeded"
+          }
+        },
+        "security": [],
+        "summary": "Sign an ISO 15118 Plug & Charge CSR with an ephemeral sandbox V2G Sub-CA"
+      }
+    },
     "/v1/demo/pricing": {
       "get": {
         "operationId": "demoPricing",
@@ -2600,6 +3270,83 @@
         },
         "security": [],
         "summary": "Calculate monthly bill breakdown for a plan and charger count"
+      }
+    },
+    "/v1/demo/setup-wizard": {
+      "get": {
+        "operationId": "demoSetupWizard",
+        "parameters": [
+          {
+            "description": "Hardware vendor ID",
+            "in": "query",
+            "name": "vendor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Tenant slug",
+            "in": "query",
+            "name": "tenant_slug",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Charge Point ID",
+            "in": "query",
+            "name": "cp_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "OCPP version (1.6 or 2.0.1)",
+            "in": "query",
+            "name": "ocpp_version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Vendor setup guide and QR matrix"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid vendor or parameters"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demo rate limit exceeded"
+          }
+        },
+        "security": [],
+        "summary": "Generate vendor-specific OCPP WebSocket provisioning instructions and QR code matrix"
       }
     },
     "/v1/id-tags": {
@@ -3737,6 +4484,105 @@
           }
         ],
         "summary": "Emit OCPI 2.2.1 Location, Session, or CDR object from exact integer EVSE units"
+      }
+    },
+    "/v1/pnc/sign-csr": {
+      "post": {
+        "operationId": "signPnCCSR",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Signed certificate chain and optional live push result",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid CSR or Sub-CA"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Paid plan required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Sign an ISO 15118 Plug & Charge CSR and optionally push CertificateSigned to a live charger (paid plans)"
       }
     },
     "/v1/routes": {

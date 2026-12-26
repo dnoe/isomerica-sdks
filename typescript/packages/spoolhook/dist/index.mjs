@@ -2,7 +2,25 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 export const DEFAULT_BASE_URL = "https://api.spoolhook.dev";
+export const DEFAULT_MAX_RESPONSE_BYTES = 50 * 1024 * 1024;
 export const SIGNATURE_HEADERS = ["x-spoolhook-signature", "x-hook-signature", "x-webhook-signature"];
+
+const STRICT_INT_TS = /^[1-9][0-9]*$/;
+const HEX64 = /^[0-9a-f]{64}$/;
+const CTRL_RE = /[\x00-\x1f\x7f]/;
+const BINARY_CT_PREFIXES = [
+  "application/pdf",
+  "application/zstd",
+  "application/octet-stream",
+  "application/zip",
+  "application/gzip",
+  "application/x-tar",
+  "application/x-zstd",
+  "application/x-gzip",
+  "image/",
+  "audio/",
+  "video/",
+];
 
 export class IsomericaAPIError extends Error {
   constructor(status, message, body) {
@@ -14,102 +32,225 @@ export class IsomericaAPIError extends Error {
 }
 
 function normalizeHeaders(h) {
-  const out = {};
+  const out = Object.create(null);
   for (const [k, v] of Object.entries(h || {})) {
     if (typeof v === "string") out[k.toLowerCase()] = v.trim();
   }
   return out;
 }
 
-function parseSignatureHeader(raw, fallbackTs) {
-  if (!raw) return null;
+function parseSignatureCandidates(raw, fallbackTs) {
+  if (!raw) return [];
   if (raw.includes("t=") && raw.includes("v1=")) {
-    const parts = {};
+    let ts = "";
+    const v1List = [];
     for (const seg of raw.split(",")) {
-      const [k, v] = seg.split("=", 2);
-      if (k && v) parts[k.trim()] = v.trim();
+      const eq = seg.indexOf("=");
+      if (eq <= 0) continue;
+      const k = seg.slice(0, eq).trim();
+      const v = seg.slice(eq + 1).trim();
+      if (k === "t" && !ts) {
+        ts = v;
+      } else if (k === "v1" && v) {
+        const low = v.toLowerCase();
+        if (HEX64.test(low)) v1List.push(low);
+      }
     }
-    if (parts.t && parts.v1) return { ts: parts.t, v1: parts.v1.toLowerCase() };
+    if (ts && STRICT_INT_TS.test(ts) && v1List.length > 0) {
+      return [{ ts, v1List }];
+    }
+    return [];
   }
   const sig = raw.replace(/^sha256=/i, "").trim().toLowerCase();
-  if (fallbackTs && /^[0-9a-f]{64}$/.test(sig)) return { ts: fallbackTs, v1: sig };
-  return null;
+  const fts = (fallbackTs ?? "").trim();
+  if (fts && STRICT_INT_TS.test(fts) && HEX64.test(sig)) {
+    return [{ ts: fts, v1List: [sig] }];
+  }
+  return [];
+}
+
+function collectCandidates(hdrs) {
+  const fallbackTs = hdrs["x-hook-timestamp"] || hdrs["x-webhook-timestamp"] || "";
+  const out = [];
+  for (const name of SIGNATURE_HEADERS) {
+    if (hdrs[name]) {
+      out.push(...parseSignatureCandidates(hdrs[name], fallbackTs));
+    }
+  }
+  return out;
 }
 
 function bytesFromBody(rawBody) {
   return typeof rawBody === "string" ? new TextEncoder().encode(rawBody) : rawBody;
 }
 
+function assertNonNegativeTolerance(toleranceSec) {
+  const tol = toleranceSec === undefined ? 300 : toleranceSec;
+  if (typeof tol !== "number" || !Number.isFinite(tol) || tol < 0) {
+    throw new RangeError("toleranceSec must be a finite number >= 0");
+  }
+  return tol;
+}
+
 export function verifyHookSignature(opts) {
+  const tol = assertNonNegativeTolerance(opts?.toleranceSec);
   if (!opts || !opts.secret) return false;
   const hdrs = normalizeHeaders(opts.headers);
-  let rawSig = "";
-  for (const name of SIGNATURE_HEADERS) {
-    if (hdrs[name]) { rawSig = hdrs[name]; break; }
-  }
-  const parsed = parseSignatureHeader(rawSig, hdrs["x-hook-timestamp"] || hdrs["x-webhook-timestamp"]);
-  if (!parsed) return false;
-  const tsNum = Number(parsed.ts);
-  if (!Number.isFinite(tsNum)) return false;
-  const tol = opts.toleranceSec ?? 300;
+  const candidates = collectCandidates(hdrs);
+  if (candidates.length === 0) return false;
   const now = opts.nowUnix ?? Math.floor(Date.now() / 1000);
-  if (tol > 0 && Math.abs(now - tsNum) > tol) return false;
   const body = bytesFromBody(opts.rawBody);
-  const mac = createHmac("sha256", opts.secret);
-  mac.update(parsed.ts + ".");
-  mac.update(body);
-  const expected = Buffer.from(mac.digest("hex"), "utf8");
-  const actual = Buffer.from(parsed.v1, "utf8");
-  if (expected.length !== actual.length) return false;
-  return timingSafeEqual(expected, actual);
+  let matched = false;
+  for (const cand of candidates) {
+    const tsNum = Number(cand.ts);
+    if (!Number.isSafeInteger(tsNum) || Math.abs(now - tsNum) > tol) continue;
+    const mac = createHmac("sha256", opts.secret);
+    mac.update(cand.ts + ".");
+    mac.update(body);
+    const expected = Buffer.from(mac.digest("hex"), "utf8");
+    for (const v1 of cand.v1List) {
+      const actual = Buffer.from(v1, "utf8");
+      if (expected.length === actual.length && timingSafeEqual(expected, actual)) {
+        matched = true;
+      }
+    }
+  }
+  return matched;
 }
 
 export async function verifyHookSignatureAsync(opts) {
+  const tol = assertNonNegativeTolerance(opts?.toleranceSec);
   if (!opts || !opts.secret) return false;
   const hdrs = normalizeHeaders(opts.headers);
-  let rawSig = "";
-  for (const name of SIGNATURE_HEADERS) {
-    if (hdrs[name]) { rawSig = hdrs[name]; break; }
-  }
-  const parsed = parseSignatureHeader(rawSig, hdrs["x-hook-timestamp"] || hdrs["x-webhook-timestamp"]);
-  if (!parsed) return false;
-  const tsNum = Number(parsed.ts);
-  if (!Number.isFinite(tsNum)) return false;
-  const tol = opts.toleranceSec ?? 300;
+  const candidates = collectCandidates(hdrs);
+  if (candidates.length === 0) return false;
   const now = opts.nowUnix ?? Math.floor(Date.now() / 1000);
-  if (tol > 0 && Math.abs(now - tsNum) > tol) return false;
   const enc = new TextEncoder();
   const body = bytesFromBody(opts.rawBody);
-  const prefix = enc.encode(parsed.ts + ".");
-  const msg = new Uint8Array(prefix.length + body.length);
-  msg.set(prefix, 0);
-  msg.set(body, prefix.length);
   const key = await crypto.subtle.importKey("raw", enc.encode(opts.secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const sigBuf = await crypto.subtle.sign("HMAC", key, msg);
-  const hex = Array.from(new Uint8Array(sigBuf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-  if (hex.length !== parsed.v1.length) return false;
-  let diff = 0;
-  for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ parsed.v1.charCodeAt(i);
-  return diff === 0;
+  let matched = false;
+  for (const cand of candidates) {
+    const tsNum = Number(cand.ts);
+    if (!Number.isSafeInteger(tsNum) || Math.abs(now - tsNum) > tol) continue;
+    const prefix = enc.encode(cand.ts + ".");
+    const msg = new Uint8Array(prefix.length + body.length);
+    msg.set(prefix, 0);
+    msg.set(body, prefix.length);
+    const sigBuf = await crypto.subtle.sign("HMAC", key, msg);
+    const hex = Array.from(new Uint8Array(sigBuf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    for (const v1 of cand.v1List) {
+      if (hex.length !== v1.length) continue;
+      let diff = 0;
+      for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ v1.charCodeAt(i);
+      if (diff === 0) matched = true;
+    }
+  }
+  return matched;
+}
+
+function encodePathSegment(value, name = "parameter") {
+  const s = String(value ?? "");
+  if (!s || s === "." || s === ".." || s.includes("/") || s.includes("\\") || s.includes("?") || s.includes("#") || CTRL_RE.test(s)) {
+    throw new TypeError(`invalid path segment for ${name}`);
+  }
+  return encodeURIComponent(s);
+}
+
+function isBinaryContentType(ct) {
+  const low = ct.split(";", 1)[0].trim().toLowerCase();
+  return BINARY_CT_PREFIXES.some((p) => low === p || (p.endsWith("/") && low.startsWith(p)));
+}
+
+async function readBytesBounded(res, maxBytes) {
+  const clHeader = res.headers.get("content-length");
+  if (clHeader) {
+    const cl = Number(clHeader);
+    if (Number.isFinite(cl) && cl > maxBytes) {
+      throw new Error(`response exceeds maxResponseBytes (${maxBytes})`);
+    }
+  }
+  if (res.body && typeof res.body.getReader === "function") {
+    const reader = res.body.getReader();
+    const chunks = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) {
+          total += value.byteLength;
+          if (total > maxBytes) {
+            await reader.cancel().catch(() => {});
+            throw new Error(`response exceeds maxResponseBytes (${maxBytes})`);
+          }
+          chunks.push(value);
+        }
+      }
+    } finally {
+      reader.releaseLock?.();
+    }
+    const out = new Uint8Array(total);
+    let offset = 0;
+    for (const c of chunks) {
+      out.set(c, offset);
+      offset += c.byteLength;
+    }
+    return out;
+  }
+  const buf = new Uint8Array(await res.arrayBuffer());
+  if (buf.byteLength > maxBytes) {
+    throw new Error(`response exceeds maxResponseBytes (${maxBytes})`);
+  }
+  return buf;
 }
 
 export class SpoolHookClient {
   constructor(opts = {}) {
-    this.apiKey = opts.apiKey ?? "";
-    this.baseUrl = (opts.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
+    const apiKey = opts.apiKey ?? "";
+    if (/[\r\n\x00]/.test(apiKey)) {
+      throw new TypeError("apiKey must not contain CR, LF, or NUL characters");
+    }
+    this.apiKey = apiKey;
+    const rawBase = (opts.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
+    const parsedBase = new URL(rawBase);
+    if (parsedBase.protocol !== "https:" && parsedBase.protocol !== "http:") {
+      throw new TypeError("baseUrl must use http:// or https://");
+    }
+    if (parsedBase.username || parsedBase.password || parsedBase.search || parsedBase.hash) {
+      throw new TypeError("baseUrl must not include userinfo, query, or fragment");
+    }
+    this.baseUrl = rawBase;
+    this.baseOrigin = parsedBase.origin;
     this.timeoutMs = opts.timeoutMs ?? 30000;
+    const maxBytes = opts.maxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES;
+    if (!Number.isFinite(maxBytes) || maxBytes <= 0) {
+      throw new RangeError("maxResponseBytes must be > 0");
+    }
+    this.maxResponseBytes = Math.floor(maxBytes);
     this.fetchImpl = opts.fetchImpl ?? globalThis.fetch;
   }
 
   async request(method, path, options = {}) {
+    if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//") || path.includes("\\") || CTRL_RE.test(path)) {
+      throw new TypeError("path must be a relative path starting with a single '/'");
+    }
     const url = new URL(this.baseUrl + path);
+    if (url.origin !== this.baseOrigin || url.username || url.password) {
+      throw new TypeError("resolved URL origin does not match baseUrl");
+    }
     if (options.query) {
       for (const [k, v] of Object.entries(options.query)) {
         if (v !== undefined) url.searchParams.set(k, String(v));
       }
     }
-    const headers = { ...(options.headers ?? {}) };
-    if (this.apiKey && !headers["Authorization"]) {
+    const headers = Object.create(null);
+    if (options.headers) {
+      for (const [k, v] of Object.entries(options.headers)) {
+        if (typeof v === "string") headers[k] = v;
+      }
+    }
+    const hasAuth = Object.keys(headers).some((k) => k.toLowerCase() === "authorization");
+    if (this.apiKey && !hasAuth) {
       headers["Authorization"] = `Bearer ${this.apiKey}`;
     }
     let body;
@@ -117,7 +258,8 @@ export class SpoolHookClient {
       if (typeof options.body === "string" || options.body instanceof Uint8Array) {
         body = options.body;
       } else {
-        headers["Content-Type"] = headers["Content-Type"] ?? "application/json";
+        const hasCT = Object.keys(headers).some((k) => k.toLowerCase() === "content-type");
+        if (!hasCT) headers["Content-Type"] = "application/json";
         body = JSON.stringify(options.body);
       }
     }
@@ -125,119 +267,135 @@ export class SpoolHookClient {
       method,
       headers,
       body,
+      redirect: "error",
       signal: AbortSignal.timeout(this.timeoutMs),
     });
-    const ct = res.headers.get("content-type") ?? "";
-    const data = options.raw
-      ? await res.text()
-      : ct.includes("application/json")
-        ? await res.json().catch(() => null)
-        : await res.text();
-    if (!res.ok) {
-      const msg = (data && typeof data === "object" && "error" in data && String(data.error)) || `HTTP ${res.status}`;
-      throw new IsomericaAPIError(res.status, msg, data);
+    if (res.status >= 300 && res.status < 400) {
+      throw new IsomericaAPIError(res.status, `HTTP ${res.status} redirect rejected`, null);
     }
-    return data;
+    const ct = res.headers.get("content-type") ?? "";
+    const rawBytes = await readBytesBounded(res, this.maxResponseBytes);
+    if (!res.ok) {
+      const text = new TextDecoder("utf-8").decode(rawBytes);
+      let parsed = text;
+      if (ct.toLowerCase().includes("application/json")) {
+        try { parsed = JSON.parse(text); } catch { parsed = text; }
+      }
+      const msg = (parsed && typeof parsed === "object" && "error" in parsed && String(parsed.error)) || `HTTP ${res.status}`;
+      throw new IsomericaAPIError(res.status, msg, parsed);
+    }
+    if (options.raw || isBinaryContentType(ct)) {
+      return rawBytes;
+    }
+    const text = new TextDecoder("utf-8").decode(rawBytes);
+    if (ct.toLowerCase().includes("application/json")) {
+      try { return JSON.parse(text); } catch { return null; }
+    }
+    return text;
   }
 
   /** Liveness health check */
   async getHealthz(options) {
-    return this.request("GET", '/healthz', options);
+    return this.request("GET", "/healthz", options);
   }
   /** Update monthly spend cap and alert webhook URL */
   async postV1AccountSpendControls(options) {
-    return this.request("POST", '/v1/account/spend-controls', options);
+    return this.request("POST", "/v1/account/spend-controls", options);
   }
   /** Update monthly spend cap and alert webhook URL */
   async patchV1AccountSpendControls(options) {
-    return this.request("PATCH", '/v1/account/spend-controls', options);
+    return this.request("PATCH", "/v1/account/spend-controls", options);
   }
   /** Create a Stripe Checkout session for Pro or Scale plans */
   async postV1BillingCheckout(options) {
-    return this.request("POST", '/v1/billing/checkout', options);
+    return this.request("POST", "/v1/billing/checkout", options);
   }
   /** Create a Stripe Billing Portal session */
   async postV1BillingPortal(options) {
-    return this.request("POST", '/v1/billing/portal', options);
+    return this.request("POST", "/v1/billing/portal", options);
   }
   /** Inspect delivery status & sanitized attempt history */
   async getV1EventsEventId(pathParams, options) {
-    return this.request("GET", `/v1/events/${encodeURIComponent(String(pathParams.eventId))}`, options);
+    return this.request("GET", `/v1/events/${encodePathSegment(pathParams.eventId, "event_id")}`, options);
   }
   /** Submit public feature request or bug report */
   async postV1Feedback(options) {
-    return this.request("POST", '/v1/feedback', options);
+    return this.request("POST", "/v1/feedback", options);
   }
   /** Ingest a JSON webhook (up to 256 KiB) */
   async postV1InQueueId(pathParams, options) {
-    return this.request("POST", `/v1/in/${encodeURIComponent(String(pathParams.queueId))}`, options);
+    return this.request("POST", `/v1/in/${encodePathSegment(pathParams.queueId, "queue_id")}`, options);
   }
   /** List configured push/pull queues */
   async getV1Queues(options) {
-    return this.request("GET", '/v1/queues', options);
+    return this.request("GET", "/v1/queues", options);
   }
   /** Create a push or behind-NAT pull queue */
   async postV1Queues(options) {
-    return this.request("POST", '/v1/queues', options);
+    return this.request("POST", "/v1/queues", options);
   }
   /** Get queue configuration and circuit status */
   async getV1QueuesQueueId(pathParams, options) {
-    return this.request("GET", `/v1/queues/${encodeURIComponent(String(pathParams.queueId))}`, options);
+    return this.request("GET", `/v1/queues/${encodePathSegment(pathParams.queueId, "queue_id")}`, options);
   }
   /** Update queue shaping, target URL, or paused_until maintenance hold */
   async patchV1QueuesQueueId(pathParams, options) {
-    return this.request("PATCH", `/v1/queues/${encodeURIComponent(String(pathParams.queueId))}`, options);
+    return this.request("PATCH", `/v1/queues/${encodePathSegment(pathParams.queueId, "queue_id")}`, options);
   }
   /** Delete a queue and its pending deliveries */
   async deleteV1QueuesQueueId(pathParams, options) {
-    return this.request("DELETE", `/v1/queues/${encodeURIComponent(String(pathParams.queueId))}`, options);
+    return this.request("DELETE", `/v1/queues/${encodePathSegment(pathParams.queueId, "queue_id")}`, options);
   }
   /** Acknowledge a pull lease and immediately crypto-shred payload */
   async postV1QueuesQueueIdAck(pathParams, options) {
-    return this.request("POST", `/v1/queues/${encodeURIComponent(String(pathParams.queueId))}/ack`, options);
+    return this.request("POST", `/v1/queues/${encodePathSegment(pathParams.queueId, "queue_id")}/ack`, options);
   }
   /** List dead-lettered events */
   async getV1QueuesQueueIdDlq(pathParams, options) {
-    return this.request("GET", `/v1/queues/${encodeURIComponent(String(pathParams.queueId))}/dlq`, options);
+    return this.request("GET", `/v1/queues/${encodePathSegment(pathParams.queueId, "queue_id")}/dlq`, options);
   }
   /** Replay dead-lettered events back into active delivery */
   async postV1QueuesQueueIdDlqReplay(pathParams, options) {
-    return this.request("POST", `/v1/queues/${encodeURIComponent(String(pathParams.queueId))}/dlq/replay`, options);
+    return this.request("POST", `/v1/queues/${encodePathSegment(pathParams.queueId, "queue_id")}/dlq/replay`, options);
   }
   /** Aggregate dead-lettered event counts by status, error class, and age */
   async getV1QueuesQueueIdDlqStats(pathParams, options) {
-    return this.request("GET", `/v1/queues/${encodeURIComponent(String(pathParams.queueId))}/dlq/stats`, options);
+    return this.request("GET", `/v1/queues/${encodePathSegment(pathParams.queueId, "queue_id")}/dlq/stats`, options);
   }
   /** Delete a dead-lettered event and clear its dedupe key */
   async deleteV1QueuesQueueIdDlqEventId(pathParams, options) {
-    return this.request("DELETE", `/v1/queues/${encodeURIComponent(String(pathParams.queueId))}/dlq/${encodeURIComponent(String(pathParams.eventId))}`, options);
+    return this.request("DELETE", `/v1/queues/${encodePathSegment(pathParams.queueId, "queue_id")}/dlq/${encodePathSegment(pathParams.eventId, "event_id")}`, options);
   }
   /** Negative-acknowledge a pull lease with backoff or dead-letter */
   async postV1QueuesQueueIdNack(pathParams, options) {
-    return this.request("POST", `/v1/queues/${encodeURIComponent(String(pathParams.queueId))}/nack`, options);
+    return this.request("POST", `/v1/queues/${encodePathSegment(pathParams.queueId, "queue_id")}/nack`, options);
   }
   /** Long-poll a batch of encrypted webhooks from behind NAT */
   async postV1QueuesQueueIdPull(pathParams, options) {
-    return this.request("POST", `/v1/queues/${encodeURIComponent(String(pathParams.queueId))}/pull`, options);
+    return this.request("POST", `/v1/queues/${encodePathSegment(pathParams.queueId, "queue_id")}/pull`, options);
   }
   /** Provision a free Sandbox tenant and API key */
   async postV1Signup(options) {
-    return this.request("POST", '/v1/signup', options);
+    return this.request("POST", "/v1/signup", options);
   }
   /** Record blocked signup CTA click analytics */
   async postV1SignupDeclined(options) {
-    return this.request("POST", '/v1/signup/declined', options);
+    return this.request("POST", "/v1/signup/declined", options);
   }
   /** Inspect current signup gate status */
   async getV1SignupGate(options) {
-    return this.request("GET", '/v1/signup/gate', options);
+    return this.request("GET", "/v1/signup/gate", options);
   }
   /** Join waitlist when signups are closed */
   async postV1SignupWaitlist(options) {
-    return this.request("POST", '/v1/signup/waitlist', options);
+    return this.request("POST", "/v1/signup/waitlist", options);
   }
   /** Receive signed Stripe subscription lifecycle webhooks */
   async postV1StripeWebhook(options) {
-    return this.request("POST", '/v1/stripe/webhook', options);
+    return this.request("POST", "/v1/stripe/webhook", options);
+  }
+  /** Inspect authenticated tenant and unified iso_suite_* bundle status */
+  async getV1SuiteStatus(options) {
+    return this.request("GET", "/v1/suite/status", options);
   }
 }

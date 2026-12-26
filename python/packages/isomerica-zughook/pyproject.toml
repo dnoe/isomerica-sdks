@@ -14,4 +14,4 @@ dependencies = []
 [project.urls]
 Homepage = "https://zughook.dev"
 Repository = "https://github.com/dnoe/isomerica-sdks"
-OpenAPI = "https://api.zughook.dev/openapi.json"
+OpenAPI = "https://zughook.dev/openapi.json"

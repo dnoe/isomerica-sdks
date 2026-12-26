@@ -25,7 +25,7 @@
         "useNewZLibDeCompress": true
       },
       "mapper": {
-        "url": "https://api.x12hook.dev/v1/ack",
+        "url": "https://api.x12hook.dev/v1/parse",
         "method": "post",
         "headers": [
           {

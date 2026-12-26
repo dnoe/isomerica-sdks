@@ -14,4 +14,4 @@ dependencies = []
 [project.urls]
 Homepage = "https://record88.dev"
 Repository = "https://github.com/dnoe/isomerica-sdks"
-OpenAPI = "https://api.record88.dev/openapi.json"
+OpenAPI = "https://record88.dev/openapi.json"

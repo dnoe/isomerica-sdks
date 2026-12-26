@@ -10,8 +10,8 @@ module.exports = {
     },
   ],
   test: {
-    url: "https://api.spoolhook.dev/v1/usage",
+    url: "https://api.spoolhook.dev/v1/suite/status",
     headers: { Authorization: "Bearer {{bundle.authData.apiKey}}" },
   },
-  connectionLabel: "SpoolHook ({{bundle.authData.apiKey}})",
+  connectionLabel: "SpoolHook ({{bundle.inputData.tenant_id}})",
 };

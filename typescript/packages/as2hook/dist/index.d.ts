@@ -1,6 +1,7 @@
 export const DEFAULT_BASE_URL: string;
+export const DEFAULT_MAX_RESPONSE_BYTES: number;
 export const SIGNATURE_HEADERS: readonly string[];
-export interface ClientOptions { apiKey?: string; baseUrl?: string; timeoutMs?: number; fetchImpl?: typeof fetch; }
+export interface ClientOptions { apiKey?: string; baseUrl?: string; timeoutMs?: number; maxResponseBytes?: number; fetchImpl?: typeof fetch; }
 export interface RequestOptions { query?: Record<string, string | number | boolean | undefined>; body?: unknown; headers?: Record<string, string>; raw?: boolean; }
 export interface VerifyOptions { rawBody: string | Uint8Array; headers: Record<string, string | undefined>; secret: string; toleranceSec?: number; nowUnix?: number; }
 export class IsomericaAPIError extends Error { readonly status: number; readonly body: unknown; constructor(status: number, message: string, body: unknown); }
@@ -9,6 +10,12 @@ export function verifyHookSignatureAsync(opts: VerifyOptions): Promise<boolean>;
 export class AS2HookClient {
   constructor(opts?: ClientOptions);
   request(method: string, path: string, options?: RequestOptions): Promise<any>;
+  /** List published Ed25519 proof-of-receipt verification keys */
+  getWellKnownReceiptKeysJson(options?: RequestOptions): Promise<any>;
+  /** Receive RFC 4130 AS2 message and return synchronous/asynchronous signed MDN */
+  postAs2StationId(pathParams: { stationId: string }, options?: RequestOptions): Promise<any>;
+  /** Receive asynchronous RFC 4130 MDN callback for an outbound AS2 transmission */
+  postAs2StationIdMdn(pathParams: { stationId: string }, options?: RequestOptions): Promise<any>;
   /** Liveness health check */
   getHealthz(options?: RequestOptions): Promise<any>;
   /** Request email magic-link login for tenant portal */

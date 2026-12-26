@@ -25,7 +25,7 @@
         "useNewZLibDeCompress": true
       },
       "mapper": {
-        "url": "https://api.gpshook.dev/v1/auth/sandbox-key",
+        "url": "https://api.gpshook.dev/v1/decode",
         "method": "post",
         "headers": [
           {

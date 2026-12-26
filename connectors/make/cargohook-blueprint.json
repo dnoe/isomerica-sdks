@@ -25,7 +25,7 @@
         "useNewZLibDeCompress": true
       },
       "mapper": {
-        "url": "https://api.cargohook.dev/v1/audit",
+        "url": "https://api.cargohook.dev/v1/parse",
         "method": "post",
         "headers": [
           {

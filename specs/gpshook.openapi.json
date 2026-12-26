@@ -477,6 +477,107 @@
         ],
         "type": "object"
       },
+      "DemoSimulateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "derived_events": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "events": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "geofence_events": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "geofences": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          },
+          "preset": {
+            "type": "string"
+          },
+          "summary": {
+            "additionalProperties": false,
+            "properties": {
+              "derived_events": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "geofence_dwell": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "geofence_events": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "idle_exceeded": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "total_points": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "trip_ended": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "trip_events": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "trip_started": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "total_points",
+              "geofence_events",
+              "trip_events",
+              "derived_events",
+              "trip_started",
+              "trip_ended",
+              "idle_exceeded",
+              "geofence_dwell"
+            ],
+            "type": "object"
+          },
+          "trip_events": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "preset",
+          "geofences",
+          "events",
+          "geofence_events",
+          "trip_events",
+          "derived_events",
+          "summary"
+        ],
+        "type": "object"
+      },
       "DeviceCommandRequest": {
         "additionalProperties": false,
         "properties": {
@@ -806,6 +907,12 @@
       "GeofenceEvaluateResponse": {
         "additionalProperties": false,
         "properties": {
+          "derived_events": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
           "geofence_events": {
             "items": {
               "type": "object"
@@ -821,7 +928,8 @@
         },
         "required": [
           "geofence_events",
-          "trip_events"
+          "trip_events",
+          "derived_events"
         ],
         "type": "object"
       },
@@ -1289,6 +1397,14 @@
             "format": "date-time",
             "type": "string"
           },
+          "derived_events": {
+            "type": "boolean"
+          },
+          "dwell_threshold_sec": {
+            "maximum": 86400,
+            "minimum": 0,
+            "type": "integer"
+          },
           "enabled": {
             "type": "boolean"
           },
@@ -1302,6 +1418,11 @@
               "geojson"
             ],
             "type": "string"
+          },
+          "idle_threshold_sec": {
+            "maximum": 86400,
+            "minimum": 0,
+            "type": "integer"
           },
           "last_delivery_at": {
             "format": "date-time",
@@ -1364,12 +1485,25 @@
             "minimum": 0,
             "type": "integer"
           },
+          "derived_events": {
+            "type": "boolean"
+          },
+          "dwell_threshold_sec": {
+            "maximum": 86400,
+            "minimum": 0,
+            "type": "integer"
+          },
           "format": {
             "enum": [
               "canonical",
               "geojson"
             ],
             "type": "string"
+          },
+          "idle_threshold_sec": {
+            "maximum": 86400,
+            "minimum": 0,
+            "type": "integer"
           },
           "name": {
             "type": "string"
@@ -1433,6 +1567,14 @@
             "minimum": 0,
             "type": "integer"
           },
+          "derived_events": {
+            "type": "boolean"
+          },
+          "dwell_threshold_sec": {
+            "maximum": 86400,
+            "minimum": 0,
+            "type": "integer"
+          },
           "enabled": {
             "type": "boolean"
           },
@@ -1442,6 +1584,11 @@
               "geojson"
             ],
             "type": "string"
+          },
+          "idle_threshold_sec": {
+            "maximum": 86400,
+            "minimum": 0,
+            "type": "integer"
           },
           "webhook_url": {
             "format": "uri",
@@ -1472,6 +1619,14 @@
             "format": "date-time",
             "type": "string"
           },
+          "derived_events": {
+            "type": "boolean"
+          },
+          "dwell_threshold_sec": {
+            "maximum": 86400,
+            "minimum": 0,
+            "type": "integer"
+          },
           "enabled": {
             "type": "boolean"
           },
@@ -1485,6 +1640,11 @@
               "geojson"
             ],
             "type": "string"
+          },
+          "idle_threshold_sec": {
+            "maximum": 86400,
+            "minimum": 0,
+            "type": "integer"
           },
           "last_delivery_at": {
             "format": "date-time",
@@ -2285,6 +2445,72 @@
         },
         "security": [],
         "summary": "Calculate exact monthly bill breakdown for a plan and device count"
+      }
+    },
+    "/v1/demo/simulate": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoSimulateResponse"
+                }
+              }
+            },
+            "description": "Simulated route, geofences, and derived fleet events"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON or out-of-bounds coordinates"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request body exceeds 64 KiB limit"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Demo rate limit exceeded",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "summary": "Simulate OpenStreetMap fleet routes and derived events (trip.started, trip.ended, idle.exceeded, geofence.dwell) without storage"
       }
     },
     "/v1/devices": {

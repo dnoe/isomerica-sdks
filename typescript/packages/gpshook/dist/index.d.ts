@@ -1,6 +1,7 @@
 export const DEFAULT_BASE_URL: string;
+export const DEFAULT_MAX_RESPONSE_BYTES: number;
 export const SIGNATURE_HEADERS: readonly string[];
-export interface ClientOptions { apiKey?: string; baseUrl?: string; timeoutMs?: number; fetchImpl?: typeof fetch; }
+export interface ClientOptions { apiKey?: string; baseUrl?: string; timeoutMs?: number; maxResponseBytes?: number; fetchImpl?: typeof fetch; }
 export interface RequestOptions { query?: Record<string, string | number | boolean | undefined>; body?: unknown; headers?: Record<string, string>; raw?: boolean; }
 export interface VerifyOptions { rawBody: string | Uint8Array; headers: Record<string, string | undefined>; secret: string; toleranceSec?: number; nowUnix?: number; }
 export class IsomericaAPIError extends Error { readonly status: number; readonly body: unknown; constructor(status: number, message: string, body: unknown); }
@@ -11,6 +12,10 @@ export class GpsHookClient {
   request(method: string, path: string, options?: RequestOptions): Promise<any>;
   /** Service health probe */
   getHealthz(options?: RequestOptions): Promise<any>;
+  /** Ingest OsmAnd / Traccar HTTP GET tracker fix */
+  getIngestOsmand(options?: RequestOptions): Promise<any>;
+  /** Ingest OsmAnd / Traccar HTTP POST tracker fix */
+  postIngestOsmand(options?: RequestOptions): Promise<any>;
   /** Request 5-device sandbox API key */
   postV1AuthSandboxKey(options?: RequestOptions): Promise<any>;
   /** Create Stripe Checkout Session for starter, fleet, or scale */
@@ -25,6 +30,8 @@ export class GpsHookClient {
   postV1DemoInspect(options?: RequestOptions): Promise<any>;
   /** Calculate exact monthly bill breakdown for a plan and device count */
   getV1DemoPricing(options?: RequestOptions): Promise<any>;
+  /** Simulate OpenStreetMap fleet routes and derived events (trip.started, trip.ended, idle.exceeded, geofence.dwell) without storage */
+  postV1DemoSimulate(options?: RequestOptions): Promise<any>;
   /** List registered masked devices */
   getV1Devices(options?: RequestOptions): Promise<any>;
   /** Register tracker IMEI (SHA-256 allowlist) */

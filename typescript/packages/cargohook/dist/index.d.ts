@@ -1,6 +1,7 @@
 export const DEFAULT_BASE_URL: string;
+export const DEFAULT_MAX_RESPONSE_BYTES: number;
 export const SIGNATURE_HEADERS: readonly string[];
-export interface ClientOptions { apiKey?: string; baseUrl?: string; timeoutMs?: number; fetchImpl?: typeof fetch; }
+export interface ClientOptions { apiKey?: string; baseUrl?: string; timeoutMs?: number; maxResponseBytes?: number; fetchImpl?: typeof fetch; }
 export interface RequestOptions { query?: Record<string, string | number | boolean | undefined>; body?: unknown; headers?: Record<string, string>; raw?: boolean; }
 export interface VerifyOptions { rawBody: string | Uint8Array; headers: Record<string, string | undefined>; secret: string; toleranceSec?: number; nowUnix?: number; }
 export class IsomericaAPIError extends Error { readonly status: number; readonly body: unknown; constructor(status: number, message: string, body: unknown); }
@@ -11,6 +12,8 @@ export class CargoHookClient {
   request(method: string, path: string, options?: RequestOptions): Promise<any>;
   /** Service health check */
   getHealthz(options?: RequestOptions): Promise<any>;
+  /** Public read-only IATA ONE Record JSON-LD LogisticsObject dereference endpoint */
+  getOneRecordLogisticsObjectsId(pathParams: { id: string }, options?: RequestOptions): Promise<any>;
   /** Run EU ICS2 Release 3 and US ACAS CBP 7+1 pre-loading security readiness audit */
   postV1Audit(options?: RequestOptions): Promise<any>;
   /** 302 redirect to Stripe Checkout for ?plan=starter|production|scale&interval=monthly|annual */
@@ -27,6 +30,8 @@ export class CargoHookClient {
   postV1DemoInspect(options?: RequestOptions): Promise<any>;
   /** Public monthly CargoHook vs legacy VAN pricing calculator */
   postV1DemoPricing(options?: RequestOptions): Promise<any>;
+  /** Stitch demo presets or mixed Cargo-IMP/Cargo-XML payloads into AWB timelines (unauthenticated demo) */
+  postV1DemoTimelineStitch(options?: RequestOptions): Promise<any>;
   /** Generate 69-char wrapped Cargo-IMP from Canonical JSON */
   postV1Generate(options?: RequestOptions): Promise<any>;
   /** List tenant-hosted read-only IATA ONE Record JSON-LD objects (paid plans) */
@@ -37,7 +42,7 @@ export class CargoHookClient {
   getV1OneRecordObjectsId(pathParams: { id: string }, options?: RequestOptions): Promise<any>;
   /** Revoke and delete a hosted ONE Record object (paid plans) */
   deleteV1OneRecordObjectsId(pathParams: { id: string }, options?: RequestOptions): Promise<any>;
-  /** Parse Cargo-IMP (FWB, FHL, FSU, FFM, FFR, MVT, LDM, FNA, FMA) to Domain JSON */
+  /** Parse Cargo-IMP (FWB, FHL, FSU, FFM, FFR, MVT, LDM, FNA, FMA) or inbound Cargo-XML (XFWB, XFHL, XFZB, XFSU) to Domain JSON */
   postV1Parse(options?: RequestOptions): Promise<any>;
   /** List inbound SMTP-to-webhook routes */
   getV1Routes(options?: RequestOptions): Promise<any>;
@@ -89,6 +94,14 @@ export class CargoHookClient {
   postV1SftpPullSourcesIdPromoteKey(pathParams: { id: string }, options?: RequestOptions): Promise<any>;
   /** Generate pending SSH key version for zero-downtime rotation */
   postV1SftpPullSourcesIdRotateKey(pathParams: { id: string }, options?: RequestOptions): Promise<any>;
+  /** List persisted stateful AWB timelines for the authenticated tenant */
+  getV1Timelines(options?: RequestOptions): Promise<any>;
+  /** Stitch mixed Cargo-IMP and Cargo-XML messages into deduplicated AWB milestone timelines */
+  postV1TimelinesStitch(options?: RequestOptions): Promise<any>;
+  /** Fetch a persisted stateful AWB milestone timeline */
+  getV1TimelinesAwb(pathParams: { awb: string }, options?: RequestOptions): Promise<any>;
+  /** Delete a persisted stateful AWB milestone timeline */
+  deleteV1TimelinesAwb(pathParams: { awb: string }, options?: RequestOptions): Promise<any>;
   /** Get current billing period usage and spend cap */
   getV1Usage(options?: RequestOptions): Promise<any>;
   /** Set hard monthly spend cap in USD cents */

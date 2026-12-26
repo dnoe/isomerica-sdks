@@ -10,8 +10,8 @@ module.exports = {
     },
   ],
   test: {
-    url: "https://api.joinhook.dev/v1/usage",
+    url: "https://api.joinhook.dev/v1/suite/status",
     headers: { Authorization: "Bearer {{bundle.authData.apiKey}}" },
   },
-  connectionLabel: "JoinHook ({{bundle.authData.apiKey}})",
+  connectionLabel: "JoinHook ({{bundle.inputData.tenant_id}})",
 };

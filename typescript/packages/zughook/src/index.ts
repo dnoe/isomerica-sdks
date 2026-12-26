@@ -2,12 +2,31 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 export const DEFAULT_BASE_URL = "https://zughook.dev";
+export const DEFAULT_MAX_RESPONSE_BYTES = 50 * 1024 * 1024;
 export const SIGNATURE_HEADERS = ["x-zughook-signature", "x-hook-signature", "x-webhook-signature"] as const;
+
+const STRICT_INT_TS = /^[1-9][0-9]*$/;
+const HEX64 = /^[0-9a-f]{64}$/;
+const CTRL_RE = /[\x00-\x1f\x7f]/;
+const BINARY_CT_PREFIXES = [
+  "application/pdf",
+  "application/zstd",
+  "application/octet-stream",
+  "application/zip",
+  "application/gzip",
+  "application/x-tar",
+  "application/x-zstd",
+  "application/x-gzip",
+  "image/",
+  "audio/",
+  "video/",
+];
 
 export interface ClientOptions {
   apiKey?: string;
   baseUrl?: string;
   timeoutMs?: number;
+  maxResponseBytes?: number;
   fetchImpl?: typeof fetch;
 }
 
@@ -38,109 +57,232 @@ export interface VerifyOptions {
 }
 
 function normalizeHeaders(h: Record<string, string | undefined>): Record<string, string> {
-  const out: Record<string, string> = {};
+  const out: Record<string, string> = Object.create(null);
   for (const [k, v] of Object.entries(h || {})) {
     if (typeof v === "string") out[k.toLowerCase()] = v.trim();
   }
   return out;
 }
 
-function parseSignatureHeader(raw: string, fallbackTs?: string): { ts: string; v1: string } | null {
-  if (!raw) return null;
+function parseSignatureCandidates(raw: string, fallbackTs?: string): Array<{ ts: string; v1List: string[] }> {
+  if (!raw) return [];
   if (raw.includes("t=") && raw.includes("v1=")) {
-    const parts: Record<string, string> = {};
+    let ts = "";
+    const v1List: string[] = [];
     for (const seg of raw.split(",")) {
-      const [k, v] = seg.split("=", 2);
-      if (k && v) parts[k.trim()] = v.trim();
+      const eq = seg.indexOf("=");
+      if (eq <= 0) continue;
+      const k = seg.slice(0, eq).trim();
+      const v = seg.slice(eq + 1).trim();
+      if (k === "t" && !ts) {
+        ts = v;
+      } else if (k === "v1" && v) {
+        const low = v.toLowerCase();
+        if (HEX64.test(low)) v1List.push(low);
+      }
     }
-    if (parts.t && parts.v1) return { ts: parts.t, v1: parts.v1.toLowerCase() };
+    if (ts && STRICT_INT_TS.test(ts) && v1List.length > 0) {
+      return [{ ts, v1List }];
+    }
+    return [];
   }
   const sig = raw.replace(/^sha256=/i, "").trim().toLowerCase();
-  if (fallbackTs && /^[0-9a-f]{64}$/.test(sig)) {
-    return { ts: fallbackTs, v1: sig };
+  const fts = (fallbackTs ?? "").trim();
+  if (fts && STRICT_INT_TS.test(fts) && HEX64.test(sig)) {
+    return [{ ts: fts, v1List: [sig] }];
   }
-  return null;
+  return [];
+}
+
+function collectCandidates(hdrs: Record<string, string>): Array<{ ts: string; v1List: string[] }> {
+  const fallbackTs = hdrs["x-hook-timestamp"] || hdrs["x-webhook-timestamp"] || "";
+  const out: Array<{ ts: string; v1List: string[] }> = [];
+  for (const name of SIGNATURE_HEADERS) {
+    if (hdrs[name]) {
+      out.push(...parseSignatureCandidates(hdrs[name], fallbackTs));
+    }
+  }
+  return out;
 }
 
 function bytesFromBody(rawBody: string | Uint8Array): Uint8Array {
   return typeof rawBody === "string" ? new TextEncoder().encode(rawBody) : rawBody;
 }
 
-export function verifyHookSignature(opts: VerifyOptions): boolean {
-  if (!opts.secret) return false;
-  const hdrs = normalizeHeaders(opts.headers);
-  let rawSig = "";
-  for (const name of SIGNATURE_HEADERS) {
-    if (hdrs[name]) { rawSig = hdrs[name]; break; }
+function assertNonNegativeTolerance(toleranceSec: number | undefined): number {
+  const tol = toleranceSec === undefined ? 300 : toleranceSec;
+  if (typeof tol !== "number" || !Number.isFinite(tol) || tol < 0) {
+    throw new RangeError("toleranceSec must be a finite number >= 0");
   }
-  const parsed = parseSignatureHeader(rawSig, hdrs["x-hook-timestamp"] || hdrs["x-webhook-timestamp"]);
-  if (!parsed) return false;
-  const tsNum = Number(parsed.ts);
-  if (!Number.isFinite(tsNum)) return false;
-  const tol = opts.toleranceSec ?? 300;
+  return tol;
+}
+
+export function verifyHookSignature(opts: VerifyOptions): boolean {
+  const tol = assertNonNegativeTolerance(opts.toleranceSec);
+  if (!opts || !opts.secret) return false;
+  const hdrs = normalizeHeaders(opts.headers);
+  const candidates = collectCandidates(hdrs);
+  if (candidates.length === 0) return false;
   const now = opts.nowUnix ?? Math.floor(Date.now() / 1000);
-  if (tol > 0 && Math.abs(now - tsNum) > tol) return false;
   const body = bytesFromBody(opts.rawBody);
-  const mac = createHmac("sha256", opts.secret);
-  mac.update(parsed.ts + ".");
-  mac.update(body);
-  const expected = Buffer.from(mac.digest("hex"), "utf8");
-  const actual = Buffer.from(parsed.v1, "utf8");
-  if (expected.length !== actual.length) return false;
-  return timingSafeEqual(expected, actual);
+  let matched = false;
+  for (const cand of candidates) {
+    const tsNum = Number(cand.ts);
+    if (!Number.isSafeInteger(tsNum) || Math.abs(now - tsNum) > tol) continue;
+    const mac = createHmac("sha256", opts.secret);
+    mac.update(cand.ts + ".");
+    mac.update(body);
+    const expected = Buffer.from(mac.digest("hex"), "utf8");
+    for (const v1 of cand.v1List) {
+      const actual = Buffer.from(v1, "utf8");
+      if (expected.length === actual.length && timingSafeEqual(expected, actual)) {
+        matched = true;
+      }
+    }
+  }
+  return matched;
 }
 
 export async function verifyHookSignatureAsync(opts: VerifyOptions): Promise<boolean> {
-  if (!opts.secret) return false;
+  const tol = assertNonNegativeTolerance(opts.toleranceSec);
+  if (!opts || !opts.secret) return false;
   const hdrs = normalizeHeaders(opts.headers);
-  let rawSig = "";
-  for (const name of SIGNATURE_HEADERS) {
-    if (hdrs[name]) { rawSig = hdrs[name]; break; }
-  }
-  const parsed = parseSignatureHeader(rawSig, hdrs["x-hook-timestamp"] || hdrs["x-webhook-timestamp"]);
-  if (!parsed) return false;
-  const tsNum = Number(parsed.ts);
-  if (!Number.isFinite(tsNum)) return false;
-  const tol = opts.toleranceSec ?? 300;
+  const candidates = collectCandidates(hdrs);
+  if (candidates.length === 0) return false;
   const now = opts.nowUnix ?? Math.floor(Date.now() / 1000);
-  if (tol > 0 && Math.abs(now - tsNum) > tol) return false;
   const enc = new TextEncoder();
   const body = bytesFromBody(opts.rawBody);
-  const prefix = enc.encode(parsed.ts + ".");
-  const msg = new Uint8Array(prefix.length + body.length);
-  msg.set(prefix, 0);
-  msg.set(body, prefix.length);
   const key = await crypto.subtle.importKey("raw", enc.encode(opts.secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const sigBuf = await crypto.subtle.sign("HMAC", key, msg);
-  const hex = Array.from(new Uint8Array(sigBuf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-  if (hex.length !== parsed.v1.length) return false;
-  let diff = 0;
-  for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ parsed.v1.charCodeAt(i);
-  return diff === 0;
+  let matched = false;
+  for (const cand of candidates) {
+    const tsNum = Number(cand.ts);
+    if (!Number.isSafeInteger(tsNum) || Math.abs(now - tsNum) > tol) continue;
+    const prefix = enc.encode(cand.ts + ".");
+    const msg = new Uint8Array(prefix.length + body.length);
+    msg.set(prefix, 0);
+    msg.set(body, prefix.length);
+    const sigBuf = await crypto.subtle.sign("HMAC", key, msg);
+    const hex = Array.from(new Uint8Array(sigBuf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    for (const v1 of cand.v1List) {
+      if (hex.length !== v1.length) continue;
+      let diff = 0;
+      for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ v1.charCodeAt(i);
+      if (diff === 0) matched = true;
+    }
+  }
+  return matched;
+}
+
+function encodePathSegment(value: string, name = "parameter"): string {
+  const s = String(value ?? "");
+  if (!s || s === "." || s === ".." || s.includes("/") || s.includes("\\") || s.includes("?") || s.includes("#") || CTRL_RE.test(s)) {
+    throw new TypeError(`invalid path segment for ${name}`);
+  }
+  return encodeURIComponent(s);
+}
+
+function isBinaryContentType(ct: string): boolean {
+  const low = ct.split(";", 1)[0].trim().toLowerCase();
+  return BINARY_CT_PREFIXES.some((p) => low === p || (p.endsWith("/") && low.startsWith(p)));
+}
+
+async function readBytesBounded(res: Response, maxBytes: number): Promise<Uint8Array> {
+  const clHeader = res.headers.get("content-length");
+  if (clHeader) {
+    const cl = Number(clHeader);
+    if (Number.isFinite(cl) && cl > maxBytes) {
+      throw new Error(`response exceeds maxResponseBytes (${maxBytes})`);
+    }
+  }
+  if (res.body && typeof res.body.getReader === "function") {
+    const reader = res.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) {
+          total += value.byteLength;
+          if (total > maxBytes) {
+            await reader.cancel().catch(() => {});
+            throw new Error(`response exceeds maxResponseBytes (${maxBytes})`);
+          }
+          chunks.push(value);
+        }
+      }
+    } finally {
+      reader.releaseLock?.();
+    }
+    const out = new Uint8Array(total);
+    let offset = 0;
+    for (const c of chunks) {
+      out.set(c, offset);
+      offset += c.byteLength;
+    }
+    return out;
+  }
+  const buf = new Uint8Array(await res.arrayBuffer());
+  if (buf.byteLength > maxBytes) {
+    throw new Error(`response exceeds maxResponseBytes (${maxBytes})`);
+  }
+  return buf;
 }
 
 export class ZugHookClient {
   private readonly apiKey: string;
   private readonly baseUrl: string;
+  private readonly baseOrigin: string;
   private readonly timeoutMs: number;
+  private readonly maxResponseBytes: number;
   private readonly fetchImpl: typeof fetch;
 
   constructor(opts: ClientOptions = {}) {
-    this.apiKey = opts.apiKey ?? "";
-    this.baseUrl = (opts.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
+    const apiKey = opts.apiKey ?? "";
+    if (/[\r\n\x00]/.test(apiKey)) {
+      throw new TypeError("apiKey must not contain CR, LF, or NUL characters");
+    }
+    this.apiKey = apiKey;
+    const rawBase = (opts.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
+    const parsedBase = new URL(rawBase);
+    if (parsedBase.protocol !== "https:" && parsedBase.protocol !== "http:") {
+      throw new TypeError("baseUrl must use http:// or https://");
+    }
+    if (parsedBase.username || parsedBase.password || parsedBase.search || parsedBase.hash) {
+      throw new TypeError("baseUrl must not include userinfo, query, or fragment");
+    }
+    this.baseUrl = rawBase;
+    this.baseOrigin = parsedBase.origin;
     this.timeoutMs = opts.timeoutMs ?? 30000;
+    const maxBytes = opts.maxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES;
+    if (!Number.isFinite(maxBytes) || maxBytes <= 0) {
+      throw new RangeError("maxResponseBytes must be > 0");
+    }
+    this.maxResponseBytes = Math.floor(maxBytes);
     this.fetchImpl = opts.fetchImpl ?? globalThis.fetch;
   }
 
   async request(method: string, path: string, options: RequestOptions = {}): Promise<any> {
+    if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//") || path.includes("\\") || CTRL_RE.test(path)) {
+      throw new TypeError("path must be a relative path starting with a single '/'");
+    }
     const url = new URL(this.baseUrl + path);
+    if (url.origin !== this.baseOrigin || url.username || url.password) {
+      throw new TypeError("resolved URL origin does not match baseUrl");
+    }
     if (options.query) {
       for (const [k, v] of Object.entries(options.query)) {
         if (v !== undefined) url.searchParams.set(k, String(v));
       }
     }
-    const headers: Record<string, string> = { ...(options.headers ?? {}) };
-    if (this.apiKey && !headers["Authorization"]) {
+    const headers: Record<string, string> = Object.create(null);
+    if (options.headers) {
+      for (const [k, v] of Object.entries(options.headers)) {
+        if (typeof v === "string") headers[k] = v;
+      }
+    }
+    const hasAuth = Object.keys(headers).some((k) => k.toLowerCase() === "authorization");
+    if (this.apiKey && !hasAuth) {
       headers["Authorization"] = `Bearer ${this.apiKey}`;
     }
     let body: BodyInit | undefined;
@@ -148,7 +290,8 @@ export class ZugHookClient {
       if (typeof options.body === "string" || options.body instanceof Uint8Array) {
         body = options.body;
       } else {
-        headers["Content-Type"] = headers["Content-Type"] ?? "application/json";
+        const hasCT = Object.keys(headers).some((k) => k.toLowerCase() === "content-type");
+        if (!hasCT) headers["Content-Type"] = "application/json";
         body = JSON.stringify(options.body);
       }
     }
@@ -156,219 +299,235 @@ export class ZugHookClient {
       method,
       headers,
       body,
+      redirect: "error",
       signal: AbortSignal.timeout(this.timeoutMs),
     });
-    const ct = res.headers.get("content-type") ?? "";
-    const data = options.raw
-      ? await res.text()
-      : ct.includes("application/json")
-        ? await res.json().catch(() => null)
-        : await res.text();
-    if (!res.ok) {
-      const msg = (data && typeof data === "object" && "error" in data && String((data as any).error)) || `HTTP ${res.status}`;
-      throw new IsomericaAPIError(res.status, msg, data);
+    if (res.status >= 300 && res.status < 400) {
+      throw new IsomericaAPIError(res.status, `HTTP ${res.status} redirect rejected`, null);
     }
-    return data;
+    const ct = res.headers.get("content-type") ?? "";
+    const rawBytes = await readBytesBounded(res, this.maxResponseBytes);
+    if (!res.ok) {
+      const text = new TextDecoder("utf-8").decode(rawBytes);
+      let parsed: unknown = text;
+      if (ct.toLowerCase().includes("application/json")) {
+        try { parsed = JSON.parse(text); } catch { parsed = text; }
+      }
+      const msg = (parsed && typeof parsed === "object" && "error" in parsed && String((parsed as any).error)) || `HTTP ${res.status}`;
+      throw new IsomericaAPIError(res.status, msg, parsed);
+    }
+    if (options.raw || isBinaryContentType(ct)) {
+      return rawBytes;
+    }
+    const text = new TextDecoder("utf-8").decode(rawBytes);
+    if (ct.toLowerCase().includes("application/json")) {
+      try { return JSON.parse(text); } catch { return null; }
+    }
+    return text;
   }
 
+  /** List published Ed25519 proof-of-receipt verification keys */
+  async getWellKnownReceiptKeysJson(options?: RequestOptions): Promise<any> {
+    return this.request("GET", "/.well-known/receipt-keys.json", options);
+  }
   /** Liveness and KoSIT sidecar health status */
   async getHealthz(options?: RequestOptions): Promise<any> {
-    return this.request("GET", '/healthz', options);
+    return this.request("GET", "/healthz", options);
   }
   /** Request a one-time portal login magic link via email */
   async postV1AuthMagicLink(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/auth/magic-link', options);
+    return this.request("POST", "/v1/auth/magic-link", options);
   }
   /** Render the CSRF-safe magic-link sign-in confirmation page */
   async getV1AuthVerify(options?: RequestOptions): Promise<any> {
-    return this.request("GET", '/v1/auth/verify', options);
+    return this.request("GET", "/v1/auth/verify", options);
   }
   /** Consume a magic-link token and issue an HttpOnly zh_session cookie */
   async postV1AuthVerify(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/auth/verify', options);
+    return this.request("POST", "/v1/auth/verify", options);
   }
   /** Redirect to Stripe Checkout for a paid plan */
   async getV1BillingCheckout(options?: RequestOptions): Promise<any> {
-    return this.request("GET", '/v1/billing/checkout', options);
+    return this.request("GET", "/v1/billing/checkout", options);
   }
   /** Create a Stripe Checkout URL (JSON) or redirect (form POST) */
   async postV1BillingCheckout(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/billing/checkout', options);
+    return this.request("POST", "/v1/billing/checkout", options);
   }
   /** Redirect to the Stripe Customer Billing Portal */
   async getV1BillingPortal(options?: RequestOptions): Promise<any> {
-    return this.request("GET", '/v1/billing/portal', options);
+    return this.request("GET", "/v1/billing/portal", options);
   }
   /** Create a Stripe Customer Billing Portal URL (JSON) or redirect (form POST) */
   async postV1BillingPortal(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/billing/portal', options);
+    return this.request("POST", "/v1/billing/portal", options);
   }
   /** Receive ZugHook Stripe subscription and billing lifecycle webhooks */
   async postV1BillingStripeWebhook(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/billing/stripe-webhook', options);
+    return this.request("POST", "/v1/billing/stripe-webhook", options);
   }
   /** Export DATEV EXTF v700 CSV and XML-Schnittstelle online v6.0 for an authenticated tenant */
   async postV1ExportDatev(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/export/datev', options);
+    return this.request("POST", "/v1/export/datev", options);
   }
   /** Ingest signed Stripe invoice or credit note webhook events for a tenant endpoint */
   async postV1HooksStripeEndpointId(pathParams: { endpointId: string }, options?: RequestOptions): Promise<any> {
-    return this.request("POST", `/v1/hooks/stripe/${encodeURIComponent(String(pathParams.endpointId))}`, options);
+    return this.request("POST", `/v1/hooks/stripe/${encodePathSegment(pathParams.endpointId, "endpoint_id")}`, options);
   }
   /** Ingest signed non-Stripe billing webhooks (paddle, chargebee, shopify, xero, quickbooks) for a tenant endpoint */
   async postV1HooksProviderEndpointId(pathParams: { provider: string; endpointId: string }, options?: RequestOptions): Promise<any> {
-    return this.request("POST", `/v1/hooks/${encodeURIComponent(String(pathParams.provider))}/${encodeURIComponent(String(pathParams.endpointId))}`, options);
+    return this.request("POST", `/v1/hooks/${encodePathSegment(pathParams.provider, "provider")}/${encodePathSegment(pathParams.endpointId, "endpoint_id")}`, options);
   }
   /** Extract embedded XML (if PDF/A-3) and parse CII/UBL into canonical zughook.invoice/v1 int64 JSON with optional webhook forwarding */
   async postV1Parse(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/parse', options);
+    return this.request("POST", "/v1/parse", options);
   }
   /** List supported e-invoice profiles (EN16931, XRechnung 3.0.2, ZUGFeRD 2.5.2, Factur-X 1.09) */
   async getV1Profiles(options?: RequestOptions): Promise<any> {
-    return this.request("GET", '/v1/profiles', options);
+    return this.request("GET", "/v1/profiles", options);
   }
   /** Issue a signed isomerica.receipt/v1 Ed25519 proof-of-receipt certificate */
   async postV1ReceiptsIssue(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/receipts/issue', options);
+    return this.request("POST", "/v1/receipts/issue", options);
   }
   /** Verify an isomerica.receipt/v1 Ed25519 signature and optional payload digest */
   async postV1ReceiptsVerify(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/receipts/verify', options);
+    return this.request("POST", "/v1/receipts/verify", options);
   }
   /** Render ZUGFeRD 2.5.2 PDF/A-3b or XRechnung 3.0.2 XML from a Stripe invoice payload */
   async postV1Render(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/render', options);
+    return this.request("POST", "/v1/render", options);
   }
   /** Export DATEV EXTF v700 CSV and XML-Schnittstelle online v6.0 in sandbox mode */
   async postV1SandboxDatev(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/sandbox/datev', options);
+    return this.request("POST", "/v1/sandbox/datev", options);
   }
   /** Inspect tax-inclusive rounding and EN16931 field mapping in sandbox mode */
   async postV1SandboxDiff(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/sandbox/diff', options);
+    return this.request("POST", "/v1/sandbox/diff", options);
   }
   /** Render a watermarked Sandbox ZUGFeRD 2.5.2 PDF/A-3b or XRechnung 3.0.2 XML preview */
   async postV1SandboxRender(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/sandbox/render', options);
+    return this.request("POST", "/v1/sandbox/render", options);
   }
   /** Validate ZUGFeRD PDF/A-3 or XRechnung/Factur-X XML in sandbox mode (max 4 MiB, rate-limited by IP) */
   async postV1SandboxValidate(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/sandbox/validate', options);
+    return this.request("POST", "/v1/sandbox/validate", options);
   }
   /** List paid-tier push-only SFTP intake inboxes (sftp.zughook.dev) */
   async getV1SftpInboxes(options?: RequestOptions): Promise<any> {
-    return this.request("GET", '/v1/sftp/inboxes', options);
+    return this.request("GET", "/v1/sftp/inboxes", options);
   }
   /** Create a push-only SFTP intake inbox (zug_*) */
   async postV1SftpInboxes(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/sftp/inboxes', options);
+    return this.request("POST", "/v1/sftp/inboxes", options);
   }
   /** Get a push-only SFTP intake inbox */
   async getV1SftpInboxesInboxId(pathParams: { inboxId: string }, options?: RequestOptions): Promise<any> {
-    return this.request("GET", `/v1/sftp/inboxes/${encodeURIComponent(String(pathParams.inboxId))}`, options);
+    return this.request("GET", `/v1/sftp/inboxes/${encodePathSegment(pathParams.inboxId, "inbox_id")}`, options);
   }
   /** Update a push-only SFTP intake inbox */
   async patchV1SftpInboxesInboxId(pathParams: { inboxId: string }, options?: RequestOptions): Promise<any> {
-    return this.request("PATCH", `/v1/sftp/inboxes/${encodeURIComponent(String(pathParams.inboxId))}`, options);
+    return this.request("PATCH", `/v1/sftp/inboxes/${encodePathSegment(pathParams.inboxId, "inbox_id")}`, options);
   }
   /** Delete a push-only SFTP intake inbox */
   async deleteV1SftpInboxesInboxId(pathParams: { inboxId: string }, options?: RequestOptions): Promise<any> {
-    return this.request("DELETE", `/v1/sftp/inboxes/${encodeURIComponent(String(pathParams.inboxId))}`, options);
+    return this.request("DELETE", `/v1/sftp/inboxes/${encodePathSegment(pathParams.inboxId, "inbox_id")}`, options);
   }
   /** Add an SSH public key to a push-only SFTP inbox */
   async postV1SftpInboxesInboxIdKeys(pathParams: { inboxId: string }, options?: RequestOptions): Promise<any> {
-    return this.request("POST", `/v1/sftp/inboxes/${encodeURIComponent(String(pathParams.inboxId))}/keys`, options);
+    return this.request("POST", `/v1/sftp/inboxes/${encodePathSegment(pathParams.inboxId, "inbox_id")}/keys`, options);
   }
   /** Remove an SSH public key from a push-only SFTP inbox */
   async deleteV1SftpInboxesInboxIdKeysKeyId(pathParams: { inboxId: string; keyId: string }, options?: RequestOptions): Promise<any> {
-    return this.request("DELETE", `/v1/sftp/inboxes/${encodeURIComponent(String(pathParams.inboxId))}/keys/${encodeURIComponent(String(pathParams.keyId))}`, options);
+    return this.request("DELETE", `/v1/sftp/inboxes/${encodePathSegment(pathParams.inboxId, "inbox_id")}/keys/${encodePathSegment(pathParams.keyId, "key_id")}`, options);
   }
   /** Rotate the password credential for a push-only SFTP inbox */
   async postV1SftpInboxesInboxIdRotatePassword(pathParams: { inboxId: string }, options?: RequestOptions): Promise<any> {
-    return this.request("POST", `/v1/sftp/inboxes/${encodeURIComponent(String(pathParams.inboxId))}/rotate-password`, options);
+    return this.request("POST", `/v1/sftp/inboxes/${encodePathSegment(pathParams.inboxId, "inbox_id")}/rotate-password`, options);
   }
   /** List Managed SFTP Pull sources and active plan quotas (static egress 136.108.205.89) */
   async getV1SftpPullSources(options?: RequestOptions): Promise<any> {
-    return this.request("GET", '/v1/sftp/pull-sources', options);
+    return this.request("GET", "/v1/sftp/pull-sources", options);
   }
   /** Create a Managed SFTP Pull source and mint Cloud KMS/HSM client keypair */
   async postV1SftpPullSources(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/sftp/pull-sources', options);
+    return this.request("POST", "/v1/sftp/pull-sources", options);
   }
   /** Probe an external SFTP server for its SSH public host keys before creating a Managed SFTP Pull source */
   async postV1SftpPullSourcesProbeHostkey(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/sftp/pull-sources/probe-hostkey', options);
+    return this.request("POST", "/v1/sftp/pull-sources/probe-hostkey", options);
   }
   /** Get a Managed SFTP Pull source */
   async getV1SftpPullSourcesSourceId(pathParams: { sourceId: string }, options?: RequestOptions): Promise<any> {
-    return this.request("GET", `/v1/sftp/pull-sources/${encodeURIComponent(String(pathParams.sourceId))}`, options);
+    return this.request("GET", `/v1/sftp/pull-sources/${encodePathSegment(pathParams.sourceId, "source_id")}`, options);
   }
   /** Update or pause/resume a Managed SFTP Pull source */
   async patchV1SftpPullSourcesSourceId(pathParams: { sourceId: string }, options?: RequestOptions): Promise<any> {
-    return this.request("PATCH", `/v1/sftp/pull-sources/${encodeURIComponent(String(pathParams.sourceId))}`, options);
+    return this.request("PATCH", `/v1/sftp/pull-sources/${encodePathSegment(pathParams.sourceId, "source_id")}`, options);
   }
   /** Delete a Managed SFTP Pull source and revoke its KMS/HSM key */
   async deleteV1SftpPullSourcesSourceId(pathParams: { sourceId: string }, options?: RequestOptions): Promise<any> {
-    return this.request("DELETE", `/v1/sftp/pull-sources/${encodeURIComponent(String(pathParams.sourceId))}`, options);
+    return this.request("DELETE", `/v1/sftp/pull-sources/${encodePathSegment(pathParams.sourceId, "source_id")}`, options);
   }
   /** Pause scheduled polling for a Managed SFTP Pull source */
   async postV1SftpPullSourcesSourceIdPause(pathParams: { sourceId: string }, options?: RequestOptions): Promise<any> {
-    return this.request("POST", `/v1/sftp/pull-sources/${encodeURIComponent(String(pathParams.sourceId))}/pause`, options);
+    return this.request("POST", `/v1/sftp/pull-sources/${encodePathSegment(pathParams.sourceId, "source_id")}/pause`, options);
   }
   /** Trigger an immediate out-of-band poll run for a Managed SFTP Pull source */
   async postV1SftpPullSourcesSourceIdPollNow(pathParams: { sourceId: string }, options?: RequestOptions): Promise<any> {
-    return this.request("POST", `/v1/sftp/pull-sources/${encodeURIComponent(String(pathParams.sourceId))}/poll-now`, options);
+    return this.request("POST", `/v1/sftp/pull-sources/${encodePathSegment(pathParams.sourceId, "source_id")}/poll-now`, options);
   }
   /** Promote the pending rotated SSH key to active for a Managed SFTP Pull source */
   async postV1SftpPullSourcesSourceIdPromoteKey(pathParams: { sourceId: string }, options?: RequestOptions): Promise<any> {
-    return this.request("POST", `/v1/sftp/pull-sources/${encodeURIComponent(String(pathParams.sourceId))}/promote-key`, options);
+    return this.request("POST", `/v1/sftp/pull-sources/${encodePathSegment(pathParams.sourceId, "source_id")}/promote-key`, options);
   }
   /** Generate a zero-downtime next SSH keypair for a Managed SFTP Pull source */
   async postV1SftpPullSourcesSourceIdRotateKey(pathParams: { sourceId: string }, options?: RequestOptions): Promise<any> {
-    return this.request("POST", `/v1/sftp/pull-sources/${encodeURIComponent(String(pathParams.sourceId))}/rotate-key`, options);
+    return this.request("POST", `/v1/sftp/pull-sources/${encodePathSegment(pathParams.sourceId, "source_id")}/rotate-key`, options);
   }
   /** Deliver an outbound e-invoice file via Managed SFTP Push (static egress IPv4 136.108.205.89) */
   async postV1SftpPush(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/sftp/push', options);
+    return this.request("POST", "/v1/sftp/push", options);
   }
   /** List recent invoice and credit-note conversion records for the tenant */
   async getV1TenantInvoices(options?: RequestOptions): Promise<any> {
-    return this.request("GET", '/v1/tenant/invoices', options);
+    return this.request("GET", "/v1/tenant/invoices", options);
   }
   /** Replay a rejected or delivery-failed Stripe invoice or credit note */
   async postV1TenantInvoicesStripeInvoiceIdReplay(pathParams: { stripeInvoiceId: string }, options?: RequestOptions): Promise<any> {
-    return this.request("POST", `/v1/tenant/invoices/${encodeURIComponent(String(pathParams.stripeInvoiceId))}/replay`, options);
+    return this.request("POST", `/v1/tenant/invoices/${encodePathSegment(pathParams.stripeInvoiceId, "stripe_invoice_id")}/replay`, options);
   }
   /** Generate a new tenant API key */
   async postV1TenantKeys(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/tenant/keys', options);
+    return this.request("POST", "/v1/tenant/keys", options);
   }
   /** Revoke an API key by its SHA-256 key hash */
   async deleteV1TenantKeysKeyHash(pathParams: { keyHash: string }, options?: RequestOptions): Promise<any> {
-    return this.request("DELETE", `/v1/tenant/keys/${encodeURIComponent(String(pathParams.keyHash))}`, options);
+    return this.request("DELETE", `/v1/tenant/keys/${encodePathSegment(pathParams.keyHash, "key_hash")}`, options);
   }
   /** Fetch authenticated tenant profile, billing usage, API keys, and webhook endpoints */
   async getV1TenantMe(options?: RequestOptions): Promise<any> {
-    return this.request("GET", '/v1/tenant/me', options);
+    return this.request("GET", "/v1/tenant/me", options);
   }
   /** Update seller profile, delivery configuration, default compliance profile, and Stripe key */
   async postV1TenantProfile(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/tenant/profile', options);
+    return this.request("POST", "/v1/tenant/profile", options);
   }
   /** Register a Stripe webhook ingestion endpoint for the tenant */
   async postV1TenantWebhookEndpoints(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/tenant/webhook-endpoints', options);
+    return this.request("POST", "/v1/tenant/webhook-endpoints", options);
   }
   /** Delete a registered Stripe webhook ingestion endpoint */
   async deleteV1TenantWebhookEndpointsId(pathParams: { id: string }, options?: RequestOptions): Promise<any> {
-    return this.request("DELETE", `/v1/tenant/webhook-endpoints/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("DELETE", `/v1/tenant/webhook-endpoints/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Validate inbound ZUGFeRD PDF/A-3 or XRechnung UBL/CII XML via KoSIT 1.6.3 and Mustang PDF/A-3 */
   async postV1Validate(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/validate', options);
+    return this.request("POST", "/v1/validate", options);
   }
   /** Verify an EN16931 / XRechnung / Factur-X XML document */
   async postV1Verify(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/verify', options);
+    return this.request("POST", "/v1/verify", options);
   }
 }

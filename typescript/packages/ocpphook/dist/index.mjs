@@ -2,7 +2,25 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 export const DEFAULT_BASE_URL = "https://api.ocpphook.dev";
+export const DEFAULT_MAX_RESPONSE_BYTES = 50 * 1024 * 1024;
 export const SIGNATURE_HEADERS = ["x-ocpphook-signature", "x-hook-signature", "x-webhook-signature"];
+
+const STRICT_INT_TS = /^[1-9][0-9]*$/;
+const HEX64 = /^[0-9a-f]{64}$/;
+const CTRL_RE = /[\x00-\x1f\x7f]/;
+const BINARY_CT_PREFIXES = [
+  "application/pdf",
+  "application/zstd",
+  "application/octet-stream",
+  "application/zip",
+  "application/gzip",
+  "application/x-tar",
+  "application/x-zstd",
+  "application/x-gzip",
+  "image/",
+  "audio/",
+  "video/",
+];
 
 export class IsomericaAPIError extends Error {
   constructor(status, message, body) {
@@ -14,102 +32,225 @@ export class IsomericaAPIError extends Error {
 }
 
 function normalizeHeaders(h) {
-  const out = {};
+  const out = Object.create(null);
   for (const [k, v] of Object.entries(h || {})) {
     if (typeof v === "string") out[k.toLowerCase()] = v.trim();
   }
   return out;
 }
 
-function parseSignatureHeader(raw, fallbackTs) {
-  if (!raw) return null;
+function parseSignatureCandidates(raw, fallbackTs) {
+  if (!raw) return [];
   if (raw.includes("t=") && raw.includes("v1=")) {
-    const parts = {};
+    let ts = "";
+    const v1List = [];
     for (const seg of raw.split(",")) {
-      const [k, v] = seg.split("=", 2);
-      if (k && v) parts[k.trim()] = v.trim();
+      const eq = seg.indexOf("=");
+      if (eq <= 0) continue;
+      const k = seg.slice(0, eq).trim();
+      const v = seg.slice(eq + 1).trim();
+      if (k === "t" && !ts) {
+        ts = v;
+      } else if (k === "v1" && v) {
+        const low = v.toLowerCase();
+        if (HEX64.test(low)) v1List.push(low);
+      }
     }
-    if (parts.t && parts.v1) return { ts: parts.t, v1: parts.v1.toLowerCase() };
+    if (ts && STRICT_INT_TS.test(ts) && v1List.length > 0) {
+      return [{ ts, v1List }];
+    }
+    return [];
   }
   const sig = raw.replace(/^sha256=/i, "").trim().toLowerCase();
-  if (fallbackTs && /^[0-9a-f]{64}$/.test(sig)) return { ts: fallbackTs, v1: sig };
-  return null;
+  const fts = (fallbackTs ?? "").trim();
+  if (fts && STRICT_INT_TS.test(fts) && HEX64.test(sig)) {
+    return [{ ts: fts, v1List: [sig] }];
+  }
+  return [];
+}
+
+function collectCandidates(hdrs) {
+  const fallbackTs = hdrs["x-hook-timestamp"] || hdrs["x-webhook-timestamp"] || "";
+  const out = [];
+  for (const name of SIGNATURE_HEADERS) {
+    if (hdrs[name]) {
+      out.push(...parseSignatureCandidates(hdrs[name], fallbackTs));
+    }
+  }
+  return out;
 }
 
 function bytesFromBody(rawBody) {
   return typeof rawBody === "string" ? new TextEncoder().encode(rawBody) : rawBody;
 }
 
+function assertNonNegativeTolerance(toleranceSec) {
+  const tol = toleranceSec === undefined ? 300 : toleranceSec;
+  if (typeof tol !== "number" || !Number.isFinite(tol) || tol < 0) {
+    throw new RangeError("toleranceSec must be a finite number >= 0");
+  }
+  return tol;
+}
+
 export function verifyHookSignature(opts) {
+  const tol = assertNonNegativeTolerance(opts?.toleranceSec);
   if (!opts || !opts.secret) return false;
   const hdrs = normalizeHeaders(opts.headers);
-  let rawSig = "";
-  for (const name of SIGNATURE_HEADERS) {
-    if (hdrs[name]) { rawSig = hdrs[name]; break; }
-  }
-  const parsed = parseSignatureHeader(rawSig, hdrs["x-hook-timestamp"] || hdrs["x-webhook-timestamp"]);
-  if (!parsed) return false;
-  const tsNum = Number(parsed.ts);
-  if (!Number.isFinite(tsNum)) return false;
-  const tol = opts.toleranceSec ?? 300;
+  const candidates = collectCandidates(hdrs);
+  if (candidates.length === 0) return false;
   const now = opts.nowUnix ?? Math.floor(Date.now() / 1000);
-  if (tol > 0 && Math.abs(now - tsNum) > tol) return false;
   const body = bytesFromBody(opts.rawBody);
-  const mac = createHmac("sha256", opts.secret);
-  mac.update(parsed.ts + ".");
-  mac.update(body);
-  const expected = Buffer.from(mac.digest("hex"), "utf8");
-  const actual = Buffer.from(parsed.v1, "utf8");
-  if (expected.length !== actual.length) return false;
-  return timingSafeEqual(expected, actual);
+  let matched = false;
+  for (const cand of candidates) {
+    const tsNum = Number(cand.ts);
+    if (!Number.isSafeInteger(tsNum) || Math.abs(now - tsNum) > tol) continue;
+    const mac = createHmac("sha256", opts.secret);
+    mac.update(cand.ts + ".");
+    mac.update(body);
+    const expected = Buffer.from(mac.digest("hex"), "utf8");
+    for (const v1 of cand.v1List) {
+      const actual = Buffer.from(v1, "utf8");
+      if (expected.length === actual.length && timingSafeEqual(expected, actual)) {
+        matched = true;
+      }
+    }
+  }
+  return matched;
 }
 
 export async function verifyHookSignatureAsync(opts) {
+  const tol = assertNonNegativeTolerance(opts?.toleranceSec);
   if (!opts || !opts.secret) return false;
   const hdrs = normalizeHeaders(opts.headers);
-  let rawSig = "";
-  for (const name of SIGNATURE_HEADERS) {
-    if (hdrs[name]) { rawSig = hdrs[name]; break; }
-  }
-  const parsed = parseSignatureHeader(rawSig, hdrs["x-hook-timestamp"] || hdrs["x-webhook-timestamp"]);
-  if (!parsed) return false;
-  const tsNum = Number(parsed.ts);
-  if (!Number.isFinite(tsNum)) return false;
-  const tol = opts.toleranceSec ?? 300;
+  const candidates = collectCandidates(hdrs);
+  if (candidates.length === 0) return false;
   const now = opts.nowUnix ?? Math.floor(Date.now() / 1000);
-  if (tol > 0 && Math.abs(now - tsNum) > tol) return false;
   const enc = new TextEncoder();
   const body = bytesFromBody(opts.rawBody);
-  const prefix = enc.encode(parsed.ts + ".");
-  const msg = new Uint8Array(prefix.length + body.length);
-  msg.set(prefix, 0);
-  msg.set(body, prefix.length);
   const key = await crypto.subtle.importKey("raw", enc.encode(opts.secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const sigBuf = await crypto.subtle.sign("HMAC", key, msg);
-  const hex = Array.from(new Uint8Array(sigBuf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-  if (hex.length !== parsed.v1.length) return false;
-  let diff = 0;
-  for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ parsed.v1.charCodeAt(i);
-  return diff === 0;
+  let matched = false;
+  for (const cand of candidates) {
+    const tsNum = Number(cand.ts);
+    if (!Number.isSafeInteger(tsNum) || Math.abs(now - tsNum) > tol) continue;
+    const prefix = enc.encode(cand.ts + ".");
+    const msg = new Uint8Array(prefix.length + body.length);
+    msg.set(prefix, 0);
+    msg.set(body, prefix.length);
+    const sigBuf = await crypto.subtle.sign("HMAC", key, msg);
+    const hex = Array.from(new Uint8Array(sigBuf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    for (const v1 of cand.v1List) {
+      if (hex.length !== v1.length) continue;
+      let diff = 0;
+      for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ v1.charCodeAt(i);
+      if (diff === 0) matched = true;
+    }
+  }
+  return matched;
+}
+
+function encodePathSegment(value, name = "parameter") {
+  const s = String(value ?? "");
+  if (!s || s === "." || s === ".." || s.includes("/") || s.includes("\\") || s.includes("?") || s.includes("#") || CTRL_RE.test(s)) {
+    throw new TypeError(`invalid path segment for ${name}`);
+  }
+  return encodeURIComponent(s);
+}
+
+function isBinaryContentType(ct) {
+  const low = ct.split(";", 1)[0].trim().toLowerCase();
+  return BINARY_CT_PREFIXES.some((p) => low === p || (p.endsWith("/") && low.startsWith(p)));
+}
+
+async function readBytesBounded(res, maxBytes) {
+  const clHeader = res.headers.get("content-length");
+  if (clHeader) {
+    const cl = Number(clHeader);
+    if (Number.isFinite(cl) && cl > maxBytes) {
+      throw new Error(`response exceeds maxResponseBytes (${maxBytes})`);
+    }
+  }
+  if (res.body && typeof res.body.getReader === "function") {
+    const reader = res.body.getReader();
+    const chunks = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) {
+          total += value.byteLength;
+          if (total > maxBytes) {
+            await reader.cancel().catch(() => {});
+            throw new Error(`response exceeds maxResponseBytes (${maxBytes})`);
+          }
+          chunks.push(value);
+        }
+      }
+    } finally {
+      reader.releaseLock?.();
+    }
+    const out = new Uint8Array(total);
+    let offset = 0;
+    for (const c of chunks) {
+      out.set(c, offset);
+      offset += c.byteLength;
+    }
+    return out;
+  }
+  const buf = new Uint8Array(await res.arrayBuffer());
+  if (buf.byteLength > maxBytes) {
+    throw new Error(`response exceeds maxResponseBytes (${maxBytes})`);
+  }
+  return buf;
 }
 
 export class OcppHookClient {
   constructor(opts = {}) {
-    this.apiKey = opts.apiKey ?? "";
-    this.baseUrl = (opts.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
+    const apiKey = opts.apiKey ?? "";
+    if (/[\r\n\x00]/.test(apiKey)) {
+      throw new TypeError("apiKey must not contain CR, LF, or NUL characters");
+    }
+    this.apiKey = apiKey;
+    const rawBase = (opts.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
+    const parsedBase = new URL(rawBase);
+    if (parsedBase.protocol !== "https:" && parsedBase.protocol !== "http:") {
+      throw new TypeError("baseUrl must use http:// or https://");
+    }
+    if (parsedBase.username || parsedBase.password || parsedBase.search || parsedBase.hash) {
+      throw new TypeError("baseUrl must not include userinfo, query, or fragment");
+    }
+    this.baseUrl = rawBase;
+    this.baseOrigin = parsedBase.origin;
     this.timeoutMs = opts.timeoutMs ?? 30000;
+    const maxBytes = opts.maxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES;
+    if (!Number.isFinite(maxBytes) || maxBytes <= 0) {
+      throw new RangeError("maxResponseBytes must be > 0");
+    }
+    this.maxResponseBytes = Math.floor(maxBytes);
     this.fetchImpl = opts.fetchImpl ?? globalThis.fetch;
   }
 
   async request(method, path, options = {}) {
+    if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//") || path.includes("\\") || CTRL_RE.test(path)) {
+      throw new TypeError("path must be a relative path starting with a single '/'");
+    }
     const url = new URL(this.baseUrl + path);
+    if (url.origin !== this.baseOrigin || url.username || url.password) {
+      throw new TypeError("resolved URL origin does not match baseUrl");
+    }
     if (options.query) {
       for (const [k, v] of Object.entries(options.query)) {
         if (v !== undefined) url.searchParams.set(k, String(v));
       }
     }
-    const headers = { ...(options.headers ?? {}) };
-    if (this.apiKey && !headers["Authorization"]) {
+    const headers = Object.create(null);
+    if (options.headers) {
+      for (const [k, v] of Object.entries(options.headers)) {
+        if (typeof v === "string") headers[k] = v;
+      }
+    }
+    const hasAuth = Object.keys(headers).some((k) => k.toLowerCase() === "authorization");
+    if (this.apiKey && !hasAuth) {
       headers["Authorization"] = `Bearer ${this.apiKey}`;
     }
     let body;
@@ -117,7 +258,8 @@ export class OcppHookClient {
       if (typeof options.body === "string" || options.body instanceof Uint8Array) {
         body = options.body;
       } else {
-        headers["Content-Type"] = headers["Content-Type"] ?? "application/json";
+        const hasCT = Object.keys(headers).some((k) => k.toLowerCase() === "content-type");
+        if (!hasCT) headers["Content-Type"] = "application/json";
         body = JSON.stringify(options.body);
       }
     }
@@ -125,155 +267,207 @@ export class OcppHookClient {
       method,
       headers,
       body,
+      redirect: "error",
       signal: AbortSignal.timeout(this.timeoutMs),
     });
-    const ct = res.headers.get("content-type") ?? "";
-    const data = options.raw
-      ? await res.text()
-      : ct.includes("application/json")
-        ? await res.json().catch(() => null)
-        : await res.text();
-    if (!res.ok) {
-      const msg = (data && typeof data === "object" && "error" in data && String(data.error)) || `HTTP ${res.status}`;
-      throw new IsomericaAPIError(res.status, msg, data);
+    if (res.status >= 300 && res.status < 400) {
+      throw new IsomericaAPIError(res.status, `HTTP ${res.status} redirect rejected`, null);
     }
-    return data;
+    const ct = res.headers.get("content-type") ?? "";
+    const rawBytes = await readBytesBounded(res, this.maxResponseBytes);
+    if (!res.ok) {
+      const text = new TextDecoder("utf-8").decode(rawBytes);
+      let parsed = text;
+      if (ct.toLowerCase().includes("application/json")) {
+        try { parsed = JSON.parse(text); } catch { parsed = text; }
+      }
+      const msg = (parsed && typeof parsed === "object" && "error" in parsed && String(parsed.error)) || `HTTP ${res.status}`;
+      throw new IsomericaAPIError(res.status, msg, parsed);
+    }
+    if (options.raw || isBinaryContentType(ct)) {
+      return rawBytes;
+    }
+    const text = new TextDecoder("utf-8").decode(rawBytes);
+    if (ct.toLowerCase().includes("application/json")) {
+      try { return JSON.parse(text); } catch { return null; }
+    }
+    return text;
   }
 
   /** Liveness and service version health check */
   async getHealthz(options) {
-    return this.request("GET", '/healthz', options);
+    return this.request("GET", "/healthz", options);
   }
   /** Issue free 2-charger sandbox API key */
   async createSandboxKeyAuthAlias(options) {
-    return this.request("POST", '/v1/auth/sandbox-key', options);
+    return this.request("POST", "/v1/auth/sandbox-key", options);
+  }
+  /** Get tenant Stripe EV session billing bridge tariff config (redacted) */
+  async getBillingBridge(options) {
+    return this.request("GET", "/v1/billing-bridge", options);
+  }
+  /** Configure tenant Stripe EV session billing bridge rates and encrypted Stripe key (paid plans) */
+  async putBillingBridge(options) {
+    return this.request("PUT", "/v1/billing-bridge", options);
+  }
+  /** Delete tenant Stripe EV session billing bridge config */
+  async deleteBillingBridge(options) {
+    return this.request("DELETE", "/v1/billing-bridge", options);
+  }
+  /** Rate an EV charging session (Wh/OCMF/frame) and optionally dispatch to Stripe (paid plans) */
+  async chargeEvsession(options) {
+    return this.request("POST", "/v1/billing-bridge/charge", options);
   }
   /** Create Stripe Checkout Session for starter, network, or scale */
   async createBillingCheckout(options) {
-    return this.request("POST", '/v1/billing/checkout', options);
+    return this.request("POST", "/v1/billing/checkout", options);
   }
   /** Create customer-scoped Stripe Billing Portal session */
   async createBillingPortal(options) {
-    return this.request("POST", '/v1/billing/portal', options);
+    return this.request("POST", "/v1/billing/portal", options);
   }
   /** List registered Charge Point IDs */
   async listChargers(options) {
-    return this.request("GET", '/v1/chargers', options);
+    return this.request("GET", "/v1/chargers", options);
   }
   /** Provision Charge Point ID and Basic Auth credentials */
   async createCharger(options) {
-    return this.request("POST", '/v1/chargers', options);
+    return this.request("POST", "/v1/chargers", options);
+  }
+  /** List live WebSocket ONLINE/OFFLINE presence for all tenant chargers */
+  async listChargerStatuses(options) {
+    return this.request("GET", "/v1/chargers/status", options);
   }
   /** Rotate charger Basic Auth password or metadata */
   async updateCharger(pathParams, options) {
-    return this.request("PATCH", `/v1/chargers/${encodeURIComponent(String(pathParams.cpId))}`, options);
+    return this.request("PATCH", `/v1/chargers/${encodePathSegment(pathParams.cpId, "cp_id")}`, options);
   }
   /** Delete registered Charge Point ID */
   async deleteCharger(pathParams, options) {
-    return this.request("DELETE", `/v1/chargers/${encodeURIComponent(String(pathParams.cpId))}`, options);
+    return this.request("DELETE", `/v1/chargers/${encodePathSegment(pathParams.cpId, "cp_id")}`, options);
   }
   /** Send serialized unified or raw downlink OCPP CALL */
   async sendChargerCall(pathParams, options) {
-    return this.request("POST", `/v1/chargers/${encodeURIComponent(String(pathParams.cpId))}/call`, options);
+    return this.request("POST", `/v1/chargers/${encodePathSegment(pathParams.cpId, "cp_id")}/call`, options);
+  }
+  /** Get vendor provisioning steps, QR matrix, and live WebSocket status for one charger */
+  async getChargerSetup(pathParams, options) {
+    return this.request("GET", `/v1/chargers/${encodePathSegment(pathParams.cpId, "cp_id")}/setup`, options);
   }
   /** Live volatile-RAM charger WebSocket status */
   async getChargerStatus(pathParams, options) {
-    return this.request("GET", `/v1/chargers/${encodeURIComponent(String(pathParams.cpId))}/status`, options);
+    return this.request("GET", `/v1/chargers/${encodePathSegment(pathParams.cpId, "cp_id")}/status`, options);
+  }
+  /** Simulate exact int64 EV charging session billing and Stripe PaymentIntent/MeterEvent payload */
+  async demoBillingSimulate(options) {
+    return this.request("POST", "/v1/demo/billing/simulate", options);
   }
   /** Unauthenticated virtual charger / RPC inspector endpoint */
   async demoInspect(options) {
-    return this.request("POST", '/v1/demo/inspect', options);
+    return this.request("POST", "/v1/demo/inspect", options);
   }
   /** Unauthenticated Eichrecht OCMF signature & energy delta verifier (20 req/min) */
   async demoVerifyOcmf(options) {
-    return this.request("POST", '/v1/demo/ocmf', options);
+    return this.request("POST", "/v1/demo/ocmf", options);
+  }
+  /** Sign an ISO 15118 Plug & Charge CSR with an ephemeral sandbox V2G Sub-CA */
+  async demoPnCsign(options) {
+    return this.request("POST", "/v1/demo/pnc/sign", options);
   }
   /** Calculate monthly bill breakdown for a plan and charger count */
   async demoPricing(options) {
-    return this.request("GET", '/v1/demo/pricing', options);
+    return this.request("GET", "/v1/demo/pricing", options);
+  }
+  /** Generate vendor-specific OCPP WebSocket provisioning instructions and QR code matrix */
+  async demoSetupWizard(options) {
+    return this.request("GET", "/v1/demo/setup-wizard", options);
   }
   /** Sync up to 50,000 SHA-256(idTag) tokens for edge Authorize fallback */
   async syncIdtags(options) {
-    return this.request("PUT", '/v1/id-tags', options);
+    return this.request("PUT", "/v1/id-tags", options);
   }
   /** Delete pre-hashed idTag token */
   async deleteIdtag(pathParams, options) {
-    return this.request("DELETE", `/v1/id-tags/${encodeURIComponent(String(pathParams.sha256Hex))}`, options);
+    return this.request("DELETE", `/v1/id-tags/${encodePathSegment(pathParams.sha256Hex, "sha256_hex")}`, options);
   }
   /** List dynamic site load-balancing groups (Network / Scale) */
   async listLoadGroups(options) {
-    return this.request("GET", '/v1/load-groups', options);
+    return this.request("GET", "/v1/load-groups", options);
   }
   /** Create a dynamic site load-balancing group (Network / Scale) */
   async createLoadGroup(options) {
-    return this.request("POST", '/v1/load-groups', options);
+    return this.request("POST", "/v1/load-groups", options);
   }
   /** Get a load group */
   async getLoadGroup(pathParams, options) {
-    return this.request("GET", `/v1/load-groups/${encodeURIComponent(String(pathParams.groupId))}`, options);
+    return this.request("GET", `/v1/load-groups/${encodePathSegment(pathParams.groupId, "group_id")}`, options);
   }
   /** Update a load group */
   async updateLoadGroup(pathParams, options) {
-    return this.request("PUT", `/v1/load-groups/${encodeURIComponent(String(pathParams.groupId))}`, options);
+    return this.request("PUT", `/v1/load-groups/${encodePathSegment(pathParams.groupId, "group_id")}`, options);
   }
   /** Delete a load group */
   async deleteLoadGroup(pathParams, options) {
-    return this.request("DELETE", `/v1/load-groups/${encodeURIComponent(String(pathParams.groupId))}`, options);
+    return this.request("DELETE", `/v1/load-groups/${encodePathSegment(pathParams.groupId, "group_id")}`, options);
   }
   /** Compute water-filling site power limits and dispatch OCPP SetChargingProfile */
   async rebalanceLoadGroup(pathParams, options) {
-    return this.request("POST", `/v1/load-groups/${encodeURIComponent(String(pathParams.groupId))}/rebalance`, options);
+    return this.request("POST", `/v1/load-groups/${encodePathSegment(pathParams.groupId, "group_id")}/rebalance`, options);
   }
   /** Stateless OCPP 1.6-J / 2.0.1 frame normalization and trace linting */
   async normalizeFrame(options) {
-    return this.request("POST", '/v1/normalize', options);
+    return this.request("POST", "/v1/normalize", options);
   }
   /** Verify German Eichrecht OCMF ECDSA signed metering frame (paid plans) */
   async verifyOcmf(options) {
-    return this.request("POST", '/v1/ocmf/verify', options);
+    return this.request("POST", "/v1/ocmf/verify", options);
   }
   /** Emit OCPI 2.2.1 Location, Session, or CDR object from exact integer EVSE units */
   async emitOcpi(options) {
-    return this.request("POST", '/v1/ocpi/emit', options);
+    return this.request("POST", "/v1/ocpi/emit", options);
+  }
+  /** Sign an ISO 15118 Plug & Charge CSR and optionally push CertificateSigned to a live charger (paid plans) */
+  async signPnCcsr(options) {
+    return this.request("POST", "/v1/pnc/sign-csr", options);
   }
   /** List webhook routes */
   async listRoutes(options) {
-    return this.request("GET", '/v1/routes', options);
+    return this.request("GET", "/v1/routes", options);
   }
   /** Create HMAC-SHA256 webhook and Authorize callout route */
   async createRoute(options) {
-    return this.request("POST", '/v1/routes', options);
+    return this.request("POST", "/v1/routes", options);
   }
   /** Get route */
   async getRoute(pathParams, options) {
-    return this.request("GET", `/v1/routes/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("GET", `/v1/routes/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Update route */
   async updateRoute(pathParams, options) {
-    return this.request("PATCH", `/v1/routes/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("PATCH", `/v1/routes/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Delete route */
   async deleteRoute(pathParams, options) {
-    return this.request("DELETE", `/v1/routes/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("DELETE", `/v1/routes/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Send signed ocpphook.event/v1 test webhook */
   async testRoute(pathParams, options) {
-    return this.request("POST", `/v1/routes/${encodeURIComponent(String(pathParams.id))}/test`, options);
+    return this.request("POST", `/v1/routes/${encodePathSegment(pathParams.id, "id")}/test`, options);
   }
   /** Issue free 2-charger sandbox API key */
   async createSandboxKey(options) {
-    return this.request("POST", '/v1/sandbox/key', options);
+    return this.request("POST", "/v1/sandbox/key", options);
   }
   /** Process signed Stripe billing lifecycle webhook events */
   async handleStripeWebhook(options) {
-    return this.request("POST", '/v1/stripe/webhook', options);
+    return this.request("POST", "/v1/stripe/webhook", options);
   }
   /** Monthly active chargers and hard spend cap */
   async getUsage(options) {
-    return this.request("GET", '/v1/usage', options);
+    return this.request("GET", "/v1/usage", options);
   }
   /** Set hard monthly spend cap in USD cents */
   async updateUsageCap(options) {
-    return this.request("PUT", '/v1/usage/cap', options);
+    return this.request("PUT", "/v1/usage/cap", options);
   }
 }

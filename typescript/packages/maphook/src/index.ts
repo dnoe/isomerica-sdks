@@ -2,12 +2,31 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 export const DEFAULT_BASE_URL = "https://api.maphook.dev";
+export const DEFAULT_MAX_RESPONSE_BYTES = 50 * 1024 * 1024;
 export const SIGNATURE_HEADERS = ["x-maphook-signature", "x-hook-signature", "x-webhook-signature"] as const;
+
+const STRICT_INT_TS = /^[1-9][0-9]*$/;
+const HEX64 = /^[0-9a-f]{64}$/;
+const CTRL_RE = /[\x00-\x1f\x7f]/;
+const BINARY_CT_PREFIXES = [
+  "application/pdf",
+  "application/zstd",
+  "application/octet-stream",
+  "application/zip",
+  "application/gzip",
+  "application/x-tar",
+  "application/x-zstd",
+  "application/x-gzip",
+  "image/",
+  "audio/",
+  "video/",
+];
 
 export interface ClientOptions {
   apiKey?: string;
   baseUrl?: string;
   timeoutMs?: number;
+  maxResponseBytes?: number;
   fetchImpl?: typeof fetch;
 }
 
@@ -38,109 +57,232 @@ export interface VerifyOptions {
 }
 
 function normalizeHeaders(h: Record<string, string | undefined>): Record<string, string> {
-  const out: Record<string, string> = {};
+  const out: Record<string, string> = Object.create(null);
   for (const [k, v] of Object.entries(h || {})) {
     if (typeof v === "string") out[k.toLowerCase()] = v.trim();
   }
   return out;
 }
 
-function parseSignatureHeader(raw: string, fallbackTs?: string): { ts: string; v1: string } | null {
-  if (!raw) return null;
+function parseSignatureCandidates(raw: string, fallbackTs?: string): Array<{ ts: string; v1List: string[] }> {
+  if (!raw) return [];
   if (raw.includes("t=") && raw.includes("v1=")) {
-    const parts: Record<string, string> = {};
+    let ts = "";
+    const v1List: string[] = [];
     for (const seg of raw.split(",")) {
-      const [k, v] = seg.split("=", 2);
-      if (k && v) parts[k.trim()] = v.trim();
+      const eq = seg.indexOf("=");
+      if (eq <= 0) continue;
+      const k = seg.slice(0, eq).trim();
+      const v = seg.slice(eq + 1).trim();
+      if (k === "t" && !ts) {
+        ts = v;
+      } else if (k === "v1" && v) {
+        const low = v.toLowerCase();
+        if (HEX64.test(low)) v1List.push(low);
+      }
     }
-    if (parts.t && parts.v1) return { ts: parts.t, v1: parts.v1.toLowerCase() };
+    if (ts && STRICT_INT_TS.test(ts) && v1List.length > 0) {
+      return [{ ts, v1List }];
+    }
+    return [];
   }
   const sig = raw.replace(/^sha256=/i, "").trim().toLowerCase();
-  if (fallbackTs && /^[0-9a-f]{64}$/.test(sig)) {
-    return { ts: fallbackTs, v1: sig };
+  const fts = (fallbackTs ?? "").trim();
+  if (fts && STRICT_INT_TS.test(fts) && HEX64.test(sig)) {
+    return [{ ts: fts, v1List: [sig] }];
   }
-  return null;
+  return [];
+}
+
+function collectCandidates(hdrs: Record<string, string>): Array<{ ts: string; v1List: string[] }> {
+  const fallbackTs = hdrs["x-hook-timestamp"] || hdrs["x-webhook-timestamp"] || "";
+  const out: Array<{ ts: string; v1List: string[] }> = [];
+  for (const name of SIGNATURE_HEADERS) {
+    if (hdrs[name]) {
+      out.push(...parseSignatureCandidates(hdrs[name], fallbackTs));
+    }
+  }
+  return out;
 }
 
 function bytesFromBody(rawBody: string | Uint8Array): Uint8Array {
   return typeof rawBody === "string" ? new TextEncoder().encode(rawBody) : rawBody;
 }
 
-export function verifyHookSignature(opts: VerifyOptions): boolean {
-  if (!opts.secret) return false;
-  const hdrs = normalizeHeaders(opts.headers);
-  let rawSig = "";
-  for (const name of SIGNATURE_HEADERS) {
-    if (hdrs[name]) { rawSig = hdrs[name]; break; }
+function assertNonNegativeTolerance(toleranceSec: number | undefined): number {
+  const tol = toleranceSec === undefined ? 300 : toleranceSec;
+  if (typeof tol !== "number" || !Number.isFinite(tol) || tol < 0) {
+    throw new RangeError("toleranceSec must be a finite number >= 0");
   }
-  const parsed = parseSignatureHeader(rawSig, hdrs["x-hook-timestamp"] || hdrs["x-webhook-timestamp"]);
-  if (!parsed) return false;
-  const tsNum = Number(parsed.ts);
-  if (!Number.isFinite(tsNum)) return false;
-  const tol = opts.toleranceSec ?? 300;
+  return tol;
+}
+
+export function verifyHookSignature(opts: VerifyOptions): boolean {
+  const tol = assertNonNegativeTolerance(opts.toleranceSec);
+  if (!opts || !opts.secret) return false;
+  const hdrs = normalizeHeaders(opts.headers);
+  const candidates = collectCandidates(hdrs);
+  if (candidates.length === 0) return false;
   const now = opts.nowUnix ?? Math.floor(Date.now() / 1000);
-  if (tol > 0 && Math.abs(now - tsNum) > tol) return false;
   const body = bytesFromBody(opts.rawBody);
-  const mac = createHmac("sha256", opts.secret);
-  mac.update(parsed.ts + ".");
-  mac.update(body);
-  const expected = Buffer.from(mac.digest("hex"), "utf8");
-  const actual = Buffer.from(parsed.v1, "utf8");
-  if (expected.length !== actual.length) return false;
-  return timingSafeEqual(expected, actual);
+  let matched = false;
+  for (const cand of candidates) {
+    const tsNum = Number(cand.ts);
+    if (!Number.isSafeInteger(tsNum) || Math.abs(now - tsNum) > tol) continue;
+    const mac = createHmac("sha256", opts.secret);
+    mac.update(cand.ts + ".");
+    mac.update(body);
+    const expected = Buffer.from(mac.digest("hex"), "utf8");
+    for (const v1 of cand.v1List) {
+      const actual = Buffer.from(v1, "utf8");
+      if (expected.length === actual.length && timingSafeEqual(expected, actual)) {
+        matched = true;
+      }
+    }
+  }
+  return matched;
 }
 
 export async function verifyHookSignatureAsync(opts: VerifyOptions): Promise<boolean> {
-  if (!opts.secret) return false;
+  const tol = assertNonNegativeTolerance(opts.toleranceSec);
+  if (!opts || !opts.secret) return false;
   const hdrs = normalizeHeaders(opts.headers);
-  let rawSig = "";
-  for (const name of SIGNATURE_HEADERS) {
-    if (hdrs[name]) { rawSig = hdrs[name]; break; }
-  }
-  const parsed = parseSignatureHeader(rawSig, hdrs["x-hook-timestamp"] || hdrs["x-webhook-timestamp"]);
-  if (!parsed) return false;
-  const tsNum = Number(parsed.ts);
-  if (!Number.isFinite(tsNum)) return false;
-  const tol = opts.toleranceSec ?? 300;
+  const candidates = collectCandidates(hdrs);
+  if (candidates.length === 0) return false;
   const now = opts.nowUnix ?? Math.floor(Date.now() / 1000);
-  if (tol > 0 && Math.abs(now - tsNum) > tol) return false;
   const enc = new TextEncoder();
   const body = bytesFromBody(opts.rawBody);
-  const prefix = enc.encode(parsed.ts + ".");
-  const msg = new Uint8Array(prefix.length + body.length);
-  msg.set(prefix, 0);
-  msg.set(body, prefix.length);
   const key = await crypto.subtle.importKey("raw", enc.encode(opts.secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const sigBuf = await crypto.subtle.sign("HMAC", key, msg);
-  const hex = Array.from(new Uint8Array(sigBuf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-  if (hex.length !== parsed.v1.length) return false;
-  let diff = 0;
-  for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ parsed.v1.charCodeAt(i);
-  return diff === 0;
+  let matched = false;
+  for (const cand of candidates) {
+    const tsNum = Number(cand.ts);
+    if (!Number.isSafeInteger(tsNum) || Math.abs(now - tsNum) > tol) continue;
+    const prefix = enc.encode(cand.ts + ".");
+    const msg = new Uint8Array(prefix.length + body.length);
+    msg.set(prefix, 0);
+    msg.set(body, prefix.length);
+    const sigBuf = await crypto.subtle.sign("HMAC", key, msg);
+    const hex = Array.from(new Uint8Array(sigBuf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    for (const v1 of cand.v1List) {
+      if (hex.length !== v1.length) continue;
+      let diff = 0;
+      for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ v1.charCodeAt(i);
+      if (diff === 0) matched = true;
+    }
+  }
+  return matched;
+}
+
+function encodePathSegment(value: string, name = "parameter"): string {
+  const s = String(value ?? "");
+  if (!s || s === "." || s === ".." || s.includes("/") || s.includes("\\") || s.includes("?") || s.includes("#") || CTRL_RE.test(s)) {
+    throw new TypeError(`invalid path segment for ${name}`);
+  }
+  return encodeURIComponent(s);
+}
+
+function isBinaryContentType(ct: string): boolean {
+  const low = ct.split(";", 1)[0].trim().toLowerCase();
+  return BINARY_CT_PREFIXES.some((p) => low === p || (p.endsWith("/") && low.startsWith(p)));
+}
+
+async function readBytesBounded(res: Response, maxBytes: number): Promise<Uint8Array> {
+  const clHeader = res.headers.get("content-length");
+  if (clHeader) {
+    const cl = Number(clHeader);
+    if (Number.isFinite(cl) && cl > maxBytes) {
+      throw new Error(`response exceeds maxResponseBytes (${maxBytes})`);
+    }
+  }
+  if (res.body && typeof res.body.getReader === "function") {
+    const reader = res.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) {
+          total += value.byteLength;
+          if (total > maxBytes) {
+            await reader.cancel().catch(() => {});
+            throw new Error(`response exceeds maxResponseBytes (${maxBytes})`);
+          }
+          chunks.push(value);
+        }
+      }
+    } finally {
+      reader.releaseLock?.();
+    }
+    const out = new Uint8Array(total);
+    let offset = 0;
+    for (const c of chunks) {
+      out.set(c, offset);
+      offset += c.byteLength;
+    }
+    return out;
+  }
+  const buf = new Uint8Array(await res.arrayBuffer());
+  if (buf.byteLength > maxBytes) {
+    throw new Error(`response exceeds maxResponseBytes (${maxBytes})`);
+  }
+  return buf;
 }
 
 export class MapHookClient {
   private readonly apiKey: string;
   private readonly baseUrl: string;
+  private readonly baseOrigin: string;
   private readonly timeoutMs: number;
+  private readonly maxResponseBytes: number;
   private readonly fetchImpl: typeof fetch;
 
   constructor(opts: ClientOptions = {}) {
-    this.apiKey = opts.apiKey ?? "";
-    this.baseUrl = (opts.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
+    const apiKey = opts.apiKey ?? "";
+    if (/[\r\n\x00]/.test(apiKey)) {
+      throw new TypeError("apiKey must not contain CR, LF, or NUL characters");
+    }
+    this.apiKey = apiKey;
+    const rawBase = (opts.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
+    const parsedBase = new URL(rawBase);
+    if (parsedBase.protocol !== "https:" && parsedBase.protocol !== "http:") {
+      throw new TypeError("baseUrl must use http:// or https://");
+    }
+    if (parsedBase.username || parsedBase.password || parsedBase.search || parsedBase.hash) {
+      throw new TypeError("baseUrl must not include userinfo, query, or fragment");
+    }
+    this.baseUrl = rawBase;
+    this.baseOrigin = parsedBase.origin;
     this.timeoutMs = opts.timeoutMs ?? 30000;
+    const maxBytes = opts.maxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES;
+    if (!Number.isFinite(maxBytes) || maxBytes <= 0) {
+      throw new RangeError("maxResponseBytes must be > 0");
+    }
+    this.maxResponseBytes = Math.floor(maxBytes);
     this.fetchImpl = opts.fetchImpl ?? globalThis.fetch;
   }
 
   async request(method: string, path: string, options: RequestOptions = {}): Promise<any> {
+    if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//") || path.includes("\\") || CTRL_RE.test(path)) {
+      throw new TypeError("path must be a relative path starting with a single '/'");
+    }
     const url = new URL(this.baseUrl + path);
+    if (url.origin !== this.baseOrigin || url.username || url.password) {
+      throw new TypeError("resolved URL origin does not match baseUrl");
+    }
     if (options.query) {
       for (const [k, v] of Object.entries(options.query)) {
         if (v !== undefined) url.searchParams.set(k, String(v));
       }
     }
-    const headers: Record<string, string> = { ...(options.headers ?? {}) };
-    if (this.apiKey && !headers["Authorization"]) {
+    const headers: Record<string, string> = Object.create(null);
+    if (options.headers) {
+      for (const [k, v] of Object.entries(options.headers)) {
+        if (typeof v === "string") headers[k] = v;
+      }
+    }
+    const hasAuth = Object.keys(headers).some((k) => k.toLowerCase() === "authorization");
+    if (this.apiKey && !hasAuth) {
       headers["Authorization"] = `Bearer ${this.apiKey}`;
     }
     let body: BodyInit | undefined;
@@ -148,7 +290,8 @@ export class MapHookClient {
       if (typeof options.body === "string" || options.body instanceof Uint8Array) {
         body = options.body;
       } else {
-        headers["Content-Type"] = headers["Content-Type"] ?? "application/json";
+        const hasCT = Object.keys(headers).some((k) => k.toLowerCase() === "content-type");
+        if (!hasCT) headers["Content-Type"] = "application/json";
         body = JSON.stringify(options.body);
       }
     }
@@ -156,207 +299,223 @@ export class MapHookClient {
       method,
       headers,
       body,
+      redirect: "error",
       signal: AbortSignal.timeout(this.timeoutMs),
     });
-    const ct = res.headers.get("content-type") ?? "";
-    const data = options.raw
-      ? await res.text()
-      : ct.includes("application/json")
-        ? await res.json().catch(() => null)
-        : await res.text();
-    if (!res.ok) {
-      const msg = (data && typeof data === "object" && "error" in data && String((data as any).error)) || `HTTP ${res.status}`;
-      throw new IsomericaAPIError(res.status, msg, data);
+    if (res.status >= 300 && res.status < 400) {
+      throw new IsomericaAPIError(res.status, `HTTP ${res.status} redirect rejected`, null);
     }
-    return data;
+    const ct = res.headers.get("content-type") ?? "";
+    const rawBytes = await readBytesBounded(res, this.maxResponseBytes);
+    if (!res.ok) {
+      const text = new TextDecoder("utf-8").decode(rawBytes);
+      let parsed: unknown = text;
+      if (ct.toLowerCase().includes("application/json")) {
+        try { parsed = JSON.parse(text); } catch { parsed = text; }
+      }
+      const msg = (parsed && typeof parsed === "object" && "error" in parsed && String((parsed as any).error)) || `HTTP ${res.status}`;
+      throw new IsomericaAPIError(res.status, msg, parsed);
+    }
+    if (options.raw || isBinaryContentType(ct)) {
+      return rawBytes;
+    }
+    const text = new TextDecoder("utf-8").decode(rawBytes);
+    if (ct.toLowerCase().includes("application/json")) {
+      try { return JSON.parse(text); } catch { return null; }
+    }
+    return text;
   }
 
   /** Service health check */
   async getHealthz(options?: RequestOptions): Promise<any> {
-    return this.request("GET", '/healthz', options);
+    return this.request("GET", "/healthz", options);
   }
   /** Update monthly overage spend cap and threshold alert webhook */
   async postV1AccountSpendControls(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/account/spend-controls', options);
+    return this.request("POST", "/v1/account/spend-controls", options);
   }
   /** Update monthly overage spend cap and threshold alert webhook */
   async patchV1AccountSpendControls(options?: RequestOptions): Promise<any> {
-    return this.request("PATCH", '/v1/account/spend-controls', options);
+    return this.request("PATCH", "/v1/account/spend-controls", options);
   }
   /** Create a Stripe Checkout session for Pro or Scale plans */
   async postV1BillingCheckout(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/billing/checkout', options);
+    return this.request("POST", "/v1/billing/checkout", options);
   }
   /** Create a Stripe Billing Portal session for the authenticated tenant */
   async postV1BillingPortal(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/billing/portal', options);
+    return this.request("POST", "/v1/billing/portal", options);
   }
   /** Deterministically infer a zero-float MapSpec JSON program from sample input and desired output JSON */
   async postV1DemoInfer(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/demo/infer', options);
+    return this.request("POST", "/v1/demo/infer", options);
   }
   /** List Tier 2 shared crosswalk dictionaries and plan quota usage */
   async getV1Dictionaries(options?: RequestOptions): Promise<any> {
-    return this.request("GET", '/v1/dictionaries', options);
+    return this.request("GET", "/v1/dictionaries", options);
   }
   /** Retrieve decrypted Tier 2 shared crosswalk dictionary (Pro/Scale) */
   async getV1DictionariesName(pathParams: { name: string }, options?: RequestOptions): Promise<any> {
-    return this.request("GET", `/v1/dictionaries/${encodeURIComponent(String(pathParams.name))}`, options);
+    return this.request("GET", `/v1/dictionaries/${encodePathSegment(pathParams.name, "name")}`, options);
   }
   /** Create or replace an AES-256-GCM encrypted Tier 2 shared crosswalk dictionary (Pro/Scale) */
   async putV1DictionariesName(pathParams: { name: string }, options?: RequestOptions): Promise<any> {
-    return this.request("PUT", `/v1/dictionaries/${encodeURIComponent(String(pathParams.name))}`, options);
+    return this.request("PUT", `/v1/dictionaries/${encodePathSegment(pathParams.name, "name")}`, options);
   }
   /** Delete a Tier 2 shared crosswalk dictionary (Pro/Scale) */
   async deleteV1DictionariesName(pathParams: { name: string }, options?: RequestOptions): Promise<any> {
-    return this.request("DELETE", `/v1/dictionaries/${encodeURIComponent(String(pathParams.name))}`, options);
+    return this.request("DELETE", `/v1/dictionaries/${encodePathSegment(pathParams.name, "name")}`, options);
   }
   /** Export Tier 2 crosswalk dictionary as RFC 4180 CSV (Pro/Scale) */
   async getV1DictionariesNameCsv(pathParams: { name: string }, options?: RequestOptions): Promise<any> {
-    return this.request("GET", `/v1/dictionaries/${encodeURIComponent(String(pathParams.name))}/csv`, options);
+    return this.request("GET", `/v1/dictionaries/${encodePathSegment(pathParams.name, "name")}/csv`, options);
   }
   /** Bulk import/sync Tier 2 crosswalk dictionary from CSV (replace or merge mode, Pro/Scale) */
   async postV1DictionariesNameCsv(pathParams: { name: string }, options?: RequestOptions): Promise<any> {
-    return this.request("POST", `/v1/dictionaries/${encodeURIComponent(String(pathParams.name))}/csv`, options);
+    return this.request("POST", `/v1/dictionaries/${encodePathSegment(pathParams.name, "name")}/csv`, options);
   }
   /** Perform single forward or reverse crosswalk dictionary lookup (Pro/Scale) */
   async getV1DictionariesNameLookup(pathParams: { name: string }, options?: RequestOptions): Promise<any> {
-    return this.request("GET", `/v1/dictionaries/${encodeURIComponent(String(pathParams.name))}/lookup`, options);
+    return this.request("GET", `/v1/dictionaries/${encodePathSegment(pathParams.name, "name")}/lookup`, options);
   }
   /** Perform batch (1..250 keys) forward or reverse crosswalk lookup (Pro/Scale) */
   async postV1DictionariesNameLookup(pathParams: { name: string }, options?: RequestOptions): Promise<any> {
-    return this.request("POST", `/v1/dictionaries/${encodeURIComponent(String(pathParams.name))}/lookup`, options);
+    return this.request("POST", `/v1/dictionaries/${encodePathSegment(pathParams.name, "name")}/lookup`, options);
   }
   /** Restore a prior immutable dictionary snapshot as a new monotonic version (Pro/Scale) */
   async postV1DictionariesNameRollback(pathParams: { name: string }, options?: RequestOptions): Promise<any> {
-    return this.request("POST", `/v1/dictionaries/${encodeURIComponent(String(pathParams.name))}/rollback`, options);
+    return this.request("POST", `/v1/dictionaries/${encodePathSegment(pathParams.name, "name")}/rollback`, options);
   }
   /** List immutable version snapshots for a Tier 2 crosswalk dictionary (Pro/Scale) */
   async getV1DictionariesNameVersions(pathParams: { name: string }, options?: RequestOptions): Promise<any> {
-    return this.request("GET", `/v1/dictionaries/${encodeURIComponent(String(pathParams.name))}/versions`, options);
+    return this.request("GET", `/v1/dictionaries/${encodePathSegment(pathParams.name, "name")}/versions`, options);
   }
   /** Zero-retention webhook ingest, split, transform, and primary/tee dispatch */
   async postV1InRouteId(pathParams: { routeId: string }, options?: RequestOptions): Promise<any> {
-    return this.request("POST", `/v1/in/${encodeURIComponent(String(pathParams.routeId))}`, options);
+    return this.request("POST", `/v1/in/${encodePathSegment(pathParams.routeId, "route_id")}`, options);
   }
   /** Evaluate an output-shaped mapping program against sample JSON */
   async postV1PlaygroundEvaluate(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/playground/evaluate', options);
+    return this.request("POST", "/v1/playground/evaluate", options);
   }
   /** List mapping routes and delivery telemetry */
   async getV1Routes(options?: RequestOptions): Promise<any> {
-    return this.request("GET", '/v1/routes', options);
+    return this.request("GET", "/v1/routes", options);
   }
   /** Create an output-shaped mapping, splitting, and routing endpoint */
   async postV1Routes(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/routes', options);
+    return this.request("POST", "/v1/routes", options);
   }
   /** Inspect route configuration and decrypted program */
   async getV1RoutesId(pathParams: { id: string }, options?: RequestOptions): Promise<any> {
-    return this.request("GET", `/v1/routes/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("GET", `/v1/routes/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Atomically update route program, policies, or secrets */
   async patchV1RoutesId(pathParams: { id: string }, options?: RequestOptions): Promise<any> {
-    return this.request("PATCH", `/v1/routes/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("PATCH", `/v1/routes/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Delete route */
   async deleteV1RoutesId(pathParams: { id: string }, options?: RequestOptions): Promise<any> {
-    return this.request("DELETE", `/v1/routes/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("DELETE", `/v1/routes/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Dry-run a route against a sample payload and live Tier 2 shared dictionaries */
   async postV1RoutesIdTest(pathParams: { id: string }, options?: RequestOptions): Promise<any> {
-    return this.request("POST", `/v1/routes/${encodeURIComponent(String(pathParams.id))}/test`, options);
+    return this.request("POST", `/v1/routes/${encodePathSegment(pathParams.id, "id")}/test`, options);
   }
   /** List push-only map_ SFTP inboxes for tenant (Pro/Scale) */
   async getV1SftpInboxes(options?: RequestOptions): Promise<any> {
-    return this.request("GET", '/v1/sftp/inboxes', options);
+    return this.request("GET", "/v1/sftp/inboxes", options);
   }
   /** Create push-only map_ SFTP inbox and trigger on-demand SFTP ingress (Pro/Scale) */
   async postV1SftpInboxes(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/sftp/inboxes', options);
+    return this.request("POST", "/v1/sftp/inboxes", options);
   }
   /** Inspect an SFTP inbox configuration */
   async getV1SftpInboxesId(pathParams: { id: string }, options?: RequestOptions): Promise<any> {
-    return this.request("GET", `/v1/sftp/inboxes/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("GET", `/v1/sftp/inboxes/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Update SFTP inbox default route, CIDRs, error webhook, or flags */
   async patchV1SftpInboxesId(pathParams: { id: string }, options?: RequestOptions): Promise<any> {
-    return this.request("PATCH", `/v1/sftp/inboxes/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("PATCH", `/v1/sftp/inboxes/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Delete an SFTP inbox */
   async deleteV1SftpInboxesId(pathParams: { id: string }, options?: RequestOptions): Promise<any> {
-    return this.request("DELETE", `/v1/sftp/inboxes/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("DELETE", `/v1/sftp/inboxes/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Attach an SSH public key to an SFTP inbox */
   async postV1SftpInboxesIdKeys(pathParams: { id: string }, options?: RequestOptions): Promise<any> {
-    return this.request("POST", `/v1/sftp/inboxes/${encodeURIComponent(String(pathParams.id))}/keys`, options);
+    return this.request("POST", `/v1/sftp/inboxes/${encodePathSegment(pathParams.id, "id")}/keys`, options);
   }
   /** Revoke an SSH public key from an SFTP inbox */
   async deleteV1SftpInboxesIdKeysKeyId(pathParams: { id: string; keyId: string }, options?: RequestOptions): Promise<any> {
-    return this.request("DELETE", `/v1/sftp/inboxes/${encodeURIComponent(String(pathParams.id))}/keys/${encodeURIComponent(String(pathParams.keyId))}`, options);
+    return this.request("DELETE", `/v1/sftp/inboxes/${encodePathSegment(pathParams.id, "id")}/keys/${encodePathSegment(pathParams.keyId, "key_id")}`, options);
   }
   /** Rotate or disable the fallback SFTP password token */
   async postV1SftpInboxesIdRotatePassword(pathParams: { id: string }, options?: RequestOptions): Promise<any> {
-    return this.request("POST", `/v1/sftp/inboxes/${encodeURIComponent(String(pathParams.id))}/rotate-password`, options);
+    return this.request("POST", `/v1/sftp/inboxes/${encodePathSegment(pathParams.id, "id")}/rotate-password`, options);
   }
   /** List tenant Managed SFTP Pull sources and plan quotas */
   async getV1SftpPullSources(options?: RequestOptions): Promise<any> {
-    return this.request("GET", '/v1/sftp/pull-sources', options);
+    return this.request("GET", "/v1/sftp/pull-sources", options);
   }
   /** Create a Managed SFTP Pull source bound to an inbox with default_route_id */
   async postV1SftpPullSources(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/sftp/pull-sources', options);
+    return this.request("POST", "/v1/sftp/pull-sources", options);
   }
   /** Probe and fetch SSH host-key fingerprints for Managed SFTP Pull pinning */
   async postV1SftpPullSourcesProbeHostkey(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/sftp/pull-sources/probe-hostkey', options);
+    return this.request("POST", "/v1/sftp/pull-sources/probe-hostkey", options);
   }
   /** Inspect a Managed SFTP Pull source */
   async getV1SftpPullSourcesId(pathParams: { id: string }, options?: RequestOptions): Promise<any> {
-    return this.request("GET", `/v1/sftp/pull-sources/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("GET", `/v1/sftp/pull-sources/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Update mutable Managed SFTP Pull source settings */
   async patchV1SftpPullSourcesId(pathParams: { id: string }, options?: RequestOptions): Promise<any> {
-    return this.request("PATCH", `/v1/sftp/pull-sources/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("PATCH", `/v1/sftp/pull-sources/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Delete a Managed SFTP Pull source */
   async deleteV1SftpPullSourcesId(pathParams: { id: string }, options?: RequestOptions): Promise<any> {
-    return this.request("DELETE", `/v1/sftp/pull-sources/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("DELETE", `/v1/sftp/pull-sources/${encodePathSegment(pathParams.id, "id")}`, options);
   }
   /** Pause Managed SFTP Pull source */
   async postV1SftpPullSourcesIdPause(pathParams: { id: string }, options?: RequestOptions): Promise<any> {
-    return this.request("POST", `/v1/sftp/pull-sources/${encodeURIComponent(String(pathParams.id))}/pause`, options);
+    return this.request("POST", `/v1/sftp/pull-sources/${encodePathSegment(pathParams.id, "id")}/pause`, options);
   }
   /** Trigger immediate poll on Managed SFTP Pull source */
   async postV1SftpPullSourcesIdPollNow(pathParams: { id: string }, options?: RequestOptions): Promise<any> {
-    return this.request("POST", `/v1/sftp/pull-sources/${encodeURIComponent(String(pathParams.id))}/poll-now`, options);
+    return this.request("POST", `/v1/sftp/pull-sources/${encodePathSegment(pathParams.id, "id")}/poll-now`, options);
   }
   /** Promote pending SSH key to active */
   async postV1SftpPullSourcesIdPromoteKey(pathParams: { id: string }, options?: RequestOptions): Promise<any> {
-    return this.request("POST", `/v1/sftp/pull-sources/${encodeURIComponent(String(pathParams.id))}/promote-key`, options);
+    return this.request("POST", `/v1/sftp/pull-sources/${encodePathSegment(pathParams.id, "id")}/promote-key`, options);
   }
   /** Generate pending SSH key version for zero-downtime rotation */
   async postV1SftpPullSourcesIdRotateKey(pathParams: { id: string }, options?: RequestOptions): Promise<any> {
-    return this.request("POST", `/v1/sftp/pull-sources/${encodeURIComponent(String(pathParams.id))}/rotate-key`, options);
+    return this.request("POST", `/v1/sftp/pull-sources/${encodePathSegment(pathParams.id, "id")}/rotate-key`, options);
   }
   /** Deliver an outbound file via Managed SFTP Push (static egress IPv4 136.108.205.89) */
   async postV1SftpPush(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/sftp/push', options);
+    return this.request("POST", "/v1/sftp/push", options);
   }
   /** Provision a free Sandbox API key */
   async postV1Signup(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/signup', options);
+    return this.request("POST", "/v1/signup", options);
   }
   /** Receive and verify signed Stripe subscription and checkout webhook events */
   async postV1StripeWebhook(options?: RequestOptions): Promise<any> {
-    return this.request("POST", '/v1/stripe/webhook', options);
+    return this.request("POST", "/v1/stripe/webhook", options);
+  }
+  /** Inspect authenticated tenant and unified iso_suite_* bundle status */
+  async getV1SuiteStatus(options?: RequestOptions): Promise<any> {
+    return this.request("GET", "/v1/suite/status", options);
   }
   /** List curated ERP output mapping templates with optional erp/q filters */
   async getV1Templates(options?: RequestOptions): Promise<any> {
-    return this.request("GET", '/v1/templates', options);
+    return this.request("GET", "/v1/templates", options);
   }
   /** Retrieve a single curated ERP output mapping template */
   async getV1TemplatesId(pathParams: { id: string }, options?: RequestOptions): Promise<any> {
-    return this.request("GET", `/v1/templates/${encodeURIComponent(String(pathParams.id))}`, options);
+    return this.request("GET", `/v1/templates/${encodePathSegment(pathParams.id, "id")}`, options);
   }
 }

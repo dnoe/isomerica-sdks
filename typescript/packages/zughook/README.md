@@ -9,6 +9,6 @@ const client = new ZugHookClient({ apiKey: process.env.ZUGHOOK_API_KEY });
 const health = await client.request("GET", "/healthz");
 ```
 
-- OpenAPI 3.1: `https://api.zughook.dev/openapi.json`
+- OpenAPI 3.1: `https://zughook.dev/openapi.json`
 - Postman v2.1: `https://zughook.dev/postman.json`
 - Bruno v1: `https://zughook.dev/bruno.json`
