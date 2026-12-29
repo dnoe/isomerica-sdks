@@ -394,6 +394,10 @@ export class GpsHookClient {
   async deleteV1KeysPrefix(pathParams, options) {
     return this.request("DELETE", `/v1/keys/${encodePathSegment(pathParams.prefix, "prefix")}`, options);
   }
+  /** Verify an Ed25519 proof-of-receipt certificate and optional payload SHA-256 digest */
+  async postV1ReceiptsVerify(options) {
+    return this.request("POST", "/v1/receipts/verify", options);
+  }
   /** List webhook routes */
   async getV1Routes(options) {
     return this.request("GET", "/v1/routes", options);

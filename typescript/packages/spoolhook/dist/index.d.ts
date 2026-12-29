@@ -50,6 +50,8 @@ export class SpoolHookClient {
   postV1QueuesQueueIdNack(pathParams: { queueId: string }, options?: RequestOptions): Promise<any>;
   /** Long-poll a batch of encrypted webhooks from behind NAT */
   postV1QueuesQueueIdPull(pathParams: { queueId: string }, options?: RequestOptions): Promise<any>;
+  /** Verify an isomerica.receipt/v1 Ed25519 proof-of-receipt certificate */
+  postV1ReceiptsVerify(options?: RequestOptions): Promise<any>;
   /** Provision a free Sandbox tenant and API key */
   postV1Signup(options?: RequestOptions): Promise<any>;
   /** Record blocked signup CTA click analytics */

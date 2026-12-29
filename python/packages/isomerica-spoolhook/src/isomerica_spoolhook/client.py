@@ -207,6 +207,9 @@ class SpoolHookClient:
     def post_v1_queues_queue_id_pull(self, queue_id: str, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """Long-poll a batch of encrypted webhooks from behind NAT"""
         return self.request("POST", f"/v1/queues/{_encode_path_segment(queue_id, 'queue_id')}/pull", query=query, body=body, headers=headers, raw=raw)
+    def post_v1_receipts_verify(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Verify an isomerica.receipt/v1 Ed25519 proof-of-receipt certificate"""
+        return self.request("POST", f"/v1/receipts/verify", query=query, body=body, headers=headers, raw=raw)
     def post_v1_signup(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """Provision a free Sandbox tenant and API key"""
         return self.request("POST", f"/v1/signup", query=query, body=body, headers=headers, raw=raw)

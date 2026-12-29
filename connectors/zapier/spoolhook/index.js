@@ -10,5 +10,6 @@ module.exports = {
   },
   creates: {
     "post_v1_queues": require("./creates/post_v1_queues"),
+    "post_v1_receipts_verify": require("./creates/post_v1_receipts_verify"),
   },
 };

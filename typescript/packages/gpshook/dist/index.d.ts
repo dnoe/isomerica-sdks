@@ -60,6 +60,8 @@ export class GpsHookClient {
   postV1KeysRotate(options?: RequestOptions): Promise<any>;
   /** Revoke an API key by prefix (cannot revoke the last active key) */
   deleteV1KeysPrefix(pathParams: { prefix: string }, options?: RequestOptions): Promise<any>;
+  /** Verify an Ed25519 proof-of-receipt certificate and optional payload SHA-256 digest */
+  postV1ReceiptsVerify(options?: RequestOptions): Promise<any>;
   /** List webhook routes */
   getV1Routes(options?: RequestOptions): Promise<any>;
   /** Create HMAC-SHA256 webhook destination */

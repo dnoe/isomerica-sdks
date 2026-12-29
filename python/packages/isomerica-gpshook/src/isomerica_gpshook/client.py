@@ -222,6 +222,9 @@ class GpsHookClient:
     def delete_v1_keys_prefix(self, prefix: str, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """Revoke an API key by prefix (cannot revoke the last active key)"""
         return self.request("DELETE", f"/v1/keys/{_encode_path_segment(prefix, 'prefix')}", query=query, body=body, headers=headers, raw=raw)
+    def post_v1_receipts_verify(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Verify an Ed25519 proof-of-receipt certificate and optional payload SHA-256 digest"""
+        return self.request("POST", f"/v1/receipts/verify", query=query, body=body, headers=headers, raw=raw)
     def get_v1_routes(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """List webhook routes"""
         return self.request("GET", f"/v1/routes", query=query, body=body, headers=headers, raw=raw)

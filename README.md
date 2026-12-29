@@ -1,6 +1,6 @@
 # Isomerica SDKs & No-Code Connectors (MIT License)
 
-Auto-generated **zero-dependency** typed TypeScript/ESM and Python SDKs, **Make.com** scenario blueprints, and **Zapier Platform CLI** app definitions for all 17 [isomerica labs](https://isomerica.net) `*hook.dev` APIs — generated straight from live `openapi.json` specs (`731` typed operations).
+Auto-generated **zero-dependency** typed TypeScript/ESM and Python SDKs, **Make.com** scenario blueprints, and **Zapier Platform CLI** app definitions for all 17 [isomerica labs](https://isomerica.net) `*hook.dev` APIs — generated straight from live `openapi.json` specs (`733` typed operations).
 
 ## Included Services (17)
 

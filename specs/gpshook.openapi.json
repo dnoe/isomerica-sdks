@@ -3391,6 +3391,71 @@
         }
       ]
     },
+    "/v1/receipts/verify": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "payload": {
+                    "description": "Optional raw payload string to hash and verify",
+                    "type": "string"
+                  },
+                  "payload_sha256": {
+                    "description": "Optional expected SHA-256 hex digest",
+                    "type": "string"
+                  },
+                  "receipt": {
+                    "description": "Signed GPSHook Ed25519 receipt envelope",
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "receipt"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Verification result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON or receipt request"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit reached"
+          }
+        },
+        "security": [],
+        "summary": "Verify an Ed25519 proof-of-receipt certificate and optional payload SHA-256 digest"
+      }
+    },
     "/v1/routes": {
       "get": {
         "responses": {

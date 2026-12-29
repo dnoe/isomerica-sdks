@@ -3841,6 +3841,105 @@
         "summary": "Long-poll a batch of encrypted webhooks from behind NAT"
       }
     },
+    "/v1/receipts/verify": {
+      "post": {
+        "description": "Statelessly verifies an Ed25519 receipt signature and optional payload SHA-256 digest.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "payload_b64": {
+                    "type": "string"
+                  },
+                  "payload_sha256": {
+                    "type": "string"
+                  },
+                  "receipt": {
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "receipt"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Receipt verification result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request JSON or body too large",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Verify an isomerica.receipt/v1 Ed25519 proof-of-receipt certificate"
+      }
+    },
     "/v1/signup": {
       "post": {
         "description": "Creates a dedicated tenant DEK. Returns 201 with one-time API key in sandbox/dev mode, or 202 when live keys are emailed.",

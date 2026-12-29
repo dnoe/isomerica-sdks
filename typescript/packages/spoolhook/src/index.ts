@@ -406,6 +406,10 @@ export class SpoolHookClient {
   async postV1QueuesQueueIdPull(pathParams: { queueId: string }, options?: RequestOptions): Promise<any> {
     return this.request("POST", `/v1/queues/${encodePathSegment(pathParams.queueId, "queue_id")}/pull`, options);
   }
+  /** Verify an isomerica.receipt/v1 Ed25519 proof-of-receipt certificate */
+  async postV1ReceiptsVerify(options?: RequestOptions): Promise<any> {
+    return this.request("POST", "/v1/receipts/verify", options);
+  }
   /** Provision a free Sandbox tenant and API key */
   async postV1Signup(options?: RequestOptions): Promise<any> {
     return this.request("POST", "/v1/signup", options);
