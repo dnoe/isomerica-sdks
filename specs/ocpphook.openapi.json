@@ -24,6 +24,25 @@
             "pattern": "^[0-9]+\\.[0-9]{2}$",
             "type": "string"
           },
+          "ocpi_cents": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ocpi_enabled": {
+            "type": "boolean"
+          },
+          "ocpi_extra_partners": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ocpi_included_partners": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ocpi_usd": {
+            "pattern": "^[0-9]+\\.[0-9]{2}$",
+            "type": "string"
+          },
           "overage_cents": {
             "minimum": 0,
             "type": "integer"
@@ -33,7 +52,8 @@
               "sandbox",
               "starter",
               "network",
-              "scale"
+              "scale",
+              "ocpi_only"
             ],
             "type": "string"
           },
@@ -68,6 +88,101 @@
         ],
         "type": "object"
       },
+      "BillingBridgeConfig": {
+        "properties": {
+          "auto_dispatch_on_stop": {
+            "type": "boolean"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "default_stripe_customer_id": {
+            "type": "string"
+          },
+          "idle_fee_per_min_cents": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "min_charge_cents": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "mode": {
+            "enum": [
+              "payment_intent",
+              "meter_event"
+            ],
+            "type": "string"
+          },
+          "price_per_kwh_cents": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "require_ocmf": {
+            "type": "boolean"
+          },
+          "session_fee_cents": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "stripe_api_key": {
+            "type": "string"
+          },
+          "stripe_meter_event_name": {
+            "type": "string"
+          },
+          "tax_bps": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "BillingChargeRequest": {
+        "properties": {
+          "cp_id": {
+            "type": "string"
+          },
+          "dispatch": {
+            "type": "boolean"
+          },
+          "energy_wh": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "idle_minutes": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ocmf_payload": {
+            "type": "string"
+          },
+          "ocmf_public_key": {
+            "type": "string"
+          },
+          "stripe_customer_id": {
+            "type": "string"
+          },
+          "transaction_id": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "BillingChargeResponse": {
+        "properties": {
+          "breakdown": {
+            "type": "object"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "stripe": {
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
       "BillingCheckoutRequest": {
         "properties": {
           "email": {
@@ -81,12 +196,37 @@
             ],
             "type": "string"
           },
+          "ocpi": {
+            "type": "boolean"
+          },
+          "ocpi_partners": {
+            "maximum": 50,
+            "minimum": 0,
+            "type": "integer"
+          },
           "plan": {
             "enum": [
               "starter",
               "network",
-              "scale"
+              "scale",
+              "ocpi_only"
             ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "BillingSimulateRequest": {
+        "properties": {
+          "energy_wh": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "idle_minutes": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "preset": {
             "type": "string"
           }
         },
@@ -286,6 +426,20 @@
         ],
         "type": "object"
       },
+      "ChargerSetupResponse": {
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "setup": {
+            "type": "object"
+          },
+          "status": {
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
       "ChargerStatus": {
         "additionalProperties": false,
         "properties": {
@@ -349,6 +503,26 @@
         ],
         "type": "object"
       },
+      "ChargerStatusListResponse": {
+        "properties": {
+          "chargers": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "online_count": {
+            "type": "integer"
+          },
+          "tenant_slug": {
+            "type": "string"
+          },
+          "total_count": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "ChargerUpdateResponse": {
         "additionalProperties": false,
         "properties": {
@@ -376,6 +550,17 @@
         "required": [
           "url"
         ],
+        "type": "object"
+      },
+      "DeleteResultResponse": {
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
         "type": "object"
       },
       "DeletedResponse": {
@@ -690,6 +875,72 @@
         ],
         "type": "object"
       },
+      "LoadGroupInput": {
+        "properties": {
+          "group_id": {
+            "type": "string"
+          },
+          "members": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "min_per_charger_watts": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phases": {
+            "enum": [
+              1,
+              3
+            ],
+            "type": "integer"
+          },
+          "safety_margin_watts": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "site_limit_watts": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "strategy": {
+            "enum": [
+              "equal",
+              "priority"
+            ],
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "A",
+              "W"
+            ],
+            "type": "string"
+          },
+          "voltage_v": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "wiring": {
+            "enum": [
+              "ll",
+              "ln"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "site_limit_watts",
+          "members"
+        ],
+        "type": "object"
+      },
       "LoadGroupListResponse": {
         "additionalProperties": false,
         "properties": {
@@ -862,6 +1113,22 @@
         ],
         "type": "object"
       },
+      "OCMFVerifyRequest": {
+        "properties": {
+          "ocmf": {
+            "description": "Raw OCMF|<payload-json>|<sig-json> container.",
+            "type": "string"
+          },
+          "public_key": {
+            "description": "ECDSA public key PEM, hex, or base64.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ocmf"
+        ],
+        "type": "object"
+      },
       "OCMFVerifyResponse": {
         "additionalProperties": false,
         "properties": {
@@ -909,6 +1176,118 @@
         ],
         "type": "object"
       },
+      "OCPIAddonRequest": {
+        "properties": {
+          "action": {
+            "enum": [
+              "attach",
+              "update",
+              "remove",
+              "checkout"
+            ],
+            "type": "string"
+          },
+          "email": {
+            "format": "email",
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "interval": {
+            "enum": [
+              "monthly",
+              "annual"
+            ],
+            "type": "string"
+          },
+          "ocpi_partners": {
+            "maximum": 50,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "OCPIAddonResponse": {
+        "properties": {
+          "ocpi_enabled": {
+            "type": "boolean"
+          },
+          "ocpi_partners": {
+            "type": "integer"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "OCPIConfig": {
+        "properties": {
+          "business_name": {
+            "type": "string"
+          },
+          "country_code": {
+            "maxLength": 2,
+            "minLength": 2,
+            "type": "string"
+          },
+          "ocpi_versions_url": {
+            "format": "uri",
+            "type": "string"
+          },
+          "party_id": {
+            "maxLength": 3,
+            "minLength": 3,
+            "type": "string"
+          },
+          "public_feed": {
+            "type": "boolean"
+          },
+          "pull_secret": {
+            "type": "string"
+          },
+          "pull_webhook_url": {
+            "format": "uri",
+            "type": "string"
+          },
+          "website": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "OCPIEmitRequest": {
+        "properties": {
+          "cdr": {
+            "type": "object"
+          },
+          "kind": {
+            "enum": [
+              "location",
+              "session",
+              "cdr"
+            ],
+            "type": "string"
+          },
+          "location": {
+            "type": "object"
+          },
+          "session": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
       "OCPIEmitResponse": {
         "additionalProperties": false,
         "properties": {
@@ -935,6 +1314,269 @@
           "timestamp",
           "data"
         ],
+        "type": "object"
+      },
+      "OCPILocation": {
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "evses": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "latitude_e7": {
+            "type": "integer"
+          },
+          "location_id": {
+            "type": "string"
+          },
+          "longitude_e7": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "publish": {
+            "type": "boolean"
+          },
+          "time_zone": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "OCPILocationListResponse": {
+        "properties": {
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/OCPILocation"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "OCPIPartner": {
+        "properties": {
+          "country_code": {
+            "type": "string"
+          },
+          "last_push_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "partner_id": {
+            "type": "string"
+          },
+          "party_id": {
+            "type": "string"
+          },
+          "pushes_err": {
+            "type": "integer"
+          },
+          "pushes_ok": {
+            "type": "integer"
+          },
+          "realtime_auth": {
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "active",
+              "suspended"
+            ],
+            "type": "string"
+          },
+          "token_a": {
+            "description": "Returned once upon create/rotate.",
+            "type": "string"
+          },
+          "versions_url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "OCPIPartnerActionResponse": {
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "partner": {
+            "$ref": "#/components/schemas/OCPIPartner"
+          },
+          "partner_id": {
+            "type": "string"
+          },
+          "queued": {
+            "type": "integer"
+          },
+          "token_a": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "OCPIPartnerConnectRequest": {
+        "properties": {
+          "token_a": {
+            "type": "string"
+          },
+          "versions_url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "versions_url",
+          "token_a"
+        ],
+        "type": "object"
+      },
+      "OCPIPartnerCreateRequest": {
+        "properties": {
+          "country_code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "party_id": {
+            "type": "string"
+          },
+          "realtime_auth": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "OCPIPartnerListResponse": {
+        "properties": {
+          "partners": {
+            "items": {
+              "$ref": "#/components/schemas/OCPIPartner"
+            },
+            "type": "array"
+          },
+          "quota": {
+            "type": "integer"
+          },
+          "used": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "OCPIPartnerPatchRequest": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "realtime_auth": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "OCPITariff": {
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "elements": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "last_updated": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "tariff_id": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "OCPITariffListResponse": {
+        "properties": {
+          "tariffs": {
+            "items": {
+              "$ref": "#/components/schemas/OCPITariff"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "PnCSignRequest": {
+        "properties": {
+          "ca_cert_pem": {
+            "type": "string"
+          },
+          "ca_key_pem": {
+            "type": "string"
+          },
+          "certificate_type": {
+            "enum": [
+              "ChargingStationCertificate",
+              "V2GCertificate"
+            ],
+            "type": "string"
+          },
+          "cp_id": {
+            "type": "string"
+          },
+          "csr_pem": {
+            "type": "string"
+          },
+          "preset": {
+            "type": "string"
+          },
+          "push_to_cp_id": {
+            "type": "string"
+          },
+          "use_sandbox_ca": {
+            "type": "boolean"
+          },
+          "validity_days": {
+            "maximum": 365,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "PnCSignResponse": {
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "push": {
+            "type": "object"
+          },
+          "result": {
+            "type": "object"
+          }
+        },
         "type": "object"
       },
       "RPCMessage": {
@@ -1029,6 +1671,17 @@
           "ok",
           "message"
         ],
+        "type": "object"
+      },
+      "SetupWizardResponse": {
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "setup": {
+            "type": "object"
+          }
+        },
         "type": "object"
       },
       "SignupClosedError": {
@@ -1222,6 +1875,25 @@
             "minimum": 0,
             "type": "integer"
           },
+          "ocpi_active_partners": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ocpi_addon_monthly_cents": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ocpi_enabled": {
+            "type": "boolean"
+          },
+          "ocpi_endpoint_url": {
+            "format": "uri",
+            "type": "string"
+          },
+          "ocpi_partner_quota": {
+            "minimum": 0,
+            "type": "integer"
+          },
           "period_end": {
             "format": "date-time",
             "type": "string"
@@ -1231,7 +1903,8 @@
               "sandbox",
               "starter",
               "network",
-              "scale"
+              "scale",
+              "ocpi_only"
             ],
             "type": "string"
           },
@@ -1714,7 +2387,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/BillingBridgeConfig"
                 }
               }
             },
@@ -1790,7 +2463,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object"
+                "$ref": "#/components/schemas/BillingBridgeConfig"
               }
             }
           },
@@ -1801,7 +2474,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/BillingBridgeConfig"
                 }
               }
             },
@@ -1889,7 +2562,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object"
+                "$ref": "#/components/schemas/BillingChargeRequest"
               }
             }
           },
@@ -1900,7 +2573,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/BillingChargeResponse"
                 }
               }
             },
@@ -1976,7 +2649,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/BillingChargeResponse"
                 }
               }
             },
@@ -1989,6 +2662,115 @@
           }
         ],
         "summary": "Rate an EV charging session (Wh/OCMF/frame) and optionally dispatch to Stripe (paid plans)"
+      }
+    },
+    "/v1/billing/addons/ocpi": {
+      "post": {
+        "operationId": "manageOCPIAddon",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OCPIAddonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OCPIAddonResponse"
+                }
+              }
+            },
+            "description": "Subscription updated or Checkout URL returned.",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid add-on request."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupClosedError"
+                }
+              }
+            },
+            "description": "Signups temporarily closed."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Stripe unavailable."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Attach, update, or remove the OCPI 2.2.1 Roaming add-on (+$49/mo + $25/mo extra partner) or start standalone ocpi_only checkout"
       }
     },
     "/v1/billing/checkout": {
@@ -2004,7 +2786,8 @@
               "enum": [
                 "starter",
                 "network",
-                "scale"
+                "scale",
+                "ocpi_only"
               ],
               "type": "string"
             }
@@ -2378,7 +3161,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/ChargerStatusListResponse"
                 }
               }
             },
@@ -2838,7 +3621,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/ChargerSetupResponse"
                 }
               }
             },
@@ -3027,7 +3810,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object"
+                "$ref": "#/components/schemas/BillingSimulateRequest"
               }
             }
           },
@@ -3038,7 +3821,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/BillingChargeResponse"
                 }
               }
             },
@@ -3125,7 +3908,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object"
+                "$ref": "#/components/schemas/OCMFVerifyRequest"
               }
             }
           },
@@ -3184,7 +3967,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object"
+                "$ref": "#/components/schemas/PnCSignRequest"
               }
             }
           },
@@ -3195,7 +3978,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/PnCSignResponse"
                 }
               }
             },
@@ -3240,7 +4023,8 @@
                 "sandbox",
                 "starter",
                 "network",
-                "scale"
+                "scale",
+                "ocpi_only"
               ],
               "type": "string"
             }
@@ -3252,6 +4036,26 @@
             "required": false,
             "schema": {
               "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Include the OCPI 2.2.1 Roaming add-on (+$49/mo).",
+            "in": "query",
+            "name": "ocpi",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Additional OCPI roaming partners beyond the 1 included (0-50, +$25/mo each).",
+            "in": "query",
+            "name": "ocpi_partners",
+            "required": false,
+            "schema": {
+              "maximum": 50,
+              "minimum": 0,
               "type": "integer"
             }
           }
@@ -3318,7 +4122,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/SetupWizardResponse"
                 }
               }
             },
@@ -3633,7 +4437,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object"
+                "$ref": "#/components/schemas/LoadGroupInput"
               }
             }
           },
@@ -3952,7 +4756,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object"
+                "$ref": "#/components/schemas/LoadGroupInput"
               }
             }
           },
@@ -4285,7 +5089,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object"
+                "$ref": "#/components/schemas/OCMFVerifyRequest"
               }
             }
           },
@@ -4387,6 +5191,172 @@
         "summary": "Verify German Eichrecht OCMF ECDSA signed metering frame (paid plans)"
       }
     },
+    "/v1/ocpi/config": {
+      "get": {
+        "operationId": "getOCPIConfig",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OCPIConfig"
+                }
+              }
+            },
+            "description": "OCPI config",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get OCPI 2.2.1 CPO identity, open-data feed flag, and ZDR pull proxy settings"
+      },
+      "put": {
+        "operationId": "updateOCPIConfig",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OCPIConfig"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OCPIConfig"
+                }
+              }
+            },
+            "description": "Updated OCPI config",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid OCPI config"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "OCPI add-on required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update OCPI 2.2.1 CPO identity, open-data feed flag, and ZDR pull proxy webhook"
+      }
+    },
     "/v1/ocpi/emit": {
       "post": {
         "operationId": "emitOCPI",
@@ -4394,7 +5364,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object"
+                "$ref": "#/components/schemas/OCPIEmitRequest"
               }
             }
           },
@@ -4486,14 +5456,81 @@
         "summary": "Emit OCPI 2.2.1 Location, Session, or CDR object from exact integer EVSE units"
       }
     },
-    "/v1/pnc/sign-csr": {
-      "post": {
-        "operationId": "signPnCCSR",
+    "/v1/ocpi/locations": {
+      "get": {
+        "operationId": "listOCPILocations",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OCPILocationListResponse"
+                }
+              }
+            },
+            "description": "Locations list",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List static OCPI 2.2.1 locations and EVSE-to-cp_id mappings"
+      },
+      "put": {
+        "operationId": "upsertOCPILocation",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "type": "object"
+                "$ref": "#/components/schemas/OCPILocation"
               }
             }
           },
@@ -4504,7 +5541,1568 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/OCPILocation"
+                }
+              }
+            },
+            "description": "Saved location",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid location"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Location or EVSE limit reached"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create or update an OCPI 2.2.1 location and EVSE-to-cp_id mapping"
+      }
+    },
+    "/v1/ocpi/locations/{location_id}": {
+      "delete": {
+        "operationId": "deleteOCPILocation",
+        "parameters": [
+          {
+            "description": "OCPI location ID",
+            "in": "path",
+            "name": "location_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteResultResponse"
+                }
+              }
+            },
+            "description": "Deleted location",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Location not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete an OCPI location mapping"
+      },
+      "get": {
+        "operationId": "getOCPILocation",
+        "parameters": [
+          {
+            "description": "OCPI location ID",
+            "in": "path",
+            "name": "location_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OCPILocation"
+                }
+              }
+            },
+            "description": "Location record",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Location not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get one OCPI location mapping"
+      },
+      "put": {
+        "operationId": "putOCPILocationByID",
+        "parameters": [
+          {
+            "description": "OCPI location ID",
+            "in": "path",
+            "name": "location_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OCPILocation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OCPILocation"
+                }
+              }
+            },
+            "description": "Saved location",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid location"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Upsert an OCPI location by ID"
+      }
+    },
+    "/v1/ocpi/partners": {
+      "get": {
+        "operationId": "listOCPIPartners",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OCPIPartnerListResponse"
+                }
+              }
+            },
+            "description": "Partner list",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List OCPI 2.2.1 roaming partners and quota"
+      },
+      "post": {
+        "operationId": "createOCPIPartner",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OCPIPartnerCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OCPIPartnerActionResponse"
+                }
+              }
+            },
+            "description": "Created partner with one-time token_a",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid partner request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "OCPI add-on or partner quota required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create an OCPI 2.2.1 partner and mint one-time TOKEN_A"
+      }
+    },
+    "/v1/ocpi/partners/{partner_id}": {
+      "delete": {
+        "operationId": "deleteOCPIPartner",
+        "parameters": [
+          {
+            "description": "OCPI partner ID",
+            "in": "path",
+            "name": "partner_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteResultResponse"
+                }
+              }
+            },
+            "description": "Partner deleted",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Partner not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete OCPI partner and revoke tokens"
+      },
+      "get": {
+        "operationId": "getOCPIPartner",
+        "parameters": [
+          {
+            "description": "OCPI partner ID",
+            "in": "path",
+            "name": "partner_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OCPIPartner"
+                }
+              }
+            },
+            "description": "Partner record",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Partner not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get OCPI partner status and push counters"
+      },
+      "patch": {
+        "operationId": "updateOCPIPartner",
+        "parameters": [
+          {
+            "description": "OCPI partner ID",
+            "in": "path",
+            "name": "partner_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OCPIPartnerPatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OCPIPartner"
+                }
+              }
+            },
+            "description": "Updated partner",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Partner not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update OCPI partner display name or realtime Authorize flag"
+      }
+    },
+    "/v1/ocpi/partners/{partner_id}/connect": {
+      "post": {
+        "operationId": "connectOCPIPartner",
+        "parameters": [
+          {
+            "description": "OCPI partner ID",
+            "in": "path",
+            "name": "partner_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OCPIPartnerConnectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OCPIPartnerActionResponse"
+                }
+              }
+            },
+            "description": "Connected partner",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid handshake input"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Partner discovery or credentials exchange failed"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Initiate outbound OCPI 2.2.1 credentials handshake using partner versions_url and token_a"
+      }
+    },
+    "/v1/ocpi/partners/{partner_id}/rotate": {
+      "post": {
+        "operationId": "rotateOCPIPartnerToken",
+        "parameters": [
+          {
+            "description": "OCPI partner ID",
+            "in": "path",
+            "name": "partner_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OCPIPartnerActionResponse"
+                }
+              }
+            },
+            "description": "Rotated token_a",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Partner not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Rotate OCPI partner handshake TOKEN_A"
+      }
+    },
+    "/v1/ocpi/partners/{partner_id}/sync": {
+      "post": {
+        "operationId": "syncOCPIPartner",
+        "parameters": [
+          {
+            "description": "OCPI partner ID",
+            "in": "path",
+            "name": "partner_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OCPIPartnerActionResponse"
+                }
+              }
+            },
+            "description": "Sync queued",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Partner not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Push all published locations and tariffs to an active OCPI partner"
+      }
+    },
+    "/v1/ocpi/tariffs": {
+      "get": {
+        "operationId": "listOCPITariffs",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OCPITariffListResponse"
+                }
+              }
+            },
+            "description": "Tariffs list",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List static OCPI 2.2.1 tariffs"
+      },
+      "put": {
+        "operationId": "upsertOCPITariff",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OCPITariff"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OCPITariff"
+                }
+              }
+            },
+            "description": "Saved tariff",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid OCPI tariff"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tariff limit reached"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Validate and upsert an OCPI 2.2.1 tariff and push to active partners"
+      }
+    },
+    "/v1/ocpi/tariffs/{tariff_id}": {
+      "delete": {
+        "operationId": "deleteOCPITariff",
+        "parameters": [
+          {
+            "description": "OCPI tariff ID",
+            "in": "path",
+            "name": "tariff_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteResultResponse"
+                }
+              }
+            },
+            "description": "Deleted tariff",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tariff not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete an OCPI tariff"
+      },
+      "get": {
+        "operationId": "getOCPITariff",
+        "parameters": [
+          {
+            "description": "OCPI tariff ID",
+            "in": "path",
+            "name": "tariff_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OCPITariff"
+                }
+              }
+            },
+            "description": "Tariff record",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tariff not found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Get one OCPI tariff"
+      },
+      "put": {
+        "operationId": "putOCPITariffByID",
+        "parameters": [
+          {
+            "description": "OCPI tariff ID",
+            "in": "path",
+            "name": "tariff_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OCPITariff"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OCPITariff"
+                }
+              }
+            },
+            "description": "Saved tariff",
+            "headers": {
+              "X-Active-Chargers": {
+                "description": "Current billing period active Charge Point count for the tenant.",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Max-Chargers": {
+                "description": "Effective active Charge Point ceiling for the tenant (0 means uncapped).",
+                "required": true,
+                "schema": {
+                  "pattern": "^[0-9]+$",
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Per-request correlation identifier.",
+                "required": true,
+                "schema": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid OCPI tariff"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, or non-live API key for a paid tenant."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Tenant API rate limit or quota exceeded."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Upsert an OCPI tariff by ID"
+      }
+    },
+    "/v1/pnc/sign-csr": {
+      "post": {
+        "operationId": "signPnCCSR",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PnCSignRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PnCSignResponse"
                 }
               }
             },

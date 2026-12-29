@@ -1201,6 +1201,9 @@
             },
             "type": "array"
           },
+          "assertions": {
+            "type": "object"
+          },
           "created_at": {
             "format": "date-time",
             "type": "string"
@@ -1221,6 +1224,12 @@
           },
           "last_status_code": {
             "type": "integer"
+          },
+          "map_config": {
+            "type": "object"
+          },
+          "maphook_api_key_hint": {
+            "type": "string"
           },
           "messages_delivered": {
             "minimum": 0,
@@ -1811,6 +1820,9 @@
             },
             "type": "array"
           },
+          "assertions": {
+            "type": "object"
+          },
           "auth_epoch": {
             "minimum": 1,
             "type": "integer"
@@ -1832,6 +1844,12 @@
             "type": "string"
           },
           "label": {
+            "type": "string"
+          },
+          "map_config": {
+            "type": "object"
+          },
+          "maphook_api_key_hint": {
             "type": "string"
           },
           "output_format": {
@@ -2383,7 +2401,7 @@
     }
   },
   "info": {
-    "description": "Zero-retention IATA Cargo-IMP, Cargo-XML, ONE Record JSON-LD, SMTP-to-webhook, and SFTP-to-webhook API.",
+    "description": "Volatile-RAM IATA Cargo-IMP, Cargo-XML, ONE Record JSON-LD, SMTP-to-webhook, and SFTP-to-webhook API, with opt-in TTL-scoped Hosted ONE Record and persisted AWB timeline storage.",
     "title": "CargoHook Air-Cargo Protocol API",
     "version": "1.0.0"
   },
@@ -3535,6 +3553,69 @@
         },
         "security": [],
         "summary": "Public monthly CargoHook vs legacy VAN pricing calculator"
+      }
+    },
+    "/v1/demo/shc-check": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "SHC/DGR check result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Payload too large"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          }
+        },
+        "security": [],
+        "summary": "Check IATA SHC codes or raw FWB/FFM for DGR segregation & lithium-battery warnings (unauthenticated demo)"
       }
     },
     "/v1/demo/timeline/stitch": {
@@ -7329,6 +7410,115 @@
           }
         ],
         "summary": "Generate pending SSH key version for zero-downtime rotation"
+      }
+    },
+    "/v1/shc/check": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Optional per-request hard monthly spend ceiling in USD (e.g. 25.00)",
+            "in": "header",
+            "name": "X-Spend-Cap-USD",
+            "required": false,
+            "schema": {
+              "pattern": "^[0-9]+(\\.[0-9]{1,2})?$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "SHC/DGR check result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Spend cap reached"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Payload exceeds 256 KiB limit"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit or spend cap reached"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Parser workers busy"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Check IATA SHC codes or raw FWB/FFM for DGR segregation & lithium-battery warnings (authenticated, 1 unit)"
       }
     },
     "/v1/timelines": {

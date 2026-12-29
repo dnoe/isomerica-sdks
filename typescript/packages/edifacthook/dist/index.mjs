@@ -326,6 +326,10 @@ export class EdifactHookClient {
   async postV1BillingPortal(options) {
     return this.request("POST", "/v1/billing/portal", options);
   }
+  /** Unauthenticated bidirectional JSON -> UN/EDIFACT compiler (32 KB max, 20 req/min/IP, 0 units) */
+  async postV1DemoGenerate(options) {
+    return this.request("POST", "/v1/demo/generate", options);
+  }
   /** Unauthenticated Loopback Inspector (32 KB max, 20 req/min/IP, 0 units) */
   async postV1DemoInspect(options) {
     return this.request("POST", "/v1/demo/inspect", options);

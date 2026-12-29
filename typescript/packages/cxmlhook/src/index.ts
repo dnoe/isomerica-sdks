@@ -382,6 +382,18 @@ export class CxmlHookClient {
   async postV1DemoInspect(options?: RequestOptions): Promise<any> {
     return this.request("POST", "/v1/demo/inspect", options);
   }
+  /** PunchOut Simulator — deliver cart payload to built-in loopback receiver or SSRF-checked HTTPS webhook */
+  async postV1DemoPunchoutSimDeliver(options?: RequestOptions): Promise<any> {
+    return this.request("POST", "/v1/demo/punchout-sim/deliver", options);
+  }
+  /** PunchOut Simulator — build PunchOutOrderMessage XML or SAP OCI NEW_ITEM HTML auto-post form from mock cart */
+  async postV1DemoPunchoutSimReturn(options?: RequestOptions): Promise<any> {
+    return this.request("POST", "/v1/demo/punchout-sim/return", options);
+  }
+  /** PunchOut Simulator — generate simulated PunchOutSetupRequest or SAP OCI launch params and sealed token */
+  async postV1DemoPunchoutSimSetup(options?: RequestOptions): Promise<any> {
+    return this.request("POST", "/v1/demo/punchout-sim/setup", options);
+  }
   /** Generate reconciled cXML 1.2 from cxmlhook.document/v1 JSON */
   async postV1Generate(options?: RequestOptions): Promise<any> {
     return this.request("POST", "/v1/generate", options);

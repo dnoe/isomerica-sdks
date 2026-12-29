@@ -291,3 +291,6 @@ class MapHookClient:
     def get_v1_templates_id(self, id: str, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """Retrieve a single curated ERP output mapping template"""
         return self.request("GET", f"/v1/templates/{_encode_path_segment(id, 'id')}", query=query, body=body, headers=headers, raw=raw)
+    def post_v1_transform(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Transform JSON synchronously using an inline MapSpec program or a saved route_id (bills 1 metered unit)"""
+        return self.request("POST", f"/v1/transform", query=query, body=body, headers=headers, raw=raw)

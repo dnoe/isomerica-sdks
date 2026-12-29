@@ -180,6 +180,18 @@ class JoinHookClient:
     def post_v1_barriers_id_dlq_replay(self, id: str, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """Replay failed outbox deliveries"""
         return self.request("POST", f"/v1/barriers/{_encode_path_segment(id, 'id')}/dlq/replay", query=query, body=body, headers=headers, raw=raw)
+    def get_v1_barriers_id_exceptions(self, id: str, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """List pending and resolved exception correlations"""
+        return self.request("GET", f"/v1/barriers/{_encode_path_segment(id, 'id')}/exceptions", query=query, body=body, headers=headers, raw=raw)
+    def delete_v1_barriers_id_exceptions_review_links_review_id(self, id: str, review_id: str, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Revoke an exception review link"""
+        return self.request("DELETE", f"/v1/barriers/{_encode_path_segment(id, 'id')}/exceptions/review-links/{_encode_path_segment(review_id, 'review_id')}", query=query, body=body, headers=headers, raw=raw)
+    def post_v1_barriers_id_exceptions_key_hash_resolve(self, id: str, key_hash: str, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Resolve a held discrepancy exception with a signed audit receipt"""
+        return self.request("POST", f"/v1/barriers/{_encode_path_segment(id, 'id')}/exceptions/{_encode_path_segment(key_hash, 'key_hash')}/resolve", query=query, body=body, headers=headers, raw=raw)
+    def post_v1_barriers_id_exceptions_key_hash_review_link(self, id: str, key_hash: str, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Mint a time-limited, action-scoped exception review link (/s/rev_<token>)"""
+        return self.request("POST", f"/v1/barriers/{_encode_path_segment(id, 'id')}/exceptions/{_encode_path_segment(key_hash, 'key_hash')}/review-link", query=query, body=body, headers=headers, raw=raw)
     def get_v1_barriers_id_stats(self, id: str, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """Barrier open/matched/discrepancy/timeout counters"""
         return self.request("GET", f"/v1/barriers/{_encode_path_segment(id, 'id')}/stats", query=query, body=body, headers=headers, raw=raw)

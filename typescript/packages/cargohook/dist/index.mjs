@@ -334,6 +334,10 @@ export class CargoHookClient {
   async postV1DemoPricing(options) {
     return this.request("POST", "/v1/demo/pricing", options);
   }
+  /** Check IATA SHC codes or raw FWB/FFM for DGR segregation & lithium-battery warnings (unauthenticated demo) */
+  async postV1DemoShcCheck(options) {
+    return this.request("POST", "/v1/demo/shc-check", options);
+  }
   /** Stitch demo presets or mixed Cargo-IMP/Cargo-XML payloads into AWB timelines (unauthenticated demo) */
   async postV1DemoTimelineStitch(options) {
     return this.request("POST", "/v1/demo/timeline/stitch", options);
@@ -461,6 +465,10 @@ export class CargoHookClient {
   /** Generate pending SSH key version for zero-downtime rotation */
   async postV1SftpPullSourcesIdRotateKey(pathParams, options) {
     return this.request("POST", `/v1/sftp/pull-sources/${encodePathSegment(pathParams.id, "id")}/rotate-key`, options);
+  }
+  /** Check IATA SHC codes or raw FWB/FFM for DGR segregation & lithium-battery warnings (authenticated, 1 unit) */
+  async postV1ShcCheck(options) {
+    return this.request("POST", "/v1/shc/check", options);
   }
   /** List persisted stateful AWB timelines for the authenticated tenant */
   async getV1Timelines(options) {

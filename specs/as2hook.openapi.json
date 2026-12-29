@@ -1604,6 +1604,9 @@
           "mdn_content_type": {
             "type": "string"
           },
+          "mdn_message_id": {
+            "type": "string"
+          },
           "message_id": {
             "type": "string"
           },
@@ -2829,6 +2832,9 @@
           },
           "expires_at": {
             "format": "date-time",
+            "type": "string"
+          },
+          "session_token": {
             "type": "string"
           },
           "station_id": {
@@ -4868,62 +4874,6 @@
           }
         },
         "summary": "Redirect to Stripe Checkout session for the selected plan"
-      },
-      "post": {
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CheckoutRequest"
-              }
-            }
-          },
-          "required": false
-        },
-        "responses": {
-          "303": {
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "description": "Redirect to Stripe Checkout",
-            "headers": {
-              "Location": {
-                "description": "Redirect target URL",
-                "required": true,
-                "schema": {
-                  "minLength": 1,
-                  "type": "string"
-                }
-              }
-            },
-            "x-allow-empty-body": true
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Signups closed"
-          },
-          "503": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Stripe checkout unavailable"
-          }
-        },
-        "summary": "Create Stripe Checkout redirect from JSON or query parameters"
       }
     },
     "/v1/billing/portal": {

@@ -412,6 +412,9 @@
             "maxItems": 32,
             "type": "array"
           },
+          "assertions": {
+            "type": "object"
+          },
           "error_webhook_url": {
             "type": "string"
           },
@@ -419,6 +422,12 @@
             "type": "boolean"
           },
           "label": {
+            "type": "string"
+          },
+          "map_config": {
+            "type": "object"
+          },
+          "maphook_api_key": {
             "type": "string"
           },
           "password_auth_disabled": {
@@ -1226,6 +1235,9 @@
             "maxItems": 32,
             "type": "array"
           },
+          "assertions": {
+            "type": "object"
+          },
           "disabled": {
             "type": "boolean"
           },
@@ -1236,6 +1248,12 @@
             "type": "boolean"
           },
           "label": {
+            "type": "string"
+          },
+          "map_config": {
+            "type": "object"
+          },
+          "maphook_api_key": {
             "type": "string"
           },
           "password_auth_disabled": {
@@ -1386,6 +1404,9 @@
         "additionalProperties": false,
         "properties": {
           "algorithm": {
+            "type": "string"
+          },
+          "environment": {
             "type": "string"
           },
           "key_id": {
@@ -1566,6 +1587,9 @@
             },
             "type": "array"
           },
+          "assertions": {
+            "type": "object"
+          },
           "auth_epoch": {
             "type": "integer"
           },
@@ -1587,6 +1611,12 @@
             "type": "string"
           },
           "label": {
+            "type": "string"
+          },
+          "map_config": {
+            "type": "object"
+          },
+          "maphook_api_key_hint": {
             "type": "string"
           },
           "password_auth_disabled": {

@@ -26,13 +26,15 @@ const SERVICES = [
   ["sievehook", "SieveHookClient", "X-SieveHook-Signature"],
   ["maphook", "MapHookClient", "X-MapHook-Signature"],
   ["joinhook", "JoinHookClient", "X-JoinHook-Signature"],
+  ["epcishook", "EpcisHookClient", "X-EPCISHook-Signature"],
+  ["railhook", "RailHookClient", "X-RailHook-Signature"],
 ];
 
 const SUITE_AUTH_SERVICES = new Set(["sievehook", "maphook", "joinhook", "spoolhook"]);
 const BINARY_SAMPLE = Uint8Array.from([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x37, 0x00, 0xff, 0xfe, 0x80, 0x81, 0xc3, 0x28, 0x29]);
 const FORBIDDEN_CONNECTOR_FRAGMENTS = ["/auth/", "/keys/", "/billing/", "/account/", "/signup", "/shares", "/receipts/issue", "/demo/"];
 
-test("all 15 TypeScript/ESM SDKs handle security guards, binary responses, and sync/async HMAC verification", async () => {
+test("all TypeScript/ESM SDKs handle security guards, binary responses, and sync/async HMAC verification", async () => {
   let redirectTargetSawAuth = false;
   const targetSrv = http.createServer((req, res) => {
     if (req.headers.authorization) redirectTargetSawAuth = true;
@@ -179,10 +181,10 @@ test("all 15 TypeScript/ESM SDKs handle security guards, binary responses, and s
   }
 });
 
-test("all 16 Make.com blueprints and 15 Zapier CLI apps are valid, safe, and secret-free", () => {
+test("all Make.com blueprints and Zapier CLI apps are valid, safe, and secret-free", () => {
   const makeDir = path.join(ROOT, "connectors", "make");
   const bpFiles = fs.readdirSync(makeDir).filter((f) => f.endsWith(".json")).sort();
-  assert.equal(bpFiles.length, 16, `expected 16 Make blueprints, got ${bpFiles.length}`);
+  assert.equal(bpFiles.length, SERVICES.length + 1, `expected ${SERVICES.length + 1} Make blueprints, got ${bpFiles.length}`);
   for (const f of bpFiles) {
     const raw = fs.readFileSync(path.join(makeDir, f), "utf8");
     const bp = JSON.parse(raw);

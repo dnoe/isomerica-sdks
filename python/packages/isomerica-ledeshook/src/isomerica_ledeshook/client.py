@@ -165,12 +165,18 @@ class LedesHookClient:
     def post_v1_billing_portal(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """Create a Stripe customer billing portal session URL"""
         return self.request("POST", f"/v1/billing/portal", query=query, body=body, headers=headers, raw=raw)
+    def post_v1_compile(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Compile CSV or JSON invoices into validated LEDES 1998B / 98BI with UTBMS & exact int64 math checks"""
+        return self.request("POST", f"/v1/compile", query=query, body=body, headers=headers, raw=raw)
     def post_v1_convert(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """Lossless cross-dialect LEDES conversion (with optional JSON currency/tax overlay)"""
         return self.request("POST", f"/v1/convert", query=query, body=body, headers=headers, raw=raw)
     def post_v1_demo_autofix(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """Unauthenticated 48 KiB demo LEDES auto-repair (0 billed units)"""
         return self.request("POST", f"/v1/demo/autofix", query=query, body=body, headers=headers, raw=raw)
+    def post_v1_demo_compile(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Unauthenticated CSV/JSON -> LEDES 1998B / 98BI demo compiler (48 KiB / 500 lines max, 20 req/min)"""
+        return self.request("POST", f"/v1/demo/compile", query=query, body=body, headers=headers, raw=raw)
     def post_v1_demo_inspect(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """Unauthenticated 48 KiB demo pre-flight inspector (0 billed units)"""
         return self.request("POST", f"/v1/demo/inspect", query=query, body=body, headers=headers, raw=raw)

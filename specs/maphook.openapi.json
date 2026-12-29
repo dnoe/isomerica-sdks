@@ -2115,6 +2115,44 @@
             "type": "object"
           }
         ]
+      },
+      "TransformRequest": {
+        "properties": {
+          "dictionaries": {
+            "type": [
+              "object",
+              "string",
+              "null"
+            ]
+          },
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "payload": {
+            "type": [
+              "object",
+              "array",
+              "string"
+            ]
+          },
+          "program": {
+            "type": [
+              "object",
+              "string",
+              "null"
+            ]
+          },
+          "route_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "payload"
+        ],
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -8577,7 +8615,7 @@
                 }
               }
             },
-            "description": "Payload exceeds 16 MiB limit",
+            "description": "Payload exceeds plan limit (1 MiB Pro / 2 MiB Scale)",
             "headers": {
               "Cache-Control": {
                 "description": "Response caching policy",
@@ -8924,6 +8962,255 @@
           }
         }
       ]
+    },
+    "/v1/transform": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransformRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvalSuccessResponse"
+                }
+              }
+            },
+            "description": "Transform succeeded",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PlaygroundStageError"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Invalid request or compile/dictionary error",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Valid API key required",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Monthly spend cap reached",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Program exceeds plan limits",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Route not found",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method not allowed",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Transform request exceeds 256 KiB",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaygroundStageError"
+                }
+              }
+            },
+            "description": "Evaluation failed",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Monthly sandbox quota exceeded",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Engine unavailable",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Transform JSON synchronously using an inline MapSpec program or a saved route_id (bills 1 metered unit)"
+      }
     }
   },
   "security": [

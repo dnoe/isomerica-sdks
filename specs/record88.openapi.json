@@ -1204,6 +1204,9 @@
           "document_type": {
             "type": "string"
           },
+          "environment": {
+            "type": "string"
+          },
           "external_ref": {
             "type": "string"
           },
@@ -1313,6 +1316,9 @@
           "algorithm": {
             "type": "string"
           },
+          "environment": {
+            "type": "string"
+          },
           "key_id": {
             "type": "string"
           },
@@ -1355,6 +1361,9 @@
       "ReceiptVerifyResponse": {
         "additionalProperties": false,
         "properties": {
+          "environment": {
+            "type": "string"
+          },
           "errors": {
             "items": {
               "type": "string"
@@ -1377,6 +1386,9 @@
             "type": "string"
           },
           "service": {
+            "type": "string"
+          },
+          "status": {
             "type": "string"
           },
           "trusted_issuer": {

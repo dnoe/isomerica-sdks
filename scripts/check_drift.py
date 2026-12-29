@@ -90,16 +90,16 @@ def main() -> int:
         for e in spec_errs:
             print(f"ERROR: {e}", file=sys.stderr)
         return 1
-    print("OK: all 15 PRIMARY_MAKE_ENDPOINTS match specs/*.openapi.json")
+    print(f"OK: all {len(generate.SERVICES)} PRIMARY_MAKE_ENDPOINTS match specs/*.openapi.json")
 
     if live_mode:
-        print("==> Live /openapi.json parity (15/15 services)")
+        print(f"==> Live /openapi.json parity ({len(generate.SERVICES)}/{len(generate.SERVICES)} services)")
         live_errs = check_live_specs()
         if live_errs:
             for e in live_errs:
                 print(f"ERROR: {e}", file=sys.stderr)
             return 1
-        print("OK: all 15 live OpenAPI specs match committed specs/*.openapi.json")
+        print(f"OK: all {len(generate.SERVICES)} live OpenAPI specs match committed specs/*.openapi.json")
 
     print("ALL SDK DRIFT GATES PASSED")
     return 0

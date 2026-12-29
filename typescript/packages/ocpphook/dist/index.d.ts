@@ -22,6 +22,8 @@ export class OcppHookClient {
   deleteBillingBridge(options?: RequestOptions): Promise<any>;
   /** Rate an EV charging session (Wh/OCMF/frame) and optionally dispatch to Stripe (paid plans) */
   chargeEvsession(options?: RequestOptions): Promise<any>;
+  /** Attach, update, or remove the OCPI 2.2.1 Roaming add-on (+$49/mo + $25/mo extra partner) or start standalone ocpi_only checkout */
+  manageOcpiaddon(options?: RequestOptions): Promise<any>;
   /** Create Stripe Checkout Session for starter, network, or scale */
   createBillingCheckout(options?: RequestOptions): Promise<any>;
   /** Create customer-scoped Stripe Billing Portal session */
@@ -74,8 +76,48 @@ export class OcppHookClient {
   normalizeFrame(options?: RequestOptions): Promise<any>;
   /** Verify German Eichrecht OCMF ECDSA signed metering frame (paid plans) */
   verifyOcmf(options?: RequestOptions): Promise<any>;
+  /** Get OCPI 2.2.1 CPO identity, open-data feed flag, and ZDR pull proxy settings */
+  getOcpiconfig(options?: RequestOptions): Promise<any>;
+  /** Update OCPI 2.2.1 CPO identity, open-data feed flag, and ZDR pull proxy webhook */
+  updateOcpiconfig(options?: RequestOptions): Promise<any>;
   /** Emit OCPI 2.2.1 Location, Session, or CDR object from exact integer EVSE units */
   emitOcpi(options?: RequestOptions): Promise<any>;
+  /** List static OCPI 2.2.1 locations and EVSE-to-cp_id mappings */
+  listOcpilocations(options?: RequestOptions): Promise<any>;
+  /** Create or update an OCPI 2.2.1 location and EVSE-to-cp_id mapping */
+  upsertOcpilocation(options?: RequestOptions): Promise<any>;
+  /** Get one OCPI location mapping */
+  getOcpilocation(pathParams: { locationId: string }, options?: RequestOptions): Promise<any>;
+  /** Upsert an OCPI location by ID */
+  putOcpilocationById(pathParams: { locationId: string }, options?: RequestOptions): Promise<any>;
+  /** Delete an OCPI location mapping */
+  deleteOcpilocation(pathParams: { locationId: string }, options?: RequestOptions): Promise<any>;
+  /** List OCPI 2.2.1 roaming partners and quota */
+  listOcpipartners(options?: RequestOptions): Promise<any>;
+  /** Create an OCPI 2.2.1 partner and mint one-time TOKEN_A */
+  createOcpipartner(options?: RequestOptions): Promise<any>;
+  /** Get OCPI partner status and push counters */
+  getOcpipartner(pathParams: { partnerId: string }, options?: RequestOptions): Promise<any>;
+  /** Update OCPI partner display name or realtime Authorize flag */
+  updateOcpipartner(pathParams: { partnerId: string }, options?: RequestOptions): Promise<any>;
+  /** Delete OCPI partner and revoke tokens */
+  deleteOcpipartner(pathParams: { partnerId: string }, options?: RequestOptions): Promise<any>;
+  /** Initiate outbound OCPI 2.2.1 credentials handshake using partner versions_url and token_a */
+  connectOcpipartner(pathParams: { partnerId: string }, options?: RequestOptions): Promise<any>;
+  /** Rotate OCPI partner handshake TOKEN_A */
+  rotateOcpipartnerToken(pathParams: { partnerId: string }, options?: RequestOptions): Promise<any>;
+  /** Push all published locations and tariffs to an active OCPI partner */
+  syncOcpipartner(pathParams: { partnerId: string }, options?: RequestOptions): Promise<any>;
+  /** List static OCPI 2.2.1 tariffs */
+  listOcpitariffs(options?: RequestOptions): Promise<any>;
+  /** Validate and upsert an OCPI 2.2.1 tariff and push to active partners */
+  upsertOcpitariff(options?: RequestOptions): Promise<any>;
+  /** Get one OCPI tariff */
+  getOcpitariff(pathParams: { tariffId: string }, options?: RequestOptions): Promise<any>;
+  /** Upsert an OCPI tariff by ID */
+  putOcpitariffById(pathParams: { tariffId: string }, options?: RequestOptions): Promise<any>;
+  /** Delete an OCPI tariff */
+  deleteOcpitariff(pathParams: { tariffId: string }, options?: RequestOptions): Promise<any>;
   /** Sign an ISO 15118 Plug & Charge CSR and optionally push CertificateSigned to a live charger (paid plans) */
   signPnCcsr(options?: RequestOptions): Promise<any>;
   /** List webhook routes */

@@ -171,6 +171,9 @@ class EdifactHookClient:
     def post_v1_billing_portal(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """Create Stripe Billing Portal session"""
         return self.request("POST", f"/v1/billing/portal", query=query, body=body, headers=headers, raw=raw)
+    def post_v1_demo_generate(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Unauthenticated bidirectional JSON -> UN/EDIFACT compiler (32 KB max, 20 req/min/IP, 0 units)"""
+        return self.request("POST", f"/v1/demo/generate", query=query, body=body, headers=headers, raw=raw)
     def post_v1_demo_inspect(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """Unauthenticated Loopback Inspector (32 KB max, 20 req/min/IP, 0 units)"""
         return self.request("POST", f"/v1/demo/inspect", query=query, body=body, headers=headers, raw=raw)

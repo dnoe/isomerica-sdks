@@ -22,10 +22,14 @@ export class LedesHookClient {
   getV1BillingPortal(options?: RequestOptions): Promise<any>;
   /** Create a Stripe customer billing portal session URL */
   postV1BillingPortal(options?: RequestOptions): Promise<any>;
+  /** Compile CSV or JSON invoices into validated LEDES 1998B / 98BI with UTBMS & exact int64 math checks */
+  postV1Compile(options?: RequestOptions): Promise<any>;
   /** Lossless cross-dialect LEDES conversion (with optional JSON currency/tax overlay) */
   postV1Convert(options?: RequestOptions): Promise<any>;
   /** Unauthenticated 48 KiB demo LEDES auto-repair (0 billed units) */
   postV1DemoAutofix(options?: RequestOptions): Promise<any>;
+  /** Unauthenticated CSV/JSON -> LEDES 1998B / 98BI demo compiler (48 KiB / 500 lines max, 20 req/min) */
+  postV1DemoCompile(options?: RequestOptions): Promise<any>;
   /** Unauthenticated 48 KiB demo pre-flight inspector (0 billed units) */
   postV1DemoInspect(options?: RequestOptions): Promise<any>;
   /** Unauthenticated 64 KiB demo OCG ruleset + portal profile evaluator (0 billed units) */

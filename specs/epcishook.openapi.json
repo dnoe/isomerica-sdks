@@ -1,0 +1,1098 @@
+{
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "Zero-retention, zero-float GS1 EPCIS 1.2/2.0 parser, bidirectional converter, SSCC/SGTIN aggregation-tree verifier, GS1 Digital Link decoder, and webhook gateway. Byte-0 XXE & non-PHI firewalls enforced.",
+    "title": "epcishook API \u2014 GS1 EPCIS 1.2/2.0, DSCSA & FSMA 204",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/v1/convert": {
+      "post": {
+        "operationId": "convertEPCIS",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "default": "epcis2-jsonld",
+              "enum": [
+                "epcis2-jsonld",
+                "epcis2-xml",
+                "epcis12-xml"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "id_mode",
+            "required": false,
+            "schema": {
+              "default": "digital-link",
+              "enum": [
+                "digital-link",
+                "urn",
+                "preserve"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gcp_len",
+            "required": false,
+            "schema": {
+              "default": 7,
+              "maximum": 12,
+              "minimum": 6,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "gcp_len": {
+                    "maximum": 12,
+                    "minimum": 6,
+                    "type": "integer"
+                  },
+                  "id_mode": {
+                    "type": "string"
+                  },
+                  "payload": {
+                    "type": "string"
+                  },
+                  "to": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "payload"
+                ],
+                "type": "object"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Converted EPCIS payload"
+          },
+          "400": {
+            "description": "Parse or conversion error"
+          },
+          "413": {
+            "description": "Payload exceeds 16 MiB"
+          },
+          "422": {
+            "description": "ERR_PHI_PROHIBITED"
+          },
+          "429": {
+            "description": "ERR_SPEND_CAP_REACHED"
+          }
+        },
+        "summary": "Convert EPCIS between 1.2 XML, 2.0 JSON-LD, and 2.0 XML with Digital Link or URN identifiers"
+      }
+    },
+    "/v1/decode": {
+      "get": {
+        "operationId": "decodeGS1",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "value",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gcp_len",
+            "required": false,
+            "schema": {
+              "default": 7,
+              "maximum": 12,
+              "minimum": 6,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Decoded identifier"
+          },
+          "400": {
+            "description": "Invalid identifier"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        },
+        "summary": "Decode GS1 SGTIN/SSCC/GLN URNs, Digital Link URIs, or GS1-128/DataMatrix/QR barcode strings"
+      },
+      "post": {
+        "operationId": "decodeGS1Post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "gcp_len": {
+                    "maximum": 12,
+                    "minimum": 6,
+                    "type": "integer"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Decoded identifier"
+          },
+          "400": {
+            "description": "Invalid identifier"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "413": {
+            "description": "Payload exceeds 16 MiB"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        },
+        "summary": "Decode GS1 identifier or barcode via POST body"
+      }
+    },
+    "/v1/demo/convert": {
+      "post": {
+        "operationId": "demoConvert",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "id_mode": {
+                    "type": "string"
+                  },
+                  "payload": {
+                    "type": "string"
+                  },
+                  "to": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "payload"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Converted output"
+          },
+          "413": {
+            "description": "Payload exceeds 256 KiB"
+          },
+          "422": {
+            "description": "ERR_PHI_PROHIBITED"
+          }
+        },
+        "security": [],
+        "summary": "Public EPCIS 1.2 <-> 2.0 converter demo (max 256 KiB)"
+      }
+    },
+    "/v1/demo/decode": {
+      "get": {
+        "operationId": "demoDecode",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "value",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gcp_len",
+            "required": false,
+            "schema": {
+              "maximum": 12,
+              "minimum": 6,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Decoded GS1 identifier"
+          },
+          "400": {
+            "description": "Invalid identifier"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        },
+        "security": [],
+        "summary": "Public GS1 identifier & barcode decoder demo"
+      },
+      "post": {
+        "operationId": "demoDecodePost",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "gcp_len": {
+                    "maximum": 12,
+                    "minimum": 6,
+                    "type": "integer"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Decoded GS1 identifier"
+          },
+          "400": {
+            "description": "Invalid identifier"
+          },
+          "413": {
+            "description": "Payload exceeds 256 KiB"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
+          }
+        },
+        "security": [],
+        "summary": "Public GS1 identifier & barcode decoder demo via POST body (max 256 KiB)"
+      }
+    },
+    "/v1/demo/inspect": {
+      "post": {
+        "operationId": "demoInspect",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "payload": {
+                    "type": "string"
+                  },
+                  "profile": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "payload"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Demo result"
+          },
+          "413": {
+            "description": "Payload exceeds 256 KiB"
+          },
+          "422": {
+            "description": "ERR_PHI_PROHIBITED"
+          }
+        },
+        "security": [],
+        "summary": "Public rate-limited EPCIS inspection demo (max 256 KiB)"
+      }
+    },
+    "/v1/demo/tree": {
+      "post": {
+        "operationId": "demoTree",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "payload": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "payload"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Tree"
+          },
+          "413": {
+            "description": "Payload exceeds 256 KiB"
+          },
+          "422": {
+            "description": "ERR_PHI_PROHIBITED"
+          }
+        },
+        "security": [],
+        "summary": "Public aggregation tree verifier demo (max 256 KiB)"
+      }
+    },
+    "/v1/parse": {
+      "post": {
+        "operationId": "parseEPCIS",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "profile",
+            "required": false,
+            "schema": {
+              "default": "dscsa",
+              "enum": [
+                "dscsa",
+                "tracelink",
+                "mckesson",
+                "cencora",
+                "cardinal",
+                "fsma204",
+                "sunrise2027",
+                "standard"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "payload": {
+                    "type": "string"
+                  },
+                  "profile": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "payload"
+                ],
+                "type": "object"
+              }
+            },
+            "application/ld+json": {
+              "schema": {
+                "type": "object"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Parsed EPCIS document + audit + tree"
+          },
+          "400": {
+            "description": "Parse error or invalid request"
+          },
+          "413": {
+            "description": "Payload exceeds 16 MiB"
+          },
+          "422": {
+            "description": "ERR_PHI_PROHIBITED"
+          },
+          "429": {
+            "description": "ERR_SPEND_CAP_REACHED"
+          }
+        },
+        "summary": "Parse, audit, and build aggregation tree for an EPCIS 1.2/2.0 document"
+      }
+    },
+    "/v1/receipts/issue": {
+      "post": {
+        "operationId": "issueReceipt",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "document_type": {
+                    "type": "string"
+                  },
+                  "payload": {
+                    "type": "string"
+                  },
+                  "payload_bytes": {
+                    "type": "integer"
+                  },
+                  "payload_sha256": {
+                    "type": "string"
+                  },
+                  "protocol": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Receipt"
+          }
+        },
+        "summary": "Issue Ed25519 isomerica.receipt/v1 certificate"
+      }
+    },
+    "/v1/receipts/verify": {
+      "post": {
+        "operationId": "verifyReceipt",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "payload": {
+                    "type": "string"
+                  },
+                  "payload_sha256": {
+                    "type": "string"
+                  },
+                  "receipt": {
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "receipt"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Verification result"
+          }
+        },
+        "summary": "Verify Ed25519 isomerica.receipt/v1 certificate"
+      }
+    },
+    "/v1/routes": {
+      "get": {
+        "operationId": "listRoutes",
+        "responses": {
+          "200": {
+            "description": "Routes"
+          }
+        },
+        "summary": "List inbound SMTP/HTTP routes"
+      },
+      "post": {
+        "operationId": "createRoute",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "profile": {
+                    "type": "string"
+                  },
+                  "webhook_secret": {
+                    "type": "string"
+                  },
+                  "webhook_url": {
+                    "format": "uri",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "webhook_url"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created route"
+          },
+          "403": {
+            "description": "route_limit_exceeded"
+          }
+        },
+        "summary": "Create inbound EPCIS route"
+      }
+    },
+    "/v1/routes/{id}": {
+      "delete": {
+        "operationId": "deleteRoute",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "Route not found"
+          }
+        },
+        "summary": "Delete an inbound EPCIS route"
+      }
+    },
+    "/v1/sftp/pull-sources": {
+      "get": {
+        "operationId": "listSFTPPullSources",
+        "responses": {
+          "200": {
+            "description": "Pull sources"
+          }
+        },
+        "summary": "List Managed SFTP Pull sources"
+      },
+      "post": {
+        "operationId": "createSFTPPullSource",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "delete_after_pull": {
+                    "type": "boolean"
+                  },
+                  "file_glob": {
+                    "type": "string"
+                  },
+                  "host": {
+                    "type": "string"
+                  },
+                  "pinned_host_keys": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "poll_interval_sec": {
+                    "type": "integer"
+                  },
+                  "port": {
+                    "default": 22,
+                    "type": "integer"
+                  },
+                  "remote_dir": {
+                    "type": "string"
+                  },
+                  "route_id": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  },
+                  "webhook_url": {
+                    "format": "uri",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "host",
+                  "username",
+                  "pinned_host_keys"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created pull source + SSH public key"
+          },
+          "402": {
+            "description": "Quota exceeded or HSM add-on required"
+          }
+        },
+        "summary": "Create a Managed SFTP Pull source synced with sftppoller"
+      }
+    },
+    "/v1/sftp/pull-sources/probe-hostkey": {
+      "post": {
+        "operationId": "probeSFTPHostKey",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "host": {
+                    "type": "string"
+                  },
+                  "port": {
+                    "default": 22,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "host"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Host key fingerprints"
+          }
+        },
+        "summary": "Probe and return SHA-256 SSH host key fingerprints for a partner SFTP server"
+      }
+    },
+    "/v1/sftp/pull-sources/{id}": {
+      "delete": {
+        "operationId": "deleteSFTPPullSource",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted"
+          }
+        },
+        "summary": "Delete a Managed SFTP Pull source from both epcishook and sftppoller"
+      },
+      "get": {
+        "operationId": "getSFTPPullSource",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pull source"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        },
+        "summary": "Get Managed SFTP Pull source details and recent runs"
+      },
+      "patch": {
+        "operationId": "updateSFTPPullSource",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "file_glob": {
+                    "type": "string"
+                  },
+                  "poll_interval_sec": {
+                    "type": "integer"
+                  },
+                  "remote_dir": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated pull source"
+          }
+        },
+        "summary": "Update mutable Managed SFTP Pull source fields"
+      }
+    },
+    "/v1/sftp/pull-sources/{id}/pause": {
+      "post": {
+        "operationId": "pauseSFTPPullSource",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "paused_reason": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "description": "Paused"
+          }
+        },
+        "summary": "Pause a Managed SFTP Pull source"
+      }
+    },
+    "/v1/sftp/pull-sources/{id}/poll-now": {
+      "post": {
+        "operationId": "pollSFTPPullSourceNow",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Poll run result"
+          }
+        },
+        "summary": "Trigger an immediate synchronous poll on a pull source"
+      }
+    },
+    "/v1/sftp/pull-sources/{id}/promote-key": {
+      "post": {
+        "operationId": "promoteSFTPPullSourceKey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Promoted key details"
+          }
+        },
+        "summary": "Promote the pending rotated SSH key to active"
+      }
+    },
+    "/v1/sftp/pull-sources/{id}/rotate-key": {
+      "post": {
+        "operationId": "rotateSFTPPullSourceKey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "protection_level": {
+                    "enum": [
+                      "SOFTWARE",
+                      "HSM"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "description": "Rotated key details"
+          }
+        },
+        "summary": "Generate a pending SSH key version for zero-downtime rotation"
+      }
+    },
+    "/v1/tree": {
+      "post": {
+        "operationId": "verifyAggregationTree",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "payload": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "payload"
+                ],
+                "type": "object"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Hierarchy tree + findings + billable_units"
+          },
+          "422": {
+            "description": "ERR_PHI_PROHIBITED"
+          },
+          "429": {
+            "description": "ERR_SPEND_CAP_REACHED"
+          }
+        },
+        "summary": "Verify SSCC -> Case -> SGTIN aggregation hierarchy and chronology (metered)"
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "operationId": "getUsage",
+        "responses": {
+          "200": {
+            "description": "Usage"
+          }
+        },
+        "summary": "Current period metered event usage and bill estimate"
+      }
+    },
+    "/v1/usage/cap": {
+      "put": {
+        "operationId": "setSpendCap",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "alert_webhook_url": {
+                    "format": "uri",
+                    "type": "string"
+                  },
+                  "hard_spend_cap_cents": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "hard_spend_cap_cents"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Updated cap"
+          }
+        },
+        "summary": "Set hard monthly spend cap in cents and optional alert webhook URL"
+      }
+    },
+    "/v1/validate": {
+      "post": {
+        "operationId": "validateEPCIS",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "profile",
+            "required": false,
+            "schema": {
+              "default": "dscsa",
+              "enum": [
+                "dscsa",
+                "tracelink",
+                "mckesson",
+                "cencora",
+                "cardinal",
+                "fsma204",
+                "sunrise2027",
+                "standard"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "payload": {
+                    "type": "string"
+                  },
+                  "profile": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "payload"
+                ],
+                "type": "object"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Audit report + tree"
+          },
+          "400": {
+            "description": "Parse error or invalid request"
+          },
+          "413": {
+            "description": "Payload exceeds 16 MiB"
+          },
+          "422": {
+            "description": "ERR_PHI_PROHIBITED"
+          },
+          "429": {
+            "description": "ERR_SPEND_CAP_REACHED"
+          }
+        },
+        "summary": "Validate EPCIS against DSCSA, TraceLink, McKesson, Cencora, Cardinal, FSMA 204, or Sunrise 2027"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://api.epcishook.dev"
+    }
+  ]
+}

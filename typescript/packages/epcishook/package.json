@@ -1,0 +1,31 @@
+{
+  "name": "@isomerica/epcishook",
+  "version": "0.1.0",
+  "description": "GS1 EPCIS 2.0/1.2 XML & JSON-LD supply-chain event webhooks",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "default": "./dist/index.mjs"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dnoe/isomerica-sdks.git",
+    "directory": "typescript/packages/epcishook"
+  },
+  "homepage": "https://epcishook.dev",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {}
+}

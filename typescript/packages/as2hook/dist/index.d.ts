@@ -26,8 +26,6 @@ export class AS2HookClient {
   postV1AuthVerify(options?: RequestOptions): Promise<any>;
   /** Redirect to Stripe Checkout session for the selected plan */
   getV1BillingCheckout(options?: RequestOptions): Promise<any>;
-  /** Create Stripe Checkout redirect from JSON or query parameters */
-  postV1BillingCheckout(options?: RequestOptions): Promise<any>;
   /** Redirect authenticated tenant to Stripe Billing Portal */
   getV1BillingPortal(options?: RequestOptions): Promise<any>;
   /** Process signed Stripe webhook events */

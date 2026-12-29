@@ -1,4 +1,4 @@
-"""Self-test suite covering all 15 generated Python SDK packages."""
+"""Self-test suite covering all generated Python SDK packages."""
 
 from __future__ import annotations
 
@@ -31,6 +31,8 @@ SERVICES = [
     ("sievehook", "SieveHookClient", "X-SieveHook-Signature"),
     ("maphook", "MapHookClient", "X-MapHook-Signature"),
     ("joinhook", "JoinHookClient", "X-JoinHook-Signature"),
+    ("epcishook", "EpcisHookClient", "X-EPCISHook-Signature"),
+    ("railhook", "RailHookClient", "X-RailHook-Signature"),
 ]
 
 BINARY_SAMPLE = bytes([0x25, 0x50, 0x44, 0x46, 0x2D, 0x31, 0x2E, 0x37, 0x00, 0xFF, 0xFE, 0x80, 0x81, 0xC3, 0x28, 0x29])
@@ -116,7 +118,7 @@ class TestAllPythonSDKs(unittest.TestCase):
         cls.target.shutdown()
         cls.target.server_close()
 
-    def test_all_15_packages_client_and_hmac(self):
+    def test_all_packages_client_and_hmac(self):
         secret = "test_signing_secret_value"
         body = b'{"event":"test.ok","amount_cents":1000}'
         now = int(time.time())

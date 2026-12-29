@@ -38,6 +38,12 @@ export class CxmlHookClient {
   postV1DemoConnectorsTranslate(options?: RequestOptions): Promise<any>;
   /** Public unauthenticated pre-flight workbench for cXML 1.2 and SAP OCI payloads (48 KiB max) */
   postV1DemoInspect(options?: RequestOptions): Promise<any>;
+  /** PunchOut Simulator — deliver cart payload to built-in loopback receiver or SSRF-checked HTTPS webhook */
+  postV1DemoPunchoutSimDeliver(options?: RequestOptions): Promise<any>;
+  /** PunchOut Simulator — build PunchOutOrderMessage XML or SAP OCI NEW_ITEM HTML auto-post form from mock cart */
+  postV1DemoPunchoutSimReturn(options?: RequestOptions): Promise<any>;
+  /** PunchOut Simulator — generate simulated PunchOutSetupRequest or SAP OCI launch params and sealed token */
+  postV1DemoPunchoutSimSetup(options?: RequestOptions): Promise<any>;
   /** Generate reconciled cXML 1.2 from cxmlhook.document/v1 JSON */
   postV1Generate(options?: RequestOptions): Promise<any>;
   /** Inbound Ariba/Coupa/Jaggaer cXML 1.2 webhook endpoint */

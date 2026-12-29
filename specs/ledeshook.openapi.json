@@ -2192,8 +2192,9 @@
             "type": "string"
           },
           "hard_spend_cap_cents": {
+            "description": "Minimum 4083 cents (annual Metered Pro) or 4900 cents (monthly Metered Pro)",
             "maximum": 100000000,
-            "minimum": 4900,
+            "minimum": 4083,
             "type": [
               "integer",
               "null"
@@ -3007,6 +3008,274 @@
         "summary": "Create a Stripe customer billing portal session URL"
       }
     },
+    "/v1/compile": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Target LEDES output dialect",
+            "in": "query",
+            "name": "target",
+            "required": false,
+            "schema": {
+              "enum": [
+                "1998b",
+                "98bi",
+                "98bi_v2",
+                "xml20",
+                "xml21",
+                "xml22"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Corporate e-billing portal conformance profile",
+            "in": "query",
+            "name": "profile",
+            "required": false,
+            "schema": {
+              "enum": [
+                "standard",
+                "legaltracker",
+                "counsellink",
+                "tymetrix360",
+                "brightflag",
+                "simplelegal",
+                "onit",
+                "collaborati",
+                "legalx"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional per-request hard monthly spend cap override in USD (e.g. 55.00)",
+            "in": "header",
+            "name": "X-Spend-Cap-USD",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "When true, return HTTP 422 without output or billing if validation errors exist",
+            "in": "query",
+            "name": "strict",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "csv": {
+                    "type": "string"
+                  },
+                  "format": {
+                    "enum": [
+                      "json",
+                      "csv"
+                    ],
+                    "type": "string"
+                  },
+                  "payload": {
+                    "type": "object"
+                  },
+                  "profile": {
+                    "type": "string"
+                  },
+                  "target": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "text/csv": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "diagnostics": {
+                      "items": {
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "error_count": {
+                      "type": "integer"
+                    },
+                    "invoice_count": {
+                      "type": "integer"
+                    },
+                    "ledes": {
+                      "type": "string"
+                    },
+                    "line_count": {
+                      "type": "integer"
+                    },
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "profile": {
+                      "type": "string"
+                    },
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "total_minor": {
+                      "type": "integer"
+                    },
+                    "units_billed": {
+                      "type": "integer"
+                    },
+                    "valid": {
+                      "type": "boolean"
+                    },
+                    "warning_count": {
+                      "type": "integer"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Compiled LEDES output + diagnostics",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              },
+              "X-Meter-Units": {
+                "$ref": "#/components/headers/XMeterUnits"
+              },
+              "X-Parse-Time-Us": {
+                "$ref": "#/components/headers/XParseTimeUs"
+              },
+              "X-Period-Unit-Cap": {
+                "$ref": "#/components/headers/XPeriodUnitCap"
+              },
+              "X-Period-Units-Used": {
+                "$ref": "#/components/headers/XPeriodUnitsUsed"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request parameters, headers, or JSON body",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing or invalid Bearer API key",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden for current API key mode, plan, or route limit",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request payload exceeds maximum byte limit",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable LEDES payload or strict PII/conformance failure",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit or monthly spend cap exceeded",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Compile CSV or JSON invoices into validated LEDES 1998B / 98BI with UTBMS & exact int64 math checks"
+      }
+    },
     "/v1/convert": {
       "post": {
         "parameters": [
@@ -3458,6 +3727,199 @@
           }
         },
         "summary": "Unauthenticated 48 KiB demo LEDES auto-repair (0 billed units)"
+      }
+    },
+    "/v1/demo/compile": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Target LEDES output dialect",
+            "in": "query",
+            "name": "target",
+            "required": false,
+            "schema": {
+              "enum": [
+                "1998b",
+                "98bi",
+                "98bi_v2",
+                "xml20",
+                "xml21",
+                "xml22"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Corporate e-billing portal conformance profile",
+            "in": "query",
+            "name": "profile",
+            "required": false,
+            "schema": {
+              "enum": [
+                "standard",
+                "legaltracker",
+                "counsellink",
+                "tymetrix360",
+                "brightflag",
+                "simplelegal",
+                "onit",
+                "collaborati",
+                "legalx"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "csv": {
+                    "type": "string"
+                  },
+                  "format": {
+                    "enum": [
+                      "json",
+                      "csv"
+                    ],
+                    "type": "string"
+                  },
+                  "payload": {
+                    "type": "object"
+                  },
+                  "profile": {
+                    "type": "string"
+                  },
+                  "target": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "text/csv": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "diagnostics": {
+                      "items": {
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "error_count": {
+                      "type": "integer"
+                    },
+                    "invoice_count": {
+                      "type": "integer"
+                    },
+                    "ledes": {
+                      "type": "string"
+                    },
+                    "line_count": {
+                      "type": "integer"
+                    },
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "profile": {
+                      "type": "string"
+                    },
+                    "target": {
+                      "type": "string"
+                    },
+                    "total_minor": {
+                      "type": "integer"
+                    },
+                    "units_billed": {
+                      "type": "integer"
+                    },
+                    "valid": {
+                      "type": "boolean"
+                    },
+                    "warning_count": {
+                      "type": "integer"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Compiled demo LEDES output + diagnostics"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request parameters, headers, or JSON body",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request payload exceeds maximum byte limit",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable LEDES payload or strict PII/conformance failure",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit or monthly spend cap exceeded",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControlNoStore"
+              }
+            }
+          }
+        },
+        "summary": "Unauthenticated CSV/JSON -> LEDES 1998B / 98BI demo compiler (48 KiB / 500 lines max, 20 req/min)"
       }
     },
     "/v1/demo/inspect": {
@@ -6691,6 +7153,14 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "properties": {
+                    "sources": {
+                      "items": {
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
                   "type": "object"
                 }
               }
@@ -6771,11 +7241,81 @@
         "summary": "List Managed SFTP Pull sources and quotas"
       },
       "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "file_glob": {
+                    "type": "string"
+                  },
+                  "host": {
+                    "type": "string"
+                  },
+                  "inbox_id": {
+                    "type": "string"
+                  },
+                  "max_file_bytes": {
+                    "type": "integer"
+                  },
+                  "pinned_host_keys": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "poll_interval_sec": {
+                    "type": "integer"
+                  },
+                  "port": {
+                    "default": 22,
+                    "type": "integer"
+                  },
+                  "protection_level": {
+                    "enum": [
+                      "SOFTWARE",
+                      "HSM"
+                    ],
+                    "type": "string"
+                  },
+                  "remote_dir": {
+                    "type": "string"
+                  },
+                  "username": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "inbox_id",
+                  "host",
+                  "username",
+                  "pinned_host_keys"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "201": {
             "content": {
               "application/json": {
                 "schema": {
+                  "properties": {
+                    "inbox_id": {
+                      "type": "string"
+                    },
+                    "protection_level": {
+                      "type": "string"
+                    },
+                    "public_key": {
+                      "type": "string"
+                    },
+                    "source_id": {
+                      "type": "string"
+                    }
+                  },
                   "type": "object"
                 }
               }
@@ -6933,11 +7473,47 @@
     },
     "/v1/sftp/pull-sources/probe-hostkey": {
       "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "host": {
+                    "type": "string"
+                  },
+                  "port": {
+                    "default": 22,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "host"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
+                  "properties": {
+                    "fingerprints": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "host": {
+                      "type": "string"
+                    },
+                    "port": {
+                      "type": "integer"
+                    }
+                  },
                   "type": "object"
                 }
               }

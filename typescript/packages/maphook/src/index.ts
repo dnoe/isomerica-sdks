@@ -518,4 +518,8 @@ export class MapHookClient {
   async getV1TemplatesId(pathParams: { id: string }, options?: RequestOptions): Promise<any> {
     return this.request("GET", `/v1/templates/${encodePathSegment(pathParams.id, "id")}`, options);
   }
+  /** Transform JSON synchronously using an inline MapSpec program or a saved route_id (bills 1 metered unit) */
+  async postV1Transform(options?: RequestOptions): Promise<any> {
+    return this.request("POST", "/v1/transform", options);
+  }
 }

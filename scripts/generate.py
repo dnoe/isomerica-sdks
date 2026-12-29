@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate typed zero-dep TypeScript & Python SDKs, Make.com blueprints, and Zapier
-Platform CLI definitions for all 15 isomerica *hook.dev services from /openapi.json.
+Platform CLI definitions for all isomerica *hook.dev services from /openapi.json.
 """
 
 from __future__ import annotations
@@ -31,6 +31,8 @@ SERVICES = [
     ("sievehook", "SieveHook", "X-SieveHook-Signature", "Inbound webhook signature verification, dedup & filtering"),
     ("maphook", "MapHook", "X-MapHook-Signature", "Zero-float declarative JSON transformation & fan-out API"),
     ("joinhook", "JoinHook", "X-JoinHook-Signature", "Stateful multi-webhook join barriers & exception resolution"),
+    ("epcishook", "EpcisHook", "X-EPCISHook-Signature", "GS1 EPCIS 2.0/1.2 XML & JSON-LD supply-chain event webhooks"),
+    ("railhook", "RailHook", "X-RailHook-Signature", "Rail EDI 404/417/CLM, AEI tag decode & EVN validation webhooks"),
 ]
 
 # Services whose production API is served on the apex domain (no api.<slug>.dev host).
@@ -83,6 +85,8 @@ PRIMARY_MAKE_ENDPOINTS: dict[str, tuple[str, str]] = {
     "sievehook": ("POST", "/v1/in/{{SIEVEHOOK_ROUTE_ID}}"),
     "maphook": ("POST", "/v1/in/{{MAPHOOK_ROUTE_ID}}"),
     "joinhook": ("POST", "/v1/in/{{JOINHOOK_BARRIER_ID}}"),
+    "epcishook": ("POST", "/v1/parse"),
+    "railhook": ("POST", "/v1/parse"),
 }
 
 # Preferred Zapier create action ordering per service (filtered to existing safe ops).
@@ -102,6 +106,8 @@ ZAPIER_CREATE_PREFS: dict[str, list[str]] = {
     "sievehook": ["/v1/routes"],
     "maphook": ["/v1/routes", "/v1/sftp/inboxes"],
     "joinhook": ["/v1/barriers", "/v1/eval", "/v1/tolerance/evaluate"],
+    "epcishook": ["/v1/parse", "/v1/convert", "/v1/decode", "/v1/routes", "/v1/receipts/verify"],
+    "railhook": ["/v1/parse", "/v1/aei/decode", "/v1/evn/validate", "/v1/clm/demurrage", "/v1/redact"],
 }
 
 HTTP_METHODS = ("get", "post", "put", "patch", "delete")
@@ -1577,7 +1583,7 @@ def main() -> int:
             return 0
 
     n_svcs, total_ops = generate_all(ROOT, use_cached=use_cached, specs_source=ROOT / "specs")
-    print(f"DONE: {n_svcs} services, {total_ops} total operations, 16 Make blueprints, 15 Zapier apps")
+    print(f"DONE: {n_svcs} services, {total_ops} total operations, {n_svcs + 1} Make blueprints, {n_svcs} Zapier apps")
     return 0
 
 

@@ -165,6 +165,9 @@ class OcppHookClient:
     def charge_evsession(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """Rate an EV charging session (Wh/OCMF/frame) and optionally dispatch to Stripe (paid plans)"""
         return self.request("POST", f"/v1/billing-bridge/charge", query=query, body=body, headers=headers, raw=raw)
+    def manage_ocpiaddon(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Attach, update, or remove the OCPI 2.2.1 Roaming add-on (+$49/mo + $25/mo extra partner) or start standalone ocpi_only checkout"""
+        return self.request("POST", f"/v1/billing/addons/ocpi", query=query, body=body, headers=headers, raw=raw)
     def create_billing_checkout(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """Create Stripe Checkout Session for starter, network, or scale"""
         return self.request("POST", f"/v1/billing/checkout", query=query, body=body, headers=headers, raw=raw)
@@ -243,9 +246,69 @@ class OcppHookClient:
     def verify_ocmf(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """Verify German Eichrecht OCMF ECDSA signed metering frame (paid plans)"""
         return self.request("POST", f"/v1/ocmf/verify", query=query, body=body, headers=headers, raw=raw)
+    def get_ocpiconfig(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Get OCPI 2.2.1 CPO identity, open-data feed flag, and ZDR pull proxy settings"""
+        return self.request("GET", f"/v1/ocpi/config", query=query, body=body, headers=headers, raw=raw)
+    def update_ocpiconfig(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Update OCPI 2.2.1 CPO identity, open-data feed flag, and ZDR pull proxy webhook"""
+        return self.request("PUT", f"/v1/ocpi/config", query=query, body=body, headers=headers, raw=raw)
     def emit_ocpi(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """Emit OCPI 2.2.1 Location, Session, or CDR object from exact integer EVSE units"""
         return self.request("POST", f"/v1/ocpi/emit", query=query, body=body, headers=headers, raw=raw)
+    def list_ocpilocations(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """List static OCPI 2.2.1 locations and EVSE-to-cp_id mappings"""
+        return self.request("GET", f"/v1/ocpi/locations", query=query, body=body, headers=headers, raw=raw)
+    def upsert_ocpilocation(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Create or update an OCPI 2.2.1 location and EVSE-to-cp_id mapping"""
+        return self.request("PUT", f"/v1/ocpi/locations", query=query, body=body, headers=headers, raw=raw)
+    def get_ocpilocation(self, location_id: str, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Get one OCPI location mapping"""
+        return self.request("GET", f"/v1/ocpi/locations/{_encode_path_segment(location_id, 'location_id')}", query=query, body=body, headers=headers, raw=raw)
+    def put_ocpilocation_by_id(self, location_id: str, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Upsert an OCPI location by ID"""
+        return self.request("PUT", f"/v1/ocpi/locations/{_encode_path_segment(location_id, 'location_id')}", query=query, body=body, headers=headers, raw=raw)
+    def delete_ocpilocation(self, location_id: str, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Delete an OCPI location mapping"""
+        return self.request("DELETE", f"/v1/ocpi/locations/{_encode_path_segment(location_id, 'location_id')}", query=query, body=body, headers=headers, raw=raw)
+    def list_ocpipartners(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """List OCPI 2.2.1 roaming partners and quota"""
+        return self.request("GET", f"/v1/ocpi/partners", query=query, body=body, headers=headers, raw=raw)
+    def create_ocpipartner(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Create an OCPI 2.2.1 partner and mint one-time TOKEN_A"""
+        return self.request("POST", f"/v1/ocpi/partners", query=query, body=body, headers=headers, raw=raw)
+    def get_ocpipartner(self, partner_id: str, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Get OCPI partner status and push counters"""
+        return self.request("GET", f"/v1/ocpi/partners/{_encode_path_segment(partner_id, 'partner_id')}", query=query, body=body, headers=headers, raw=raw)
+    def update_ocpipartner(self, partner_id: str, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Update OCPI partner display name or realtime Authorize flag"""
+        return self.request("PATCH", f"/v1/ocpi/partners/{_encode_path_segment(partner_id, 'partner_id')}", query=query, body=body, headers=headers, raw=raw)
+    def delete_ocpipartner(self, partner_id: str, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Delete OCPI partner and revoke tokens"""
+        return self.request("DELETE", f"/v1/ocpi/partners/{_encode_path_segment(partner_id, 'partner_id')}", query=query, body=body, headers=headers, raw=raw)
+    def connect_ocpipartner(self, partner_id: str, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Initiate outbound OCPI 2.2.1 credentials handshake using partner versions_url and token_a"""
+        return self.request("POST", f"/v1/ocpi/partners/{_encode_path_segment(partner_id, 'partner_id')}/connect", query=query, body=body, headers=headers, raw=raw)
+    def rotate_ocpipartner_token(self, partner_id: str, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Rotate OCPI partner handshake TOKEN_A"""
+        return self.request("POST", f"/v1/ocpi/partners/{_encode_path_segment(partner_id, 'partner_id')}/rotate", query=query, body=body, headers=headers, raw=raw)
+    def sync_ocpipartner(self, partner_id: str, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Push all published locations and tariffs to an active OCPI partner"""
+        return self.request("POST", f"/v1/ocpi/partners/{_encode_path_segment(partner_id, 'partner_id')}/sync", query=query, body=body, headers=headers, raw=raw)
+    def list_ocpitariffs(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """List static OCPI 2.2.1 tariffs"""
+        return self.request("GET", f"/v1/ocpi/tariffs", query=query, body=body, headers=headers, raw=raw)
+    def upsert_ocpitariff(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Validate and upsert an OCPI 2.2.1 tariff and push to active partners"""
+        return self.request("PUT", f"/v1/ocpi/tariffs", query=query, body=body, headers=headers, raw=raw)
+    def get_ocpitariff(self, tariff_id: str, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Get one OCPI tariff"""
+        return self.request("GET", f"/v1/ocpi/tariffs/{_encode_path_segment(tariff_id, 'tariff_id')}", query=query, body=body, headers=headers, raw=raw)
+    def put_ocpitariff_by_id(self, tariff_id: str, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Upsert an OCPI tariff by ID"""
+        return self.request("PUT", f"/v1/ocpi/tariffs/{_encode_path_segment(tariff_id, 'tariff_id')}", query=query, body=body, headers=headers, raw=raw)
+    def delete_ocpitariff(self, tariff_id: str, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Delete an OCPI tariff"""
+        return self.request("DELETE", f"/v1/ocpi/tariffs/{_encode_path_segment(tariff_id, 'tariff_id')}", query=query, body=body, headers=headers, raw=raw)
     def sign_pn_ccsr(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """Sign an ISO 15118 Plug & Charge CSR and optionally push CertificateSigned to a live charger (paid plans)"""
         return self.request("POST", f"/v1/pnc/sign-csr", query=query, body=body, headers=headers, raw=raw)

@@ -358,10 +358,6 @@ export class AS2HookClient {
   async getV1BillingCheckout(options?: RequestOptions): Promise<any> {
     return this.request("GET", "/v1/billing/checkout", options);
   }
-  /** Create Stripe Checkout redirect from JSON or query parameters */
-  async postV1BillingCheckout(options?: RequestOptions): Promise<any> {
-    return this.request("POST", "/v1/billing/checkout", options);
-  }
   /** Redirect authenticated tenant to Stripe Billing Portal */
   async getV1BillingPortal(options?: RequestOptions): Promise<any> {
     return this.request("GET", "/v1/billing/portal", options);

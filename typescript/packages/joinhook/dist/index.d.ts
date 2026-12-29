@@ -32,6 +32,14 @@ export class JoinHookClient {
   getV1BarriersIdDlq(pathParams: { id: string }, options?: RequestOptions): Promise<any>;
   /** Replay failed outbox deliveries */
   postV1BarriersIdDlqReplay(pathParams: { id: string }, options?: RequestOptions): Promise<any>;
+  /** List pending and resolved exception correlations */
+  getV1BarriersIdExceptions(pathParams: { id: string }, options?: RequestOptions): Promise<any>;
+  /** Revoke an exception review link */
+  deleteV1BarriersIdExceptionsReviewLinksReviewId(pathParams: { id: string; reviewId: string }, options?: RequestOptions): Promise<any>;
+  /** Resolve a held discrepancy exception with a signed audit receipt */
+  postV1BarriersIdExceptionsKeyHashResolve(pathParams: { id: string; keyHash: string }, options?: RequestOptions): Promise<any>;
+  /** Mint a time-limited, action-scoped exception review link (/s/rev_<token>) */
+  postV1BarriersIdExceptionsKeyHashReviewLink(pathParams: { id: string; keyHash: string }, options?: RequestOptions): Promise<any>;
   /** Barrier open/matched/discrepancy/timeout counters */
   getV1BarriersIdStats(pathParams: { id: string }, options?: RequestOptions): Promise<any>;
   /** Metadata-only correlation status by raw key (HMAC lookup, zero payload cleartext) */

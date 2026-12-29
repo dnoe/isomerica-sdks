@@ -26,6 +26,8 @@ export class EdifactHookClient {
   getV1BillingPortal(options?: RequestOptions): Promise<any>;
   /** Create Stripe Billing Portal session */
   postV1BillingPortal(options?: RequestOptions): Promise<any>;
+  /** Unauthenticated bidirectional JSON -> UN/EDIFACT compiler (32 KB max, 20 req/min/IP, 0 units) */
+  postV1DemoGenerate(options?: RequestOptions): Promise<any>;
   /** Unauthenticated Loopback Inspector (32 KB max, 20 req/min/IP, 0 units) */
   postV1DemoInspect(options?: RequestOptions): Promise<any>;
   /** Serialize canonical Domain JSON to deterministic raw UN/EDIFACT */

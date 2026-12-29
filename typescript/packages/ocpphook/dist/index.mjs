@@ -318,6 +318,10 @@ export class OcppHookClient {
   async chargeEvsession(options) {
     return this.request("POST", "/v1/billing-bridge/charge", options);
   }
+  /** Attach, update, or remove the OCPI 2.2.1 Roaming add-on (+$49/mo + $25/mo extra partner) or start standalone ocpi_only checkout */
+  async manageOcpiaddon(options) {
+    return this.request("POST", "/v1/billing/addons/ocpi", options);
+  }
   /** Create Stripe Checkout Session for starter, network, or scale */
   async createBillingCheckout(options) {
     return this.request("POST", "/v1/billing/checkout", options);
@@ -422,9 +426,89 @@ export class OcppHookClient {
   async verifyOcmf(options) {
     return this.request("POST", "/v1/ocmf/verify", options);
   }
+  /** Get OCPI 2.2.1 CPO identity, open-data feed flag, and ZDR pull proxy settings */
+  async getOcpiconfig(options) {
+    return this.request("GET", "/v1/ocpi/config", options);
+  }
+  /** Update OCPI 2.2.1 CPO identity, open-data feed flag, and ZDR pull proxy webhook */
+  async updateOcpiconfig(options) {
+    return this.request("PUT", "/v1/ocpi/config", options);
+  }
   /** Emit OCPI 2.2.1 Location, Session, or CDR object from exact integer EVSE units */
   async emitOcpi(options) {
     return this.request("POST", "/v1/ocpi/emit", options);
+  }
+  /** List static OCPI 2.2.1 locations and EVSE-to-cp_id mappings */
+  async listOcpilocations(options) {
+    return this.request("GET", "/v1/ocpi/locations", options);
+  }
+  /** Create or update an OCPI 2.2.1 location and EVSE-to-cp_id mapping */
+  async upsertOcpilocation(options) {
+    return this.request("PUT", "/v1/ocpi/locations", options);
+  }
+  /** Get one OCPI location mapping */
+  async getOcpilocation(pathParams, options) {
+    return this.request("GET", `/v1/ocpi/locations/${encodePathSegment(pathParams.locationId, "location_id")}`, options);
+  }
+  /** Upsert an OCPI location by ID */
+  async putOcpilocationById(pathParams, options) {
+    return this.request("PUT", `/v1/ocpi/locations/${encodePathSegment(pathParams.locationId, "location_id")}`, options);
+  }
+  /** Delete an OCPI location mapping */
+  async deleteOcpilocation(pathParams, options) {
+    return this.request("DELETE", `/v1/ocpi/locations/${encodePathSegment(pathParams.locationId, "location_id")}`, options);
+  }
+  /** List OCPI 2.2.1 roaming partners and quota */
+  async listOcpipartners(options) {
+    return this.request("GET", "/v1/ocpi/partners", options);
+  }
+  /** Create an OCPI 2.2.1 partner and mint one-time TOKEN_A */
+  async createOcpipartner(options) {
+    return this.request("POST", "/v1/ocpi/partners", options);
+  }
+  /** Get OCPI partner status and push counters */
+  async getOcpipartner(pathParams, options) {
+    return this.request("GET", `/v1/ocpi/partners/${encodePathSegment(pathParams.partnerId, "partner_id")}`, options);
+  }
+  /** Update OCPI partner display name or realtime Authorize flag */
+  async updateOcpipartner(pathParams, options) {
+    return this.request("PATCH", `/v1/ocpi/partners/${encodePathSegment(pathParams.partnerId, "partner_id")}`, options);
+  }
+  /** Delete OCPI partner and revoke tokens */
+  async deleteOcpipartner(pathParams, options) {
+    return this.request("DELETE", `/v1/ocpi/partners/${encodePathSegment(pathParams.partnerId, "partner_id")}`, options);
+  }
+  /** Initiate outbound OCPI 2.2.1 credentials handshake using partner versions_url and token_a */
+  async connectOcpipartner(pathParams, options) {
+    return this.request("POST", `/v1/ocpi/partners/${encodePathSegment(pathParams.partnerId, "partner_id")}/connect`, options);
+  }
+  /** Rotate OCPI partner handshake TOKEN_A */
+  async rotateOcpipartnerToken(pathParams, options) {
+    return this.request("POST", `/v1/ocpi/partners/${encodePathSegment(pathParams.partnerId, "partner_id")}/rotate`, options);
+  }
+  /** Push all published locations and tariffs to an active OCPI partner */
+  async syncOcpipartner(pathParams, options) {
+    return this.request("POST", `/v1/ocpi/partners/${encodePathSegment(pathParams.partnerId, "partner_id")}/sync`, options);
+  }
+  /** List static OCPI 2.2.1 tariffs */
+  async listOcpitariffs(options) {
+    return this.request("GET", "/v1/ocpi/tariffs", options);
+  }
+  /** Validate and upsert an OCPI 2.2.1 tariff and push to active partners */
+  async upsertOcpitariff(options) {
+    return this.request("PUT", "/v1/ocpi/tariffs", options);
+  }
+  /** Get one OCPI tariff */
+  async getOcpitariff(pathParams, options) {
+    return this.request("GET", `/v1/ocpi/tariffs/${encodePathSegment(pathParams.tariffId, "tariff_id")}`, options);
+  }
+  /** Upsert an OCPI tariff by ID */
+  async putOcpitariffById(pathParams, options) {
+    return this.request("PUT", `/v1/ocpi/tariffs/${encodePathSegment(pathParams.tariffId, "tariff_id")}`, options);
+  }
+  /** Delete an OCPI tariff */
+  async deleteOcpitariff(pathParams, options) {
+    return this.request("DELETE", `/v1/ocpi/tariffs/${encodePathSegment(pathParams.tariffId, "tariff_id")}`, options);
   }
   /** Sign an ISO 15118 Plug & Charge CSR and optionally push CertificateSigned to a live charger (paid plans) */
   async signPnCcsr(options) {

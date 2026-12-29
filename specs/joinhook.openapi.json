@@ -416,6 +416,22 @@
         ],
         "type": "object"
       },
+      "CheckoutAcceptedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "message"
+        ],
+        "type": "object"
+      },
       "CorrelationStatus": {
         "additionalProperties": false,
         "properties": {
@@ -464,6 +480,7 @@
           "state": {
             "enum": [
               "open",
+              "exception_pending",
               "closed"
             ],
             "type": "string"
@@ -594,6 +611,104 @@
         ],
         "type": "object"
       },
+      "ExceptionListResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "barrier_id": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "exceptions": {
+            "items": {
+              "$ref": "#/components/schemas/ExceptionSummary"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "barrier_id",
+          "exceptions",
+          "count"
+        ],
+        "type": "object"
+      },
+      "ExceptionSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "barrier_id": {
+            "type": "string"
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "discrepancy_summary": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "integer"
+          },
+          "have_slots": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SlotMeta"
+            },
+            "type": "object"
+          },
+          "key_hash": {
+            "type": "string"
+          },
+          "missing_slots": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "resolved_action": {
+            "type": "string"
+          },
+          "resolved_at": {
+            "type": "integer"
+          },
+          "resolved_by": {
+            "type": "string"
+          },
+          "resolved_reason": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "open",
+              "exception_pending",
+              "closed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "correlation_id",
+          "barrier_id",
+          "key_hash",
+          "state",
+          "outcome",
+          "have_slots",
+          "created_at",
+          "expires_at"
+        ],
+        "type": "object"
+      },
       "HealthzResponse": {
         "additionalProperties": false,
         "properties": {
@@ -644,6 +759,7 @@
           "state": {
             "enum": [
               "open",
+              "exception_pending",
               "closed"
             ],
             "type": "string"
@@ -679,10 +795,16 @@
           "document_type": {
             "type": "string"
           },
+          "environment": {
+            "type": "string"
+          },
           "external_ref": {
             "type": "string"
           },
           "issued_at": {
+            "type": "string"
+          },
+          "issued_via": {
             "type": "string"
           },
           "key_id": {
@@ -766,6 +888,9 @@
           "algorithm": {
             "type": "string"
           },
+          "environment": {
+            "type": "string"
+          },
           "key_id": {
             "type": "string"
           },
@@ -832,6 +957,9 @@
       "ReceiptVerifyResult": {
         "additionalProperties": false,
         "properties": {
+          "environment": {
+            "type": "string"
+          },
           "errors": {
             "items": {
               "type": "string"
@@ -839,6 +967,9 @@
             "type": "array"
           },
           "issued_at": {
+            "type": "string"
+          },
+          "issued_via": {
             "type": "string"
           },
           "key_id": {
@@ -870,6 +1001,154 @@
           "valid",
           "signature_valid",
           "trusted_issuer"
+        ],
+        "type": "object"
+      },
+      "ResolveExceptionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "approve",
+              "override",
+              "reevaluate",
+              "dismiss"
+            ],
+            "type": "string"
+          },
+          "actor": {
+            "maxLength": 160,
+            "type": "string"
+          },
+          "override_fields": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "ResolveExceptionResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "delivery_id": {
+            "type": "string"
+          },
+          "discrepancy_summary": {
+            "type": "string"
+          },
+          "key_hash": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "receipt": {
+            "$ref": "#/components/schemas/Receipt"
+          },
+          "resolved": {
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "open",
+              "exception_pending",
+              "closed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "resolved",
+          "correlation_id",
+          "key_hash",
+          "action",
+          "state",
+          "outcome",
+          "receipt"
+        ],
+        "type": "object"
+      },
+      "ReviewLinkCreateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed_actions": {
+            "items": {
+              "enum": [
+                "approve",
+                "override",
+                "reevaluate",
+                "dismiss"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "label": {
+            "type": "string"
+          },
+          "ttl_hours": {
+            "maximum": 168,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ReviewLinkResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed_actions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "expires_at": {
+            "type": "integer"
+          },
+          "review_id": {
+            "type": "string"
+          },
+          "review_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "review_id",
+          "review_url",
+          "allowed_actions",
+          "expires_at"
+        ],
+        "type": "object"
+      },
+      "ReviewRevokedResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "review_id": {
+            "type": "string"
+          },
+          "revoked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "revoked",
+          "review_id"
         ],
         "type": "object"
       },
@@ -2202,6 +2481,16 @@
             },
             "description": "Deliveries re-queued"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON or batch too large"
+          },
           "401": {
             "content": {
               "application/json": {
@@ -2239,6 +2528,552 @@
           }
         ],
         "summary": "Replay failed outbox deliveries"
+      }
+    },
+    "/v1/barriers/{id}/exceptions": {
+      "get": {
+        "parameters": [
+          {
+            "description": "Barrier ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionListResponse"
+                }
+              }
+            },
+            "description": "Barrier exceptions",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Barrier not found",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List pending and resolved exception correlations"
+      }
+    },
+    "/v1/barriers/{id}/exceptions/review-links/{review_id}": {
+      "delete": {
+        "parameters": [
+          {
+            "description": "Barrier ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Review link ID",
+            "in": "path",
+            "name": "review_id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewRevokedResponse"
+                }
+              }
+            },
+            "description": "Review link revoked",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Review link not found",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Revoke an exception review link"
+      }
+    },
+    "/v1/barriers/{id}/exceptions/{key_hash}/resolve": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Barrier ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "HMAC correlation key hash",
+            "in": "path",
+            "name": "key_hash",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveExceptionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResolveExceptionResponse"
+                }
+              }
+            },
+            "description": "Exception resolution result and signed receipt",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Exception or barrier not found",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Correlation is not exception_pending",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Resolve a held discrepancy exception with a signed audit receipt"
+      }
+    },
+    "/v1/barriers/{id}/exceptions/{key_hash}/review-link": {
+      "post": {
+        "parameters": [
+          {
+            "description": "Barrier ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "HMAC correlation key hash",
+            "in": "path",
+            "name": "key_hash",
+            "required": true,
+            "schema": {
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewLinkCreateRequest"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewLinkResponse"
+                }
+              }
+            },
+            "description": "Created exception review link",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid JSON or allowed_actions",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Exception or barrier not found",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Correlation is not exception_pending",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Control rate limit exceeded",
+            "headers": {
+              "Cache-Control": {
+                "description": "Response caching policy",
+                "required": true,
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Mint a time-limited, action-scoped exception review link (/s/rev_<token>)"
       }
     },
     "/v1/barriers/{id}/stats": {
@@ -2532,6 +3367,16 @@
             },
             "description": "Stripe Checkout URL"
           },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutAcceptedResponse"
+                }
+              }
+            },
+            "description": "Neutral response for existing paid customer email"
+          },
           "400": {
             "content": {
               "application/json": {
@@ -2551,16 +3396,6 @@
               }
             },
             "description": "Paid checkouts closed"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "Existing paid customer must authenticate"
           },
           "429": {
             "content": {

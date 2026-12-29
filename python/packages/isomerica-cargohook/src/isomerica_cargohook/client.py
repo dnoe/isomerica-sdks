@@ -177,6 +177,9 @@ class CargoHookClient:
     def post_v1_demo_pricing(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """Public monthly CargoHook vs legacy VAN pricing calculator"""
         return self.request("POST", f"/v1/demo/pricing", query=query, body=body, headers=headers, raw=raw)
+    def post_v1_demo_shc_check(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Check IATA SHC codes or raw FWB/FFM for DGR segregation & lithium-battery warnings (unauthenticated demo)"""
+        return self.request("POST", f"/v1/demo/shc-check", query=query, body=body, headers=headers, raw=raw)
     def post_v1_demo_timeline_stitch(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """Stitch demo presets or mixed Cargo-IMP/Cargo-XML payloads into AWB timelines (unauthenticated demo)"""
         return self.request("POST", f"/v1/demo/timeline/stitch", query=query, body=body, headers=headers, raw=raw)
@@ -273,6 +276,9 @@ class CargoHookClient:
     def post_v1_sftp_pull_sources_id_rotate_key(self, id: str, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """Generate pending SSH key version for zero-downtime rotation"""
         return self.request("POST", f"/v1/sftp/pull-sources/{_encode_path_segment(id, 'id')}/rotate-key", query=query, body=body, headers=headers, raw=raw)
+    def post_v1_shc_check(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """Check IATA SHC codes or raw FWB/FFM for DGR segregation & lithium-battery warnings (authenticated, 1 unit)"""
+        return self.request("POST", f"/v1/shc/check", query=query, body=body, headers=headers, raw=raw)
     def get_v1_timelines(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """List persisted stateful AWB timelines for the authenticated tenant"""
         return self.request("GET", f"/v1/timelines", query=query, body=body, headers=headers, raw=raw)

@@ -189,6 +189,15 @@ class CxmlHookClient:
     def post_v1_demo_inspect(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """Public unauthenticated pre-flight workbench for cXML 1.2 and SAP OCI payloads (48 KiB max)"""
         return self.request("POST", f"/v1/demo/inspect", query=query, body=body, headers=headers, raw=raw)
+    def post_v1_demo_punchout_sim_deliver(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """PunchOut Simulator — deliver cart payload to built-in loopback receiver or SSRF-checked HTTPS webhook"""
+        return self.request("POST", f"/v1/demo/punchout-sim/deliver", query=query, body=body, headers=headers, raw=raw)
+    def post_v1_demo_punchout_sim_return(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """PunchOut Simulator — build PunchOutOrderMessage XML or SAP OCI NEW_ITEM HTML auto-post form from mock cart"""
+        return self.request("POST", f"/v1/demo/punchout-sim/return", query=query, body=body, headers=headers, raw=raw)
+    def post_v1_demo_punchout_sim_setup(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
+        """PunchOut Simulator — generate simulated PunchOutSetupRequest or SAP OCI launch params and sealed token"""
+        return self.request("POST", f"/v1/demo/punchout-sim/setup", query=query, body=body, headers=headers, raw=raw)
     def post_v1_generate(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """Generate reconciled cXML 1.2 from cxmlhook.document/v1 JSON"""
         return self.request("POST", f"/v1/generate", query=query, body=body, headers=headers, raw=raw)

@@ -171,9 +171,6 @@ class AS2HookClient:
     def get_v1_billing_checkout(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """Redirect to Stripe Checkout session for the selected plan"""
         return self.request("GET", f"/v1/billing/checkout", query=query, body=body, headers=headers, raw=raw)
-    def post_v1_billing_checkout(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
-        """Create Stripe Checkout redirect from JSON or query parameters"""
-        return self.request("POST", f"/v1/billing/checkout", query=query, body=body, headers=headers, raw=raw)
     def get_v1_billing_portal(self, query: Optional[Dict[str, Any]] = None, body: Any = None, headers: Optional[Dict[str, str]] = None, raw: bool = False) -> Any:
         """Redirect authenticated tenant to Stripe Billing Portal"""
         return self.request("GET", f"/v1/billing/portal", query=query, body=body, headers=headers, raw=raw)

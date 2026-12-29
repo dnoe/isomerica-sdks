@@ -311,7 +311,7 @@
             "type": "string"
           },
           "msg_type": {
-            "description": "EANCOM/SMDG/Automotive/Ack message type (ORDERS, ORDRSP, DESADV, INVOIC, RECADV, REMADV, PRICAT, INVRPT, SLSRPT, DELFOR, DELJIT, INSDES, PRODAT, APERAK, CODECO, COARRI, COPARN, BAPLIE, VERMAS, IFTMIN, IFTSTA)",
+            "description": "EANCOM/SMDG/Automotive/Ack message type (ORDERS, ORDCHG, ORDRSP, DESADV, INVOIC, RECADV, REMADV, PRICAT, INVRPT, SLSRPT, DELFOR, DELJIT, INSDES, PRODAT, CONTRL, APERAK, CODECO, COARRI, COPARN, BAPLIE, VERMAS, IFTMIN, IFTSTA)",
             "type": "string"
           },
           "release": {
@@ -406,6 +406,9 @@
               "null"
             ]
           },
+          "assertions": {
+            "type": "object"
+          },
           "created_at": {
             "format": "date-time",
             "type": "string"
@@ -425,6 +428,12 @@
           },
           "last_status_code": {
             "type": "integer"
+          },
+          "map_config": {
+            "type": "object"
+          },
+          "maphook_api_key_hint": {
+            "type": "string"
           },
           "messages_delivered": {
             "type": "integer"
@@ -880,6 +889,9 @@
           "algorithm": {
             "type": "string"
           },
+          "environment": {
+            "type": "string"
+          },
           "key_id": {
             "type": "string"
           },
@@ -967,6 +979,21 @@
             },
             "type": "array"
           },
+          "assertions": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "map_config": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "maphook_api_key": {
+            "type": "string"
+          },
           "name": {
             "type": "string"
           },
@@ -1006,8 +1033,23 @@
             },
             "type": "array"
           },
+          "assertions": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "enabled": {
             "type": "boolean"
+          },
+          "map_config": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "maphook_api_key": {
+            "type": "string"
           },
           "name": {
             "type": "string"
@@ -1076,6 +1118,12 @@
             },
             "type": "array"
           },
+          "assertions": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "error_webhook_url": {
             "type": "string"
           },
@@ -1083,6 +1131,15 @@
             "type": "boolean"
           },
           "label": {
+            "type": "string"
+          },
+          "map_config": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "maphook_api_key": {
             "type": "string"
           },
           "output_format": {
@@ -1196,6 +1253,12 @@
             },
             "type": "array"
           },
+          "assertions": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "disabled": {
             "type": "boolean"
           },
@@ -1206,6 +1269,15 @@
             "type": "boolean"
           },
           "label": {
+            "type": "string"
+          },
+          "map_config": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "maphook_api_key": {
             "type": "string"
           },
           "output_format": {
@@ -1270,6 +1342,9 @@
               "null"
             ]
           },
+          "assertions": {
+            "type": "object"
+          },
           "auth_epoch": {
             "type": "integer"
           },
@@ -1291,6 +1366,12 @@
             "type": "string"
           },
           "label": {
+            "type": "string"
+          },
+          "map_config": {
+            "type": "object"
+          },
+          "maphook_api_key_hint": {
             "type": "string"
           },
           "output_format": {
@@ -2323,6 +2404,73 @@
           }
         ],
         "summary": "Create Stripe Billing Portal session"
+      }
+    },
+    "/v1/demo/generate": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Generated UN/EDIFACT interchange and validation summary"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_PAYLOAD_TOO_LARGE or ERR_INVALID_JSON"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_HEALTHCARE_PROHIBITED or ERR_GENERATE_FAILED"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_RATE_LIMITED"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "ERR_BUSY"
+          }
+        },
+        "summary": "Unauthenticated bidirectional JSON -> UN/EDIFACT compiler (32 KB max, 20 req/min/IP, 0 units)"
       }
     },
     "/v1/demo/inspect": {

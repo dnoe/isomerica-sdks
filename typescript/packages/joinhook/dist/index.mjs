@@ -338,6 +338,22 @@ export class JoinHookClient {
   async postV1BarriersIdDlqReplay(pathParams, options) {
     return this.request("POST", `/v1/barriers/${encodePathSegment(pathParams.id, "id")}/dlq/replay`, options);
   }
+  /** List pending and resolved exception correlations */
+  async getV1BarriersIdExceptions(pathParams, options) {
+    return this.request("GET", `/v1/barriers/${encodePathSegment(pathParams.id, "id")}/exceptions`, options);
+  }
+  /** Revoke an exception review link */
+  async deleteV1BarriersIdExceptionsReviewLinksReviewId(pathParams, options) {
+    return this.request("DELETE", `/v1/barriers/${encodePathSegment(pathParams.id, "id")}/exceptions/review-links/${encodePathSegment(pathParams.reviewId, "review_id")}`, options);
+  }
+  /** Resolve a held discrepancy exception with a signed audit receipt */
+  async postV1BarriersIdExceptionsKeyHashResolve(pathParams, options) {
+    return this.request("POST", `/v1/barriers/${encodePathSegment(pathParams.id, "id")}/exceptions/${encodePathSegment(pathParams.keyHash, "key_hash")}/resolve`, options);
+  }
+  /** Mint a time-limited, action-scoped exception review link (/s/rev_<token>) */
+  async postV1BarriersIdExceptionsKeyHashReviewLink(pathParams, options) {
+    return this.request("POST", `/v1/barriers/${encodePathSegment(pathParams.id, "id")}/exceptions/${encodePathSegment(pathParams.keyHash, "key_hash")}/review-link`, options);
+  }
   /** Barrier open/matched/discrepancy/timeout counters */
   async getV1BarriersIdStats(pathParams, options) {
     return this.request("GET", `/v1/barriers/${encodePathSegment(pathParams.id, "id")}/stats`, options);

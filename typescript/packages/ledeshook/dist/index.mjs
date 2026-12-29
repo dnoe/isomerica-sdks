@@ -318,6 +318,10 @@ export class LedesHookClient {
   async postV1BillingPortal(options) {
     return this.request("POST", "/v1/billing/portal", options);
   }
+  /** Compile CSV or JSON invoices into validated LEDES 1998B / 98BI with UTBMS & exact int64 math checks */
+  async postV1Compile(options) {
+    return this.request("POST", "/v1/compile", options);
+  }
   /** Lossless cross-dialect LEDES conversion (with optional JSON currency/tax overlay) */
   async postV1Convert(options) {
     return this.request("POST", "/v1/convert", options);
@@ -325,6 +329,10 @@ export class LedesHookClient {
   /** Unauthenticated 48 KiB demo LEDES auto-repair (0 billed units) */
   async postV1DemoAutofix(options) {
     return this.request("POST", "/v1/demo/autofix", options);
+  }
+  /** Unauthenticated CSV/JSON -> LEDES 1998B / 98BI demo compiler (48 KiB / 500 lines max, 20 req/min) */
+  async postV1DemoCompile(options) {
+    return this.request("POST", "/v1/demo/compile", options);
   }
   /** Unauthenticated 48 KiB demo pre-flight inspector (0 billed units) */
   async postV1DemoInspect(options) {

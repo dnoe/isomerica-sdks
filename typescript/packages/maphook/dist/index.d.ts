@@ -106,4 +106,6 @@ export class MapHookClient {
   getV1Templates(options?: RequestOptions): Promise<any>;
   /** Retrieve a single curated ERP output mapping template */
   getV1TemplatesId(pathParams: { id: string }, options?: RequestOptions): Promise<any>;
+  /** Transform JSON synchronously using an inline MapSpec program or a saved route_id (bills 1 metered unit) */
+  postV1Transform(options?: RequestOptions): Promise<any>;
 }

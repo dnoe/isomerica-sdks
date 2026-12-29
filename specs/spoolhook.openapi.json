@@ -48,6 +48,53 @@
         ],
         "type": "object"
       },
+      "ArchiveSinkConfig": {
+        "properties": {
+          "access_key_id": {
+            "type": "string"
+          },
+          "account_key": {
+            "type": "string"
+          },
+          "account_name": {
+            "type": "string"
+          },
+          "bearer_token": {
+            "type": "string"
+          },
+          "bucket": {
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "on_delivery": {
+            "type": "boolean"
+          },
+          "on_dlq": {
+            "type": "boolean"
+          },
+          "prefix": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "secret_access_key": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "",
+              "s3",
+              "gcs",
+              "azure_blob"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "BillingCheckoutRequest": {
         "properties": {
           "bundle": {
@@ -125,6 +172,9 @@
       },
       "CreateQueueRequest": {
         "properties": {
+          "archive_sink": {
+            "$ref": "#/components/schemas/ArchiveSinkConfig"
+          },
           "dedupe_jsonpath": {
             "type": "string"
           },
@@ -132,7 +182,11 @@
             "minimum": 0,
             "type": "integer"
           },
+          "dlq_alert": {
+            "$ref": "#/components/schemas/DLQAlertConfig"
+          },
           "dlq_ttl_sec": {
+            "minimum": 60,
             "type": "integer"
           },
           "inbound_auth_type": {
@@ -212,6 +266,29 @@
         ],
         "type": "object"
       },
+      "DLQAlertConfig": {
+        "properties": {
+          "cooldown_sec": {
+            "maximum": 86400,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "format": {
+            "enum": [
+              "",
+              "webhook",
+              "slack",
+              "pagerduty",
+              "email"
+            ],
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "DLQListResponse": {
         "additionalProperties": false,
         "properties": {
@@ -219,10 +296,7 @@
             "items": {
               "$ref": "#/components/schemas/DeliverySummary"
             },
-            "type": [
-              "array",
-              "null"
-            ]
+            "type": "array"
           }
         },
         "required": [
@@ -482,10 +556,7 @@
             "items": {
               "$ref": "#/components/schemas/DeliveryAttempt"
             },
-            "type": [
-              "array",
-              "null"
-            ]
+            "type": "array"
           },
           "event": {
             "$ref": "#/components/schemas/DeliverySummary"
@@ -708,6 +779,14 @@
       },
       "PullRequest": {
         "properties": {
+          "body_encoding": {
+            "enum": [
+              "both",
+              "base64",
+              "json"
+            ],
+            "type": "string"
+          },
           "max_events": {
             "maximum": 32,
             "minimum": 1,
@@ -890,10 +969,7 @@
             "items": {
               "$ref": "#/components/schemas/Queue"
             },
-            "type": [
-              "array",
-              "null"
-            ]
+            "type": "array"
           }
         },
         "required": [
@@ -1131,12 +1207,18 @@
       },
       "UpdateQueueRequest": {
         "properties": {
+          "archive_sink": {
+            "$ref": "#/components/schemas/ArchiveSinkConfig"
+          },
           "dedupe_jsonpath": {
             "type": "string"
           },
           "dedupe_window_sec": {
             "minimum": 0,
             "type": "integer"
+          },
+          "dlq_alert": {
+            "$ref": "#/components/schemas/DLQAlertConfig"
           },
           "dlq_ttl_sec": {
             "minimum": 60,
@@ -2122,7 +2204,7 @@
                 }
               }
             },
-            "description": "Tenant monthly spend cap reached",
+            "description": "Tenant monthly spend cap reached or subscription is inactive",
             "headers": {
               "Cache-Control": {
                 "required": true,
@@ -3663,7 +3745,7 @@
                 }
               }
             },
-            "description": "Tenant monthly spend cap reached",
+            "description": "Tenant monthly spend cap reached or subscription is inactive",
             "headers": {
               "Cache-Control": {
                 "required": true,

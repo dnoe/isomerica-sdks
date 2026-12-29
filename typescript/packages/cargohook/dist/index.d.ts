@@ -30,6 +30,8 @@ export class CargoHookClient {
   postV1DemoInspect(options?: RequestOptions): Promise<any>;
   /** Public monthly CargoHook vs legacy VAN pricing calculator */
   postV1DemoPricing(options?: RequestOptions): Promise<any>;
+  /** Check IATA SHC codes or raw FWB/FFM for DGR segregation & lithium-battery warnings (unauthenticated demo) */
+  postV1DemoShcCheck(options?: RequestOptions): Promise<any>;
   /** Stitch demo presets or mixed Cargo-IMP/Cargo-XML payloads into AWB timelines (unauthenticated demo) */
   postV1DemoTimelineStitch(options?: RequestOptions): Promise<any>;
   /** Generate 69-char wrapped Cargo-IMP from Canonical JSON */
@@ -94,6 +96,8 @@ export class CargoHookClient {
   postV1SftpPullSourcesIdPromoteKey(pathParams: { id: string }, options?: RequestOptions): Promise<any>;
   /** Generate pending SSH key version for zero-downtime rotation */
   postV1SftpPullSourcesIdRotateKey(pathParams: { id: string }, options?: RequestOptions): Promise<any>;
+  /** Check IATA SHC codes or raw FWB/FFM for DGR segregation & lithium-battery warnings (authenticated, 1 unit) */
+  postV1ShcCheck(options?: RequestOptions): Promise<any>;
   /** List persisted stateful AWB timelines for the authenticated tenant */
   getV1Timelines(options?: RequestOptions): Promise<any>;
   /** Stitch mixed Cargo-IMP and Cargo-XML messages into deduplicated AWB milestone timelines */
