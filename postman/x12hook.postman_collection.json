@@ -1,0 +1,1424 @@
+{
+  "auth": {
+    "bearer": [
+      {
+        "key": "token",
+        "type": "string",
+        "value": "{{apiKey}}"
+      }
+    ],
+    "type": "bearer"
+  },
+  "info": {
+    "description": "Domain-Normalized JSON (Not Raw Segment ASTs) + Unrestricted SaaS/OEM Embedding Included. Stateless non-HIPAA X12 (850, 855, 856, 810, 940, 945, 204, 214, commercial 820, 846, 860, 865, 753, 754, inbound 997/999) <-> JSON, retailer profiles, and 997/999 Ack API.",
+    "name": "x12hook API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "0.1.0"
+  },
+  "item": [
+    {
+      "item": [
+        {
+          "name": "List published Ed25519 proof-of-receipt verification keys",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                ".well-known",
+                "receipt-keys.json"
+              ],
+              "raw": "{{baseUrl}}/.well-known/receipt-keys.json"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Liveness health check",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "healthz"
+              ],
+              "raw": "{{baseUrl}}/healthz"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Health & Meta"
+    },
+    {
+      "item": [
+        {
+          "name": "Request a free 100-set/mo sandbox API key",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "sandbox-key"
+              ],
+              "raw": "{{baseUrl}}/v1/auth/sandbox-key"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unauthenticated loopback inspector (32 KB max, 20 req/min/IP, 0 units)",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/octet-stream"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "inspect"
+              ],
+              "query": [
+                {
+                  "description": "Trading-partner strictness overlay (10 retailer profiles require a paid plan on /v1/parse, /v1/generate, and /v1/labels)",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/demo/inspect"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unauthenticated sandbox generator for 4x6 GS1-128 ZPL/PDF shipping labels (0 units billed)",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/octet-stream"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "labels"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "format",
+                  "value": ""
+                },
+                {
+                  "description": "Trading-partner strictness overlay (10 retailer profiles require a paid plan on /v1/parse, /v1/generate, and /v1/labels)",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/demo/labels"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Demo & Sandbox"
+    },
+    {
+      "item": [
+        {
+          "name": "Rotate the authenticated tenant's API key and revoke prior keys",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "rotate-key"
+              ],
+              "raw": "{{baseUrl}}/v1/auth/rotate-key"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Redirect to a Stripe Checkout Session (?plan=metered_pro|platform_oem&interval=monthly|annual) or return JSON",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "checkout"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "email",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "format",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "interval",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "plan",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/billing/checkout"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a Stripe Checkout Session for Metered Pro ($39/mo or $390/yr) or Platform / OEM ($199/mo or $1,990/yr)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\",\n  \"interval\": \"monthly\",\n  \"plan\": \"metered_pro\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "checkout"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/checkout"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a Stripe Billing Portal session (returns JSON or 303 redirect when ?redirect=true)",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "portal"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "redirect",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/billing/portal"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a Stripe Billing Portal session for the authenticated tenant",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "portal"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/portal"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send a Stripe Billing Portal recovery link to an active paid account email (anti-enumeration)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "portal-email"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/portal-email"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Receive signed Stripe billing and subscription webhook events",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stripe",
+                "webhook"
+              ],
+              "raw": "{{baseUrl}}/v1/stripe/webhook"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Return live period usage, hard spend cap, and estimated monthly invoice",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "usage"
+              ],
+              "raw": "{{baseUrl}}/v1/usage"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update hard_spend_cap_cents (min 3900 for metered_pro, 19900 for platform_oem, 0 for edi_suite, or null) and alert_webhook_url",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"alert_webhook_url\": \"string\",\n  \"hard_spend_cap_cents\": {}\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "usage",
+                "cap"
+              ],
+              "raw": "{{baseUrl}}/v1/usage/cap"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Auth & Billing"
+    },
+    {
+      "item": [
+        {
+          "name": "List push-only SFTP intake inboxes for the authenticated paid tenant",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a push-only SFTP intake inbox (x12_<slug>) on sftp.x12hook.dev",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"ack_mode\": \"\",\n  \"allowed_cidrs\": [\n    \"string\"\n  ],\n  \"assertions\": {},\n  \"error_webhook_url\": \"string\",\n  \"hold_temp_files\": false,\n  \"label\": \"string\",\n  \"map_config\": {},\n  \"maphook_api_key\": \"string\",\n  \"password_auth_disabled\": false,\n  \"public_keys\": [\n    \"string\"\n  ],\n  \"reject_empty_files\": false,\n  \"slug\": \"string\",\n  \"strict\": false,\n  \"sync_reject_invalid\": false,\n  \"username\": \"string\",\n  \"webhook_secret\": \"string\",\n  \"webhook_url\": \"https://example.com/webhook\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a single SFTP intake inbox",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update webhook URL, error_webhook_url, ack_mode (997/999), strict mode, allowed_cidrs, or disabled state",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"ack_mode\": \"\",\n  \"allowed_cidrs\": [\n    \"string\"\n  ],\n  \"assertions\": {},\n  \"disabled\": false,\n  \"error_webhook_url\": \"string\",\n  \"hold_temp_files\": false,\n  \"label\": \"string\",\n  \"map_config\": {},\n  \"maphook_api_key\": \"string\",\n  \"password_auth_disabled\": false,\n  \"reject_empty_files\": false,\n  \"strict\": false,\n  \"sync_reject_invalid\": false,\n  \"webhook_secret\": \"string\",\n  \"webhook_url\": \"https://example.com/webhook\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete an SFTP intake inbox and release its x12_<slug> username",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Attach an authorized SSH public key (Ed25519, ECDSA P-256/384/521, or RSA >= 2048)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"label\": \"string\",\n  \"public_key\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id",
+                "keys"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id/keys",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revoke and delete an SSH public key from an SFTP inbox",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id",
+                "keys",
+                ":key_id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id/keys/:key_id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                },
+                {
+                  "key": "key_id",
+                  "value": "example_key_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rotate the SFTP inbox password and invalidate prior password sessions",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id",
+                "rotate-password"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id/rotate-password",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List tenant Managed SFTP Pull sources and KMS/HSM quotas",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a Managed SFTP Pull source backed by Cloud KMS or FIPS 140-2 L3 HSM",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Probe and fetch SSH host-key fingerprints for Managed SFTP Pull pinning",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                "probe-hostkey"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/probe-hostkey"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect Managed SFTP Pull source and recent poll runs",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update mutable Managed SFTP Pull source settings",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Managed SFTP Pull source and schedule Cloud KMS key destruction",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Pause or resume polling for a Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "pause"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/pause",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Trigger an immediate on-demand poll for a Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "poll-now"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/poll-now",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Promote the pending rotated SSH key version to primary",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "promote-key"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/promote-key",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Generate a pending SSH key version for zero-downtime key rotation",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "rotate-key"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/rotate-key",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deliver an outbound file via Managed SFTP Push (static egress IPv4 136.108.205.89)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "push"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/push"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "SFTP"
+    },
+    {
+      "item": [
+        {
+          "name": "List self-serve trading partner certification links",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "certifications"
+              ],
+              "raw": "{{baseUrl}}/v1/certifications"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a time-limited self-serve trading partner certification link (/s/cert_<token>)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"label\": \"string\",\n  \"partner_name\": \"string\",\n  \"profile\": \"standard\",\n  \"required_sets\": [\n    \"string\"\n  ],\n  \"strict\": false,\n  \"ttl_hours\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "certifications"
+              ],
+              "raw": "{{baseUrl}}/v1/certifications"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revoke a trading partner certification link immediately",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "certifications",
+                ":cert_id"
+              ],
+              "raw": "{{baseUrl}}/v1/certifications/:cert_id",
+              "variable": [
+                {
+                  "key": "cert_id",
+                  "value": "example_cert_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Issue a signed isomerica.receipt/v1 Ed25519 proof-of-receipt certificate",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"document_type\": \"string\",\n  \"external_ref\": \"string\",\n  \"payload\": \"string\",\n  \"payload_bytes\": 0,\n  \"payload_sha256\": \"string\",\n  \"protocol\": \"string\",\n  \"status\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "receipts",
+                "issue"
+              ],
+              "raw": "{{baseUrl}}/v1/receipts/issue"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify an isomerica.receipt/v1 Ed25519 signature and optional payload digest",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"payload\": \"string\",\n  \"payload_sha256\": \"string\",\n  \"receipt\": {\n    \"ack_timestamp_unix\": 0,\n    \"algorithm\": \"string\",\n    \"document_type\": \"string\",\n    \"environment\": \"live\",\n    \"external_ref\": \"string\",\n    \"issued_at\": \"string\",\n    \"key_id\": \"string\",\n    \"payload_bytes\": 0,\n    \"payload_sha256\": \"string\",\n    \"protocol\": \"string\",\n    \"public_key_b64\": \"string\",\n    \"receipt_id\": \"string\",\n    \"schema\": \"string\",\n    \"service\": \"string\",\n    \"signature_b64\": \"string\",\n    \"status\": \"string\"\n  }\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "receipts",
+                "verify"
+              ],
+              "raw": "{{baseUrl}}/v1/receipts/verify"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Receipts & Shares"
+    },
+    {
+      "item": [
+        {
+          "name": "View a read-only share link or self-serve partner certification portal (cert_...)",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "s",
+                ":token"
+              ],
+              "raw": "{{baseUrl}}/s/:token",
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "example_token"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Validate a trading partner sample X12 payload against the certification invite profile",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "s",
+                ":token",
+                "validate"
+              ],
+              "raw": "{{baseUrl}}/s/:token/validate",
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "example_token"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Synthesize standalone 997 or 999 Functional Acknowledgment (0 billable units)",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/octet-stream"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ack"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "ack",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "business_in_ack",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "gs06",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "isa13",
+                  "value": ""
+                },
+                {
+                  "description": "Trading-partner strictness overlay (10 retailer profiles require a paid plan on /v1/parse, /v1/generate, and /v1/labels)",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "st02",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/ack"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Generate deterministic raw X12 from canonical JSON",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"document\": {},\n  \"envelope\": {\n    \"component_sep\": \"string\",\n    \"control_number\": \"string\",\n    \"date\": \"string\",\n    \"element_sep\": \"string\",\n    \"group_control\": \"string\",\n    \"line_ending\": \"string\",\n    \"receiver_id\": \"string\",\n    \"receiver_qualifier\": \"string\",\n    \"segment_term\": \"string\",\n    \"sender_id\": \"string\",\n    \"sender_qualifier\": \"string\",\n    \"set_control\": \"string\",\n    \"time\": \"string\",\n    \"usage_indicator\": \"string\",\n    \"version\": \"004010\"\n  },\n  \"profile\": \"standard\",\n  \"transaction_set\": \"850\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "generate"
+              ],
+              "query": [
+                {
+                  "description": "Trading-partner strictness overlay (10 retailer profiles require a paid plan on /v1/parse, /v1/generate, and /v1/labels)",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/generate"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Generate 4x6 GS1-128 / UCC-128 ZPL or pure-Go PDF shipping labels from an X12 856 ASN",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/octet-stream"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "labels"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "format",
+                  "value": ""
+                },
+                {
+                  "description": "Trading-partner strictness overlay (10 retailer profiles require a paid plan on /v1/parse, /v1/generate, and /v1/labels)",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/labels"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Parse raw X12 interchange into domain-normalized JSON + optional 997/999 Ack",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/octet-stream"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "parse"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "ack",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "business_in_ack",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "gs06",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "isa13",
+                  "value": ""
+                },
+                {
+                  "description": "Trading-partner strictness overlay (10 retailer profiles require a paid plan on /v1/parse, /v1/generate, and /v1/labels)",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "st02",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "strict",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/parse"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Core API"
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "type": "string",
+      "value": "https://api.x12hook.dev"
+    },
+    {
+      "key": "apiKey",
+      "type": "string",
+      "value": ""
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+name: Publish npm SDKs
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish-npm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+      - name: Verify SDK tests pass
+        run: node --test tests/test_ts_and_connectors.mjs
+      - name: Publish all @isomerica/* packages (skip existing versions)
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          for pkgdir in typescript/packages/*; do
+            [ -f "$pkgdir/package.json" ] || continue
+            name="$(node -p "require('./$pkgdir/package.json').name")"
+            ver="$(node -p "require('./$pkgdir/package.json').version")"
+            if npm view "${name}@${ver}" version >/dev/null 2>&1; then
+              echo "Skipping ${name}@${ver} (already published)"
+              continue
+            fi
+            echo "Publishing ${name}@${ver}..."
+            (cd "$pkgdir" && npm run build && npm publish --access public --provenance)
+          done

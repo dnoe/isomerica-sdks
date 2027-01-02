@@ -33,13 +33,14 @@ SERVICES = [
     ("joinhook", "JoinHook", "X-JoinHook-Signature", "Stateful multi-webhook join barriers & exception resolution"),
     ("epcishook", "EpcisHook", "X-EPCISHook-Signature", "GS1 EPCIS 2.0/1.2 XML & JSON-LD supply-chain event webhooks"),
     ("railhook", "RailHook", "X-RailHook-Signature", "Rail EDI 404/417/CLM, AEI tag decode & EVN validation webhooks"),
+    ("dpphook", "DPPHook", "X-DPPHook-Signature", "EU Battery Passport (Reg (EU) 2023/1542) & ESPR DPP validator, role splitter & QR API"),
 ]
 
 # Services whose production API is served on the apex domain (no api.<slug>.dev host).
 APEX_ONLY_SERVICES = {"record88"}
 
 # Services that participate in unified iso_suite_* pipeline auth and expose /v1/suite/status.
-SUITE_AUTH_SERVICES = {"sievehook", "maphook", "joinhook", "spoolhook"}
+SUITE_AUTH_SERVICES = {"sievehook", "maphook", "joinhook", "spoolhook", "dpphook"}
 
 # Non-/v1/ protocol and discovery paths that SDKs should expose.
 NON_V1_ALLOWED_EXACT = {"/healthz", "/.well-known/receipt-keys.json"}
@@ -87,6 +88,7 @@ PRIMARY_MAKE_ENDPOINTS: dict[str, tuple[str, str]] = {
     "joinhook": ("POST", "/v1/in/{{JOINHOOK_BARRIER_ID}}"),
     "epcishook": ("POST", "/v1/parse"),
     "railhook": ("POST", "/v1/parse"),
+    "dpphook": ("POST", "/v1/validate"),
 }
 
 # Preferred Zapier create action ordering per service (filtered to existing safe ops).
@@ -108,6 +110,7 @@ ZAPIER_CREATE_PREFS: dict[str, list[str]] = {
     "joinhook": ["/v1/barriers", "/v1/eval", "/v1/tolerance/evaluate"],
     "epcishook": ["/v1/parse", "/v1/convert", "/v1/decode", "/v1/routes", "/v1/receipts/verify"],
     "railhook": ["/v1/parse", "/v1/aei/decode", "/v1/evn/validate", "/v1/clm/demurrage", "/v1/redact"],
+    "dpphook": ["/v1/validate", "/v1/split", "/v1/qr", "/v1/decode", "/v1/redact"],
 }
 
 HTTP_METHODS = ("get", "post", "put", "patch", "delete")

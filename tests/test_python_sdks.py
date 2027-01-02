@@ -33,6 +33,7 @@ SERVICES = [
     ("joinhook", "JoinHookClient", "X-JoinHook-Signature"),
     ("epcishook", "EpcisHookClient", "X-EPCISHook-Signature"),
     ("railhook", "RailHookClient", "X-RailHook-Signature"),
+    ("dpphook", "DPPHookClient", "X-DPPHook-Signature"),
 ]
 
 BINARY_SAMPLE = bytes([0x25, 0x50, 0x44, 0x46, 0x2D, 0x31, 0x2E, 0x37, 0x00, 0xFF, 0xFE, 0x80, 0x81, 0xC3, 0x28, 0x29])

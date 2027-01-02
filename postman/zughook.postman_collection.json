@@ -1,0 +1,1593 @@
+{
+  "auth": {
+    "bearer": [
+      {
+        "key": "token",
+        "type": "string",
+        "value": "{{apiKey}}"
+      }
+    ],
+    "type": "bearer"
+  },
+  "info": {
+    "description": "Stateless Stripe-to-ZUGFeRD 2.5.2 / Factur-X 1.09 / XRechnung 3.0.2 EN16931 PDF/A-3b and XML rendering API.",
+    "name": "ZugHook API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "item": [
+    {
+      "item": [
+        {
+          "name": "List published Ed25519 proof-of-receipt verification keys",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                ".well-known",
+                "receipt-keys.json"
+              ],
+              "raw": "{{baseUrl}}/.well-known/receipt-keys.json"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Liveness and KoSIT sidecar health status",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "healthz"
+              ],
+              "raw": "{{baseUrl}}/healthz"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Health & Meta"
+    },
+    {
+      "item": [
+        {
+          "name": "Export DATEV EXTF v700 CSV and XML-Schnittstelle online v6.0 in sandbox mode",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"chart\": \"SKR03\",\n  \"client_no\": \"string\",\n  \"consultant_no\": \"string\",\n  \"debtor_account\": \"string\",\n  \"direction\": \"outbound\",\n  \"filename\": \"string\",\n  \"invoice\": {},\n  \"provider\": \"string\",\n  \"xml\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sandbox",
+                "datev"
+              ],
+              "raw": "{{baseUrl}}/v1/sandbox/datev"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect tax-inclusive rounding and EN16931 field mapping in sandbox mode",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"invoice\": {},\n  \"profile\": \"string\",\n  \"provider\": \"stripe\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sandbox",
+                "diff"
+              ],
+              "raw": "{{baseUrl}}/v1/sandbox/diff"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Render a watermarked Sandbox ZUGFeRD 2.5.2 PDF/A-3b or XRechnung 3.0.2 XML preview",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"invoice\": {},\n  \"profile\": \"string\",\n  \"provider\": \"stripe\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sandbox",
+                "render"
+              ],
+              "raw": "{{baseUrl}}/v1/sandbox/render"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Validate ZUGFeRD PDF/A-3 or XRechnung/Factur-X XML in sandbox mode (max 4 MiB, rate-limited by IP)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"filename\": \"string\",\n  \"pdf_b64\": \"string\",\n  \"webhook_secret\": \"string\",\n  \"webhook_url\": \"string\",\n  \"xml\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sandbox",
+                "validate"
+              ],
+              "raw": "{{baseUrl}}/v1/sandbox/validate"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Demo & Sandbox"
+    },
+    {
+      "item": [
+        {
+          "name": "Request a one-time portal login magic link via email",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "magic-link"
+              ],
+              "raw": "{{baseUrl}}/v1/auth/magic-link"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Render the CSRF-safe magic-link sign-in confirmation page",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "verify"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": false,
+                  "key": "token",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/auth/verify"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consume a magic-link token and issue an HttpOnly zh_session cookie",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "verify"
+              ],
+              "raw": "{{baseUrl}}/v1/auth/verify"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Redirect to Stripe Checkout for a paid plan",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "checkout"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "interval",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "plan",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/billing/checkout"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a Stripe Checkout URL (JSON) or redirect (form POST)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\",\n  \"interval\": \"monthly\",\n  \"plan\": \"starter\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "checkout"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/checkout"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Redirect to the Stripe Customer Billing Portal",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "portal"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/portal"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a Stripe Customer Billing Portal URL (JSON) or redirect (form POST)",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "portal"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/portal"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Receive ZugHook Stripe subscription and billing lifecycle webhooks",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "stripe-webhook"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/stripe-webhook"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ingest signed Stripe invoice or credit note webhook events for a tenant endpoint",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "hooks",
+                "stripe",
+                ":endpoint_id"
+              ],
+              "raw": "{{baseUrl}}/v1/hooks/stripe/:endpoint_id",
+              "variable": [
+                {
+                  "key": "endpoint_id",
+                  "value": "example_endpoint_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Auth & Billing"
+    },
+    {
+      "item": [
+        {
+          "name": "List paid-tier push-only SFTP intake inboxes (sftp.zughook.dev)",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a push-only SFTP intake inbox (zug_*)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_cidrs\": [\n    \"string\"\n  ],\n  \"error_webhook_url\": \"string\",\n  \"hold_temp_files\": false,\n  \"label\": \"string\",\n  \"password_auth_disabled\": false,\n  \"public_keys\": [\n    \"string\"\n  ],\n  \"reject_empty_files\": false,\n  \"slug\": \"string\",\n  \"strict\": false,\n  \"sync_reject_invalid\": false,\n  \"username\": \"string\",\n  \"validate_kosit\": false,\n  \"webhook_secret\": \"string\",\n  \"webhook_url\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a push-only SFTP intake inbox",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":inbox_id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:inbox_id",
+              "variable": [
+                {
+                  "key": "inbox_id",
+                  "value": "example_inbox_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update a push-only SFTP intake inbox",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_cidrs\": [\n    \"string\"\n  ],\n  \"disabled\": false,\n  \"error_webhook_url\": \"string\",\n  \"hold_temp_files\": false,\n  \"label\": \"string\",\n  \"password_auth_disabled\": false,\n  \"reject_empty_files\": false,\n  \"strict\": false,\n  \"sync_reject_invalid\": false,\n  \"validate_kosit\": false,\n  \"webhook_secret\": \"string\",\n  \"webhook_url\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":inbox_id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:inbox_id",
+              "variable": [
+                {
+                  "key": "inbox_id",
+                  "value": "example_inbox_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a push-only SFTP intake inbox",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":inbox_id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:inbox_id",
+              "variable": [
+                {
+                  "key": "inbox_id",
+                  "value": "example_inbox_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add an SSH public key to a push-only SFTP inbox",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"label\": \"string\",\n  \"public_key\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":inbox_id",
+                "keys"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:inbox_id/keys",
+              "variable": [
+                {
+                  "key": "inbox_id",
+                  "value": "example_inbox_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove an SSH public key from a push-only SFTP inbox",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":inbox_id",
+                "keys",
+                ":key_id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:inbox_id/keys/:key_id",
+              "variable": [
+                {
+                  "key": "inbox_id",
+                  "value": "example_inbox_id"
+                },
+                {
+                  "key": "key_id",
+                  "value": "example_key_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rotate the password credential for a push-only SFTP inbox",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":inbox_id",
+                "rotate-password"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:inbox_id/rotate-password",
+              "variable": [
+                {
+                  "key": "inbox_id",
+                  "value": "example_inbox_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Managed SFTP Pull sources and active plan quotas (static egress 136.108.205.89)",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a Managed SFTP Pull source and mint Cloud KMS/HSM client keypair",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"alert_email\": \"string\",\n  \"algorithm\": \"string\",\n  \"delete_after_pull\": false,\n  \"file_glob\": \"string\",\n  \"host\": \"string\",\n  \"inbox_id\": \"string\",\n  \"max_file_bytes\": 0,\n  \"min_file_age_sec\": 0,\n  \"pinned_host_keys\": [\n    \"string\"\n  ],\n  \"poll_interval_sec\": 0,\n  \"port\": 0,\n  \"protection_level\": \"SOFTWARE\",\n  \"remote_dir\": \"string\",\n  \"username\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Probe an external SFTP server for its SSH public host keys before creating a Managed SFTP Pull source",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"host\": \"string\",\n  \"port\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                "probe-hostkey"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/probe-hostkey"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":source_id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:source_id",
+              "variable": [
+                {
+                  "key": "source_id",
+                  "value": "example_source_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update or pause/resume a Managed SFTP Pull source",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"delete_after_pull\": false,\n  \"enabled\": false,\n  \"file_glob\": \"string\",\n  \"inbox_id\": \"string\",\n  \"max_file_bytes\": 0,\n  \"min_file_age_sec\": 0,\n  \"pinned_host_keys\": [\n    \"string\"\n  ],\n  \"poll_interval_sec\": 0,\n  \"remote_dir\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":source_id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:source_id",
+              "variable": [
+                {
+                  "key": "source_id",
+                  "value": "example_source_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a Managed SFTP Pull source and revoke its KMS/HSM key",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":source_id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:source_id",
+              "variable": [
+                {
+                  "key": "source_id",
+                  "value": "example_source_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Pause scheduled polling for a Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":source_id",
+                "pause"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:source_id/pause",
+              "variable": [
+                {
+                  "key": "source_id",
+                  "value": "example_source_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Trigger an immediate out-of-band poll run for a Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":source_id",
+                "poll-now"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:source_id/poll-now",
+              "variable": [
+                {
+                  "key": "source_id",
+                  "value": "example_source_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Promote the pending rotated SSH key to active for a Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":source_id",
+                "promote-key"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:source_id/promote-key",
+              "variable": [
+                {
+                  "key": "source_id",
+                  "value": "example_source_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Generate a zero-downtime next SSH keypair for a Managed SFTP Pull source",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"protection_level\": \"SOFTWARE\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":source_id",
+                "rotate-key"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:source_id/rotate-key",
+              "variable": [
+                {
+                  "key": "source_id",
+                  "value": "example_source_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deliver an outbound e-invoice file via Managed SFTP Push (static egress IPv4 136.108.205.89)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"atomic_rename\": false,\n  \"filename\": \"string\",\n  \"host\": \"string\",\n  \"password\": \"string\",\n  \"payload\": \"string\",\n  \"payload_base64\": \"string\",\n  \"pinned_host_keys\": [\n    \"string\"\n  ],\n  \"port\": 0,\n  \"private_key_pem\": \"string\",\n  \"remote_dir\": \"string\",\n  \"source_id\": \"string\",\n  \"username\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "push"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/push"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "SFTP"
+    },
+    {
+      "item": [
+        {
+          "name": "Issue a signed isomerica.receipt/v1 Ed25519 proof-of-receipt certificate",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"document_type\": \"string\",\n  \"environment\": \"string\",\n  \"external_ref\": \"string\",\n  \"payload\": \"string\",\n  \"payload_bytes\": 0,\n  \"payload_sha256\": \"string\",\n  \"protocol\": \"string\",\n  \"status\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "receipts",
+                "issue"
+              ],
+              "raw": "{{baseUrl}}/v1/receipts/issue"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify an isomerica.receipt/v1 Ed25519 signature and optional payload digest",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"payload\": \"string\",\n  \"payload_sha256\": \"string\",\n  \"receipt\": {\n    \"ack_timestamp_unix\": 0,\n    \"algorithm\": \"string\",\n    \"document_type\": \"string\",\n    \"environment\": \"string\",\n    \"external_ref\": \"string\",\n    \"issued_at\": \"string\",\n    \"key_id\": \"string\",\n    \"payload_bytes\": 0,\n    \"payload_sha256\": \"string\",\n    \"protocol\": \"string\",\n    \"public_key_b64\": \"string\",\n    \"receipt_id\": \"string\",\n    \"schema\": \"string\",\n    \"service\": \"string\",\n    \"signature_b64\": \"string\",\n    \"status\": \"string\"\n  }\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "receipts",
+                "verify"
+              ],
+              "raw": "{{baseUrl}}/v1/receipts/verify"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Receipts & Shares"
+    },
+    {
+      "item": [
+        {
+          "name": "Ingest signed non-Stripe billing webhooks (paddle, chargebee, shopify, xero, quickbooks) for a tenant endpoint",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "hooks",
+                ":provider",
+                ":endpoint_id"
+              ],
+              "raw": "{{baseUrl}}/v1/hooks/:provider/:endpoint_id",
+              "variable": [
+                {
+                  "key": "endpoint_id",
+                  "value": "example_endpoint_id"
+                },
+                {
+                  "key": "provider",
+                  "value": "example_provider"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Connectors"
+    },
+    {
+      "item": [
+        {
+          "name": "Export DATEV EXTF v700 CSV and XML-Schnittstelle online v6.0 for an authenticated tenant",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"chart\": \"SKR03\",\n  \"client_no\": \"string\",\n  \"consultant_no\": \"string\",\n  \"debtor_account\": \"string\",\n  \"direction\": \"outbound\",\n  \"filename\": \"string\",\n  \"invoice\": {},\n  \"provider\": \"string\",\n  \"xml\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "export",
+                "datev"
+              ],
+              "raw": "{{baseUrl}}/v1/export/datev"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Extract embedded XML (if PDF/A-3) and parse CII/UBL into canonical zughook.invoice/v1 int64 JSON with optional webhook forwarding",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"filename\": \"string\",\n  \"pdf_b64\": \"string\",\n  \"webhook_secret\": \"string\",\n  \"webhook_url\": \"string\",\n  \"xml\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "parse"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "filename",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "include_xml",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "validate",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "webhook_url",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/parse"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List supported e-invoice profiles (EN16931, XRechnung 3.0.2, ZUGFeRD 2.5.2, Factur-X 1.09)",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "profiles"
+              ],
+              "raw": "{{baseUrl}}/v1/profiles"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Render ZUGFeRD 2.5.2 PDF/A-3b or XRechnung 3.0.2 XML from a Stripe invoice payload",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"invoice\": {},\n  \"profile\": \"string\",\n  \"provider\": \"stripe\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "render"
+              ],
+              "raw": "{{baseUrl}}/v1/render"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List recent invoice and credit-note conversion records for the tenant",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "tenant",
+                "invoices"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "state",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/tenant/invoices"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Replay a rejected or delivery-failed Stripe invoice or credit note",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "tenant",
+                "invoices",
+                ":stripe_invoice_id",
+                "replay"
+              ],
+              "query": [
+                {
+                  "description": "When true, prefixes the invoice ID with void_ to replay a void/storno conversion.",
+                  "disabled": true,
+                  "key": "void",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/tenant/invoices/:stripe_invoice_id/replay",
+              "variable": [
+                {
+                  "key": "stripe_invoice_id",
+                  "value": "example_stripe_invoice_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Generate a new tenant API key",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "tenant",
+                "keys"
+              ],
+              "raw": "{{baseUrl}}/v1/tenant/keys"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revoke an API key by its SHA-256 key hash",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "tenant",
+                "keys",
+                ":key_hash"
+              ],
+              "raw": "{{baseUrl}}/v1/tenant/keys/:key_hash",
+              "variable": [
+                {
+                  "key": "key_hash",
+                  "value": "example_key_hash"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Fetch authenticated tenant profile, billing usage, API keys, and webhook endpoints",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "tenant",
+                "me"
+              ],
+              "raw": "{{baseUrl}}/v1/tenant/me"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update seller profile, delivery configuration, default compliance profile, and Stripe key",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"archive_bucket\": {},\n  \"archive_credentials\": {},\n  \"archive_endpoint\": {},\n  \"archive_prefix\": {},\n  \"archive_provider\": {},\n  \"archive_region\": {},\n  \"datev_chart\": \"string\",\n  \"default_profile\": \"string\",\n  \"delivery_mode\": \"string\",\n  \"delivery_target\": {},\n  \"email_dispatch_bcc\": {},\n  \"email_dispatch_enabled\": false,\n  \"hard_invoice_cap\": {},\n  \"include_datev_export\": false,\n  \"issue_on\": \"auto\",\n  \"peppol_ap_token\": {},\n  \"peppol_ap_url\": {},\n  \"peppol_sender_id\": {},\n  \"reject_http_status\": 200,\n  \"rotate_outbound_webhook_secret\": false,\n  \"seller_profile\": {\n    \"address_line2\": \"string\",\n    \"city\": \"string\",\n    \"country\": \"string\",\n    \"creditor_id\": \"string\",\n    \"exemption_text\": \"string\",\n    \"kleinunternehmer\": false,\n    \"legal_name\": \"string\",\n    \"postal_code\": \"string\",\n    \"registration_id\": \"string\",\n    \"seller_bic\": \"string\",\n    \"seller_contact_name\": \"string\",\n    \"seller_email\": \"string\",\n    \"seller_iban\": \"string\",\n    \"seller_phone\": \"string\",\n    \"seller_tax_number\": \"string\",\n    \"seller_vat_id\": \"string\",\n    \"street\": \"string\",\n    \"timezone\": \"string\",\n    \"trading_name\": \"string\"\n  },\n  \"stripe_restricted_key\": {},\n  \"void_type_code\": \"381\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "tenant",
+                "profile"
+              ],
+              "raw": "{{baseUrl}}/v1/tenant/profile"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register a Stripe webhook ingestion endpoint for the tenant",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"provider\": \"string\",\n  \"stripe_whsec\": \"string\",\n  \"webhook_secret\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "tenant",
+                "webhook-endpoints"
+              ],
+              "raw": "{{baseUrl}}/v1/tenant/webhook-endpoints"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a registered Stripe webhook ingestion endpoint",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "tenant",
+                "webhook-endpoints",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/tenant/webhook-endpoints/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Validate inbound ZUGFeRD PDF/A-3 or XRechnung UBL/CII XML via KoSIT 1.6.3 and Mustang PDF/A-3",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"filename\": \"string\",\n  \"pdf_b64\": \"string\",\n  \"webhook_secret\": \"string\",\n  \"webhook_url\": \"string\",\n  \"xml\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "validate"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "filename",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "include_xml",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/validate"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify an EN16931 / XRechnung / Factur-X XML document",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "raw": "<root/>"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/xml"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "verify"
+              ],
+              "raw": "{{baseUrl}}/v1/verify"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Core API"
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "type": "string",
+      "value": "https://api.zughook.dev"
+    },
+    {
+      "key": "apiKey",
+      "type": "string",
+      "value": ""
+    }
+  ]
+}

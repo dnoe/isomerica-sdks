@@ -1,0 +1,1231 @@
+{
+  "auth": {
+    "bearer": [
+      {
+        "key": "token",
+        "type": "string",
+        "value": "{{apiKey}}"
+      }
+    ],
+    "type": "bearer"
+  },
+  "info": {
+    "description": "Zero-retention, zero-float transatlantic freight rail parsing, demurrage clock math, AAR S-918 AEI RFID decoding, UIC 12-digit EVN validation, Rail X12 (404/417/410/418/322 + 997/999 acks), and EU Telematics TSI (Reg (EU) 2026/253) / eFTI 2027 readiness API. Byte-0 XXE & non-PHI firewalls enforced.",
+    "name": "RailHook API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "0.1.0"
+  },
+  "item": [
+    {
+      "item": [
+        {
+          "name": "Public AAR S-918 AEI RFID tag decoder demo",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "aei"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": false,
+                  "key": "hex",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/demo/aei"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Public AAR S-918 AEI RFID tag decoder demo (POST, max 256 KiB)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "aei"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/aei"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Public CLM demurrage clock debugger demo (max 256 KiB)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"daily_rate_cents\": 0,\n  \"exclude_bad_order\": false,\n  \"free_time_minutes\": 0,\n  \"lookup\": {},\n  \"now_utc\": \"string\",\n  \"payload\": \"string\",\n  \"stale_cp_threshold_mn\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "demurrage"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/demurrage"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Public UIC 12-digit EVN Luhn validator demo",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "evn"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": false,
+                  "key": "evn",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/demo/evn"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Public UIC 12-digit EVN Luhn validator demo (POST, max 256 KiB)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "evn"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/evn"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Public rate-limited rail inspection demo (max 256 KiB)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"daily_rate_cents\": 0,\n  \"exclude_bad_order\": false,\n  \"free_time_minutes\": 0,\n  \"lookup\": {},\n  \"now_utc\": \"string\",\n  \"payload\": \"string\",\n  \"stale_cp_threshold_mn\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "inspect"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/inspect"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Demo & Sandbox"
+    },
+    {
+      "item": [
+        {
+          "name": "Redirect to Stripe Checkout session (gated by lab.isomerica.net)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "checkout"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "email",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "interval",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "plan",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/billing/checkout"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Stripe Checkout session (gated by lab.isomerica.net)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\",\n  \"interval\": \"monthly\",\n  \"plan\": \"starter\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "checkout"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/checkout"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Redirect to Stripe Customer Portal session",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "portal"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/portal"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Stripe Customer Portal session",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "portal"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/portal"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Current billing period usage and exact millicent estimate",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "usage"
+              ],
+              "raw": "{{baseUrl}}/v1/usage"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Set hard monthly spend cap in cents and optional alert webhook URL",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"alert_webhook_secret\": \"string\",\n  \"alert_webhook_url\": \"https://example.com/webhook\",\n  \"hard_spend_cap_cents\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "usage",
+                "cap"
+              ],
+              "raw": "{{baseUrl}}/v1/usage/cap"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Auth & Billing"
+    },
+    {
+      "item": [
+        {
+          "name": "List inbound HTTP/SMTP webhook routes",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes"
+              ],
+              "raw": "{{baseUrl}}/v1/routes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create inbound HTTP/SMTP route (rh_* token)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"name\": \"string\",\n  \"profile\": \"string\",\n  \"webhook_secret\": \"string\",\n  \"webhook_url\": \"https://example.com/webhook\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes"
+              ],
+              "raw": "{{baseUrl}}/v1/routes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete an inbound webhook route",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Routes & Partners"
+    },
+    {
+      "item": [
+        {
+          "name": "List Managed SFTP Pull sources",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a Managed SFTP Pull source synced with sftppoller",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"algorithm\": \"string\",\n  \"delete_after_pull\": false,\n  \"file_glob\": \"string\",\n  \"host\": \"string\",\n  \"inbox_id\": \"string\",\n  \"label\": \"string\",\n  \"max_file_bytes\": 0,\n  \"min_file_age_sec\": 0,\n  \"pinned_host_keys\": [\n    \"string\"\n  ],\n  \"poll_interval_sec\": 0,\n  \"port\": 22,\n  \"profile\": \"string\",\n  \"protection_level\": \"SOFTWARE\",\n  \"remote_dir\": \"string\",\n  \"route_id\": \"string\",\n  \"username\": \"string\",\n  \"webhook_secret\": \"string\",\n  \"webhook_url\": \"https://example.com/webhook\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Probe and return SHA-256 SSH host key fingerprints for a partner SFTP server",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"host\": \"string\",\n  \"port\": 22\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                "probe-hostkey"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/probe-hostkey"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Managed SFTP Pull source details and recent runs",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update mutable Managed SFTP Pull source fields",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"enabled\": false,\n  \"file_glob\": \"string\",\n  \"poll_interval_sec\": 0,\n  \"remote_dir\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a Managed SFTP Pull source from both railhook and sftppoller",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Pause a Managed SFTP Pull source",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"paused_reason\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "pause"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/pause",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Trigger an immediate synchronous poll on a pull source",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "poll-now"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/poll-now",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Promote the pending rotated SSH key to active",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "promote-key"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/promote-key",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Generate a pending SSH key version for zero-downtime rotation",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"protection_level\": \"SOFTWARE\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "rotate-key"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/rotate-key",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "SFTP"
+    },
+    {
+      "item": [
+        {
+          "name": "Issue Ed25519 isomerica.receipt/v1 certificate",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"document_type\": \"string\",\n  \"payload\": \"string\",\n  \"payload_bytes\": 0,\n  \"payload_sha256\": \"string\",\n  \"protocol\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "receipts",
+                "issue"
+              ],
+              "raw": "{{baseUrl}}/v1/receipts/issue"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Ed25519 isomerica.receipt/v1 certificate",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"payload\": \"string\",\n  \"payload_sha256\": \"string\",\n  \"receipt\": {}\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "receipts",
+                "verify"
+              ],
+              "raw": "{{baseUrl}}/v1/receipts/verify"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Receipts & Shares"
+    },
+    {
+      "item": [
+        {
+          "name": "Decode 128-bit (32 hex) AAR S-918 passive RFID tag via query parameter",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "aei",
+                "decode"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": false,
+                  "key": "hex",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/aei/decode"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Decode 128-bit (32 hex) AAR S-918 passive RFID tag via body",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"hex\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "aei",
+                "decode"
+              ],
+              "raw": "{{baseUrl}}/v1/aei/decode"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Parse CLM batch and compute constructive vs actual placement demurrage clocks",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"daily_rate_cents\": 0,\n  \"exclude_bad_order\": false,\n  \"free_time_minutes\": 0,\n  \"lookup\": {},\n  \"now_utc\": \"string\",\n  \"payload\": \"string\",\n  \"stale_cp_threshold_mn\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "clm",
+                "demurrage"
+              ],
+              "raw": "{{baseUrl}}/v1/clm/demurrage"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Validate and decode 12-digit UIC European Vehicle Number (Luhn) via query parameter",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "evn",
+                "validate"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": false,
+                  "key": "evn",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/evn/validate"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Validate and decode 12-digit UIC European Vehicle Number (Luhn) via body",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"evn\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "evn",
+                "validate"
+              ],
+              "raw": "{{baseUrl}}/v1/evn/validate"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Auto-detect and parse CLM, AEI tag/consist, EVN, Rail X12, or EU TEL TSI XML",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"daily_rate_cents\": 0,\n  \"exclude_bad_order\": false,\n  \"free_time_minutes\": 0,\n  \"lookup\": {},\n  \"now_utc\": \"string\",\n  \"payload\": \"string\",\n  \"stale_cp_threshold_mn\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "parse"
+              ],
+              "raw": "{{baseUrl}}/v1/parse"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Authenticated byte-preserving shipper/consignee/city/rate PII redaction (1 unit)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"payload\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "redact"
+              ],
+              "raw": "{{baseUrl}}/v1/redact"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Request a free Sandbox API key via email (gated by lab.isomerica.net)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "signup"
+              ],
+              "raw": "{{baseUrl}}/v1/signup"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Audit EU TEL TSI Reg (EU) 2026/253 and eFTI 2027 readiness",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"payload\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "teltsi",
+                "audit"
+              ],
+              "raw": "{{baseUrl}}/v1/teltsi/audit"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Strict validation returning 422 on structural errors",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"daily_rate_cents\": 0,\n  \"exclude_bad_order\": false,\n  \"free_time_minutes\": 0,\n  \"lookup\": {},\n  \"now_utc\": \"string\",\n  \"payload\": \"string\",\n  \"stale_cp_threshold_mn\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "validate"
+              ],
+              "raw": "{{baseUrl}}/v1/validate"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Synthesize X12 997 or 999 acknowledgment from Rail X12 payload",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"payload\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "x12",
+                "ack"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "type",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/x12/ack"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Core API"
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "type": "string",
+      "value": "https://api.railhook.dev"
+    },
+    {
+      "key": "apiKey",
+      "type": "string",
+      "value": ""
+    }
+  ]
+}

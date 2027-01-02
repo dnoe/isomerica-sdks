@@ -1,0 +1,1602 @@
+{
+  "auth": {
+    "bearer": [
+      {
+        "key": "token",
+        "type": "string",
+        "value": "{{apiKey}}"
+      }
+    ],
+    "type": "bearer"
+  },
+  "info": {
+    "description": "Deterministic, zero-float (int64 minor units), zero-persistence financial statement parsing (BAI2, SWIFT MT940, ISO 20022 camt.052/053/054 & pain.002, NACHA ACH, with JSON/CSV/NDJSON/QBO output) and outbound payment/fraud-prevention file compilation (ISO 20022 pain.001.001.03/.09, Bank Check & Payee Positive Pay, and 94-byte NACHA ACH) with mandatory in-RAM self-audit verification.",
+    "name": "Record88 API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "0.2.0"
+  },
+  "item": [
+    {
+      "item": [
+        {
+          "name": "List published Ed25519 proof-of-receipt verification keys",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                ".well-known",
+                "receipt-keys.json"
+              ],
+              "raw": "{{baseUrl}}/.well-known/receipt-keys.json"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Liveness probe",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "healthz"
+              ],
+              "raw": "{{baseUrl}}/healthz"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Health & Meta"
+    },
+    {
+      "item": [
+        {
+          "name": "Issue a free 256 KiB Sandbox test API key (r88_test_...)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\"\n}"
+            },
+            "description": "IP-rate-limited via GCRA with zero PII stored. Issues an active r88_test_<32_hex> key with TierSandbox limits (256 KiB max payload, 100 files/month, 15 req/min).",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "keys",
+                "sandbox"
+              ],
+              "raw": "{{baseUrl}}/v1/keys/sandbox"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unauthenticated 64 KiB sandbox payment & Positive Pay compiler (max 25 items)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"accounts\": [\n    {}\n  ],\n  \"batches\": [\n    {}\n  ],\n  \"custom_template\": {},\n  \"header\": {},\n  \"options\": {},\n  \"target\": {\n    \"format\": \"pain.001\",\n    \"profile\": \"string\",\n    \"version\": \"pain.001.001.09\"\n  }\n}"
+            },
+            "description": "Rate-limited (10 rpm, burst 5) unauthenticated endpoint capped at 64 KiB and 25 items for live browser workbench evaluation.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sandbox",
+                "compile"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "envelope",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/sandbox/compile"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unauthenticated 64 KiB sandbox statement parser",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "raw": "<root/>"
+            },
+            "description": "Rate-limited (10 rpm, burst 5) unauthenticated endpoint capped at 64 KiB for live workbench evaluation. For 256 KiB CLI/camt.053 testing (100 files/mo), obtain a free r88_test_ key via POST /v1/keys/sandbox.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/xml"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sandbox",
+                "parse"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "batch_mode",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "entry_status",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "format",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "output",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/sandbox/parse"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unauthenticated 64 KiB sandbox return reconciliation",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"inbound_format\": \"string\",\n  \"inbound_payload\": \"string\",\n  \"outbound_format\": \"string\",\n  \"outbound_payload\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sandbox",
+                "reconcile",
+                "returns"
+              ],
+              "raw": "{{baseUrl}}/v1/sandbox/reconcile/returns"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Demo & Sandbox"
+    },
+    {
+      "item": [
+        {
+          "name": "Redirect to Stripe Checkout for a tier and billing interval (or list plans when tier omitted)",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "checkout"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "interval",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "tier",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/billing/checkout"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a Stripe Checkout Session URL for Starter, Treasury, or Platform (monthly or annual)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\",\n  \"interval\": \"monthly\",\n  \"tier\": \"starter\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "checkout"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/checkout"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a Stripe Billing Portal session for an active subscription key",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"api_key\": \"string\",\n  \"return_url\": \"https://example.com/webhook\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "portal"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/portal"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect active API key tier, unified monthly quota usage, and parse/compile counters",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "usage"
+              ],
+              "raw": "{{baseUrl}}/v1/usage"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Configure hard monthly spend cap (cents) for the active API key",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"hard_spend_cap_cents\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "usage",
+                "cap"
+              ],
+              "raw": "{{baseUrl}}/v1/usage/cap"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Auth & Billing"
+    },
+    {
+      "item": [
+        {
+          "name": "List tenant push-only SFTP inboxes (r88_<slug>)",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a push-only SFTP inbox on sftp.record88.dev:22 with optional HMAC webhook delivery",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_cidrs\": [\n    \"string\"\n  ],\n  \"enable_password\": false,\n  \"hold_temp_files\": false,\n  \"public_key\": \"string\",\n  \"public_keys\": [\n    {\n      \"label\": \"string\",\n      \"public_key\": \"string\"\n    }\n  ],\n  \"reject_empty_files\": false,\n  \"strict_reconcile\": false,\n  \"sync_reject_invalid\": false,\n  \"username\": \"string\",\n  \"webhook_secret\": \"string\",\n  \"webhook_url\": \"https://example.com/webhook\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get details for a single SFTP inbox",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":inbox_id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:inbox_id",
+              "variable": [
+                {
+                  "key": "inbox_id",
+                  "value": "example_inbox_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update SFTP inbox CIDR allowlist, webhook URL/secret, or validation flags",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_cidrs\": [\n    \"string\"\n  ],\n  \"enabled\": false,\n  \"hold_temp_files\": false,\n  \"reject_empty_files\": false,\n  \"rotate_webhook_secret\": false,\n  \"strict_reconcile\": false,\n  \"sync_reject_invalid\": false,\n  \"webhook_secret\": \"string\",\n  \"webhook_url\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":inbox_id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:inbox_id",
+              "variable": [
+                {
+                  "key": "inbox_id",
+                  "value": "example_inbox_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete an SFTP inbox immediately revoking active sessions",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":inbox_id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:inbox_id",
+              "variable": [
+                {
+                  "key": "inbox_id",
+                  "value": "example_inbox_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Attach an SSH public key (max 5 per inbox)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"label\": \"string\",\n  \"public_key\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":inbox_id",
+                "keys"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:inbox_id/keys",
+              "variable": [
+                {
+                  "key": "inbox_id",
+                  "value": "example_inbox_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revoke an SSH public key immediately",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":inbox_id",
+                "keys",
+                ":key_id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:inbox_id/keys/:key_id",
+              "variable": [
+                {
+                  "key": "inbox_id",
+                  "value": "example_inbox_id"
+                },
+                {
+                  "key": "key_id",
+                  "value": "example_key_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rotate or disable the high-entropy sftpsec_ fallback password",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"disable\": false\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":inbox_id",
+                "rotate-password"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:inbox_id/rotate-password",
+              "variable": [
+                {
+                  "key": "inbox_id",
+                  "value": "example_inbox_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List tenant Managed SFTP Pull sources and active KMS/HSM quotas",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a Managed SFTP Pull source backed by a non-extractable Cloud KMS or HSM key",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"alert_email\": \"dev@example.com\",\n  \"algorithm\": \"string\",\n  \"delete_after_pull\": false,\n  \"file_glob\": \"string\",\n  \"host\": \"string\",\n  \"inbox_id\": \"string\",\n  \"max_file_bytes\": 0,\n  \"min_file_age_sec\": 0,\n  \"pinned_host_keys\": [\n    \"string\"\n  ],\n  \"poll_interval_sec\": 0,\n  \"port\": 22,\n  \"protection_level\": \"SOFTWARE\",\n  \"remote_dir\": \"string\",\n  \"username\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Probe and fetch SSH host-key SHA-256 fingerprints before creating a pull source",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"host\": \"string\",\n  \"port\": 22\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                "probe-hostkey"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/probe-hostkey"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect Managed SFTP Pull source status and recent poll runs",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":source_id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:source_id",
+              "variable": [
+                {
+                  "key": "source_id",
+                  "value": "example_source_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update mutable pull source settings or re-enable after billing/key updates",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"delete_after_pull\": false,\n  \"enabled\": false,\n  \"file_glob\": \"string\",\n  \"inbox_id\": \"string\",\n  \"max_file_bytes\": 0,\n  \"min_file_age_sec\": 0,\n  \"pinned_host_keys\": [\n    \"string\"\n  ],\n  \"poll_interval_sec\": 0,\n  \"remote_dir\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":source_id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:source_id",
+              "variable": [
+                {
+                  "key": "source_id",
+                  "value": "example_source_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete pull source and schedule Cloud KMS key destruction",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":source_id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:source_id",
+              "variable": [
+                {
+                  "key": "source_id",
+                  "value": "example_source_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Pause scheduled polling on a Managed SFTP Pull source",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":source_id",
+                "pause"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:source_id/pause",
+              "variable": [
+                {
+                  "key": "source_id",
+                  "value": "example_source_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Trigger an immediate bounded poll tick (rate-limited 1/min per source)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":source_id",
+                "poll-now"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:source_id/poll-now",
+              "variable": [
+                {
+                  "key": "source_id",
+                  "value": "example_source_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Test pending KMS key via live SSH auth and promote it on success",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":source_id",
+                "promote-key"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:source_id/promote-key",
+              "variable": [
+                {
+                  "key": "source_id",
+                  "value": "example_source_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a pending dual-key KMS version for zero-downtime key rotation or SOFTWARE/HSM migration",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"protection_level\": \"SOFTWARE\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":source_id",
+                "rotate-key"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:source_id/rotate-key",
+              "variable": [
+                {
+                  "key": "source_id",
+                  "value": "example_source_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deliver an outbound file via Managed SFTP Push (static egress IPv4 136.108.205.89)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"atomic_rename\": false,\n  \"filename\": \"string\",\n  \"host\": \"string\",\n  \"password\": \"string\",\n  \"payload\": \"string\",\n  \"payload_base64\": \"string\",\n  \"pinned_host_keys\": [\n    \"string\"\n  ],\n  \"port\": 0,\n  \"private_key_pem\": \"string\",\n  \"remote_dir\": \"string\",\n  \"source_id\": \"string\",\n  \"username\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "push"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/push"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "SFTP"
+    },
+    {
+      "item": [
+        {
+          "name": "Issue a signed isomerica.receipt/v1 Ed25519 proof-of-receipt certificate",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"document_type\": \"string\",\n  \"external_ref\": \"string\",\n  \"payload\": \"string\",\n  \"payload_bytes\": 0,\n  \"payload_sha256\": \"string\",\n  \"protocol\": \"string\",\n  \"status\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "receipts",
+                "issue"
+              ],
+              "raw": "{{baseUrl}}/v1/receipts/issue"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify an isomerica.receipt/v1 Ed25519 signature and optional payload digest",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"payload\": \"string\",\n  \"payload_sha256\": \"string\",\n  \"receipt\": {\n    \"ack_timestamp_unix\": 0,\n    \"algorithm\": \"string\",\n    \"document_type\": \"string\",\n    \"environment\": \"string\",\n    \"external_ref\": \"string\",\n    \"issued_at\": \"string\",\n    \"key_id\": \"string\",\n    \"payload_bytes\": 0,\n    \"payload_sha256\": \"string\",\n    \"protocol\": \"string\",\n    \"public_key_b64\": \"string\",\n    \"receipt_id\": \"string\",\n    \"schema\": \"string\",\n    \"service\": \"string\",\n    \"signature_b64\": \"string\",\n    \"status\": \"string\"\n  }\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "receipts",
+                "verify"
+              ],
+              "raw": "{{baseUrl}}/v1/receipts/verify"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Receipts & Shares"
+    },
+    {
+      "item": [
+        {
+          "name": "List or search standard NACHA ACH return reason codes (R01-R85)",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ach-return-codes"
+              ],
+              "query": [
+                {
+                  "description": "Case-insensitive search term across code, title, description, and action",
+                  "disabled": true,
+                  "key": "q",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/ach-return-codes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Look up a NACHA ACH return reason code (e.g., R01)",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ach-return-codes",
+                ":code"
+              ],
+              "raw": "{{baseUrl}}/v1/ach-return-codes/:code",
+              "variable": [
+                {
+                  "key": "code",
+                  "value": "example_code"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List all standard 3-digit BAI2 type codes",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "baicodes"
+              ],
+              "raw": "{{baseUrl}}/v1/baicodes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Look up a 3-digit BAI2 type code",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "baicodes",
+                ":code"
+              ],
+              "raw": "{{baseUrl}}/v1/baicodes/:code",
+              "variable": [
+                {
+                  "key": "code",
+                  "value": "example_code"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Compile and self-audit an outbound ISO 20022 pain.001, Bank Positive Pay, or NACHA ACH wire file",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"accounts\": [\n    {}\n  ],\n  \"batches\": [\n    {}\n  ],\n  \"custom_template\": {},\n  \"header\": {},\n  \"options\": {},\n  \"target\": {\n    \"format\": \"pain.001\",\n    \"profile\": \"string\",\n    \"version\": \"pain.001.001.09\"\n  }\n}"
+            },
+            "description": "Compiles canonical zero-float JSON instructions into bank-ready ISO 20022 pain.001.001.03/.09 XML (sepa_sct, sepa_inst, cbpr_plus, us_wire, us_ach_xml, cgi_generic), commercial bank Check & Payee Positive Pay (jpmorgan_chase_fw, bofa_cashpro_fw, wells_fargo_ceo_fw, citi_direct_csv, pnc_pinacle_fw, svb_positively_csv, plus Treasury+ custom_fixed/custom_csv), or 94-byte NACHA ACH (ccd, ppd, ctx). Rejects fractional IEEE-754 JSON numbers with HTTP 400 float_amount_forbidden and re-audits every compiled byte buffer in volatile RAM before returning HTTP 200. HTTP 400/403/422 rejections consume zero monthly file quota.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "compile"
+              ],
+              "query": [
+                {
+                  "description": "Return raw bank wire bytes (default) or record88.compile/v1 JSON envelope containing wire payload, SHA-256 digest, and audit report",
+                  "disabled": true,
+                  "key": "envelope",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/compile"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List supported pain.001, Positive Pay, and NACHA dialect profiles and field constraints",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "compile",
+                "profiles"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "format",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/compile/profiles"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List or search ISO 20022 status and ExternalStatusReason1Code reject codes",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "isocodes"
+              ],
+              "query": [
+                {
+                  "description": "Filter by ISO 20022 reason category or status",
+                  "disabled": true,
+                  "key": "category",
+                  "value": ""
+                },
+                {
+                  "description": "Case-insensitive search term across code, name, category, description, and remediation",
+                  "disabled": true,
+                  "key": "q",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/isocodes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Look up an ISO 20022 payment/group status or ExternalStatusReason1Code reject code",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "isocodes",
+                ":code"
+              ],
+              "raw": "{{baseUrl}}/v1/isocodes/:code",
+              "variable": [
+                {
+                  "key": "code",
+                  "value": "example_code"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Initiate two-step self-serve lost API key recovery by subscriber email",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\"\n}"
+            },
+            "description": "Looks up active subscriptions matching SHA-256(email) and emails a 15-minute single-use confirmation token/link via SendGrid without revoking existing keys or enumerating accounts.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "keys",
+                "recover"
+              ],
+              "raw": "{{baseUrl}}/v1/keys/recover"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Confirm lost API key recovery token and rotate active keys",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\",\n  \"token\": \"string\"\n}"
+            },
+            "description": "Atomically consumes the single-use confirmation token, rotates active key(s), optionally emails the replacement key, and revokes previous keys.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "keys",
+                "recover",
+                "confirm"
+              ],
+              "raw": "{{baseUrl}}/v1/keys/recover/confirm"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rotate active API key",
+          "request": {
+            "description": "Generates a fresh Bearer API key preserving tier, monthly usage counters, and Stripe subscription linkage, returns it once with Cache-Control: no-store, and immediately revokes the prior key.",
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "keys",
+                "rotate"
+              ],
+              "raw": "{{baseUrl}}/v1/keys/rotate"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Structural & checksum audit without transaction normalization (BAI2, MT940, camt.052, camt.053, camt.054, pain.002, NACHA, pain.001)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "raw": "<root/>"
+            },
+            "description": "Runs unauthenticated at 64 KiB / 10 rpm, or authenticated with tier byte/rate/monthly-file limits.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/xml"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "lint"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "format",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/lint"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Parse and reconcile an inbound financial statement",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "raw": "<root/>"
+            },
+            "description": "Authenticates via Bearer API key (Sandbox test key: 256 KiB / 15 rpm / 100 files/mo; Starter: 5 MiB / 60 rpm / 1,000 files/mo; Treasury: 25 MiB / 600 rpm / 15,000 files/mo; Platform / OEM: 50 MiB / 1,200 rpm / 100,000 files/mo). Emits X-Period-Files-Used and X-Period-Files-Limit headers. Statement bytes remain strictly in request-scoped volatile RAM and are never persisted or logged.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/xml"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "parse"
+              ],
+              "query": [
+                {
+                  "description": "ISO 20022 camt.052/053/054 multi-TxDtls batch handling",
+                  "disabled": true,
+                  "key": "batch_mode",
+                  "value": ""
+                },
+                {
+                  "description": "ISO 20022 camt.052/053/054 status filter: booked (default), all, or comma-separated BOOK,PDNG,INFO,FUTR",
+                  "disabled": true,
+                  "key": "entry_status",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "format",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "output",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/parse"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reconcile outbound pain.001 or NACHA payments against inbound pain.002, camt.054, or NACHA 799 returns",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"inbound_format\": \"string\",\n  \"inbound_payload\": \"string\",\n  \"outbound_format\": \"string\",\n  \"outbound_payload\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "reconcile",
+                "returns"
+              ],
+              "raw": "{{baseUrl}}/v1/reconcile/returns"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Checksum- & Mod-97-preserving deterministic PII redaction",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "raw": "<root/>"
+            },
+            "description": "Runs unauthenticated at 64 KiB / 10 rpm, or authenticated with tier byte/rate/monthly-file limits across BAI2, MT940, camt.052, camt.053, camt.054, pain.002, NACHA, and pain.001 (subject to REDACT_FORMATS allowlist). Fails closed with HTTP 400 on unrecognized formats.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/xml"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "redact"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "format",
+                  "value": ""
+                },
+                {
+                  "description": "When true, replaces US ABA routing numbers with synthetic valid Mod-10 ABAs (recomputing NACHA EntryHash) and synthesizes deterministic ISO 9362 BIC/BICFI values",
+                  "disabled": true,
+                  "key": "redact_routing",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "seed",
+                  "value": ""
+                },
+                {
+                  "description": "Behavior on unrecognized BAI2 records, MT940 tags, or NACHA record types",
+                  "disabled": true,
+                  "key": "unknown_tags",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/redact"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Core API"
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "type": "string",
+      "value": "https://api.record88.dev"
+    },
+    {
+      "key": "apiKey",
+      "type": "string",
+      "value": ""
+    }
+  ]
+}

@@ -28,9 +28,10 @@ const SERVICES = [
   ["joinhook", "JoinHookClient", "X-JoinHook-Signature"],
   ["epcishook", "EpcisHookClient", "X-EPCISHook-Signature"],
   ["railhook", "RailHookClient", "X-RailHook-Signature"],
+  ["dpphook", "DPPHookClient", "X-DPPHook-Signature"],
 ];
 
-const SUITE_AUTH_SERVICES = new Set(["sievehook", "maphook", "joinhook", "spoolhook"]);
+const SUITE_AUTH_SERVICES = new Set(["sievehook", "maphook", "joinhook", "spoolhook", "dpphook"]);
 const BINARY_SAMPLE = Uint8Array.from([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x37, 0x00, 0xff, 0xfe, 0x80, 0x81, 0xc3, 0x28, 0x29]);
 const FORBIDDEN_CONNECTOR_FRAGMENTS = ["/auth/", "/keys/", "/billing/", "/account/", "/signup", "/shares", "/receipts/issue", "/demo/"];
 

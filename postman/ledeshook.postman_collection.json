@@ -1,0 +1,1614 @@
+{
+  "auth": {
+    "bearer": [
+      {
+        "key": "token",
+        "type": "string",
+        "value": "{{apiKey}}"
+      }
+    ],
+    "type": "bearer"
+  },
+  "info": {
+    "description": "Zero-retention multi-dialect LEDES (1998B, 98BI V2, XML 2.0/2.1) <-> int64 Domain JSON, portal pre-flight validation, and @in.ledeshook.dev SMTP-to-webhook intake.",
+    "name": "ledeshook.dev API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "0.1.0"
+  },
+  "item": [
+    {
+      "item": [
+        {
+          "name": "Liveness health check",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "healthz"
+              ],
+              "raw": "{{baseUrl}}/healthz"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Health & Meta"
+    },
+    {
+      "item": [
+        {
+          "name": "Issue free lds_test_ sandbox key (50 units/mo)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "sandbox-key"
+              ],
+              "raw": "{{baseUrl}}/v1/auth/sandbox-key"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unauthenticated 48 KiB demo LEDES auto-repair (0 billed units)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "raw": "<root/>"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/xml"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "autofix"
+              ],
+              "query": [
+                {
+                  "description": "Strict consumer PII scan mode (rejects SSN/PAN patterns)",
+                  "disabled": true,
+                  "key": "pii",
+                  "value": ""
+                },
+                {
+                  "description": "Corporate e-billing portal conformance profile",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                },
+                {
+                  "description": "Target LEDES output dialect",
+                  "disabled": true,
+                  "key": "target",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/demo/autofix"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unauthenticated CSV/JSON -> LEDES 1998B / 98BI demo compiler (48 KiB / 500 lines max, 20 req/min)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"csv\": \"string\",\n  \"format\": \"json\",\n  \"payload\": {},\n  \"profile\": \"string\",\n  \"target\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "compile"
+              ],
+              "query": [
+                {
+                  "description": "Corporate e-billing portal conformance profile",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                },
+                {
+                  "description": "Target LEDES output dialect",
+                  "disabled": true,
+                  "key": "target",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/demo/compile"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unauthenticated 48 KiB demo pre-flight inspector (0 billed units)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "raw": "<root/>"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/xml"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "inspect"
+              ],
+              "query": [
+                {
+                  "description": "Strict consumer PII scan mode (rejects SSN/PAN patterns)",
+                  "disabled": true,
+                  "key": "pii",
+                  "value": ""
+                },
+                {
+                  "description": "Corporate e-billing portal conformance profile",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                },
+                {
+                  "description": "Comma-separated framing repair flags (none, mojibake, pipes, mojibake,pipes, all)",
+                  "disabled": true,
+                  "key": "repair",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/demo/inspect"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unauthenticated 64 KiB demo OCG ruleset + portal profile evaluator (0 billed units)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"ledes\": \"string\",\n  \"profile\": \"string\",\n  \"ruleset\": {}\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "ocg",
+                "evaluate"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/ocg/evaluate"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Demo & Sandbox"
+    },
+    {
+      "item": [
+        {
+          "name": "Create a Stripe checkout session for Metered Pro or Platform / OEM",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\",\n  \"interval\": \"monthly\",\n  \"plan\": \"metered_pro\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "checkout"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/checkout"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Redirect to the Stripe customer billing portal",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "portal"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/portal"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a Stripe customer billing portal session URL",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "portal"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/portal"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Receive signed Stripe billing webhook events",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stripe",
+                "webhook"
+              ],
+              "raw": "{{baseUrl}}/v1/stripe/webhook"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get live monthly unit usage and hard spend cap",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "usage"
+              ],
+              "raw": "{{baseUrl}}/v1/usage"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update hard monthly spend cap in cents",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"alert_webhook_url\": \"string\",\n  \"hard_spend_cap_cents\": {}\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "usage",
+                "cap"
+              ],
+              "raw": "{{baseUrl}}/v1/usage/cap"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Auth & Billing"
+    },
+    {
+      "item": [
+        {
+          "name": "List custom Outside Counsel Guidelines (OCG) rulesets for tenant (paid plans)",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocg",
+                "rulesets"
+              ],
+              "raw": "{{baseUrl}}/v1/ocg/rulesets"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a custom Outside Counsel Guidelines (OCG) ruleset (paid plans)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"description\": \"string\",\n  \"name\": \"string\",\n  \"rules\": {\n    \"banned_keywords\": [\n      {}\n    ],\n    \"banned_utbms_codes\": [\n      {}\n    ],\n    \"block_billing_severity\": \"error\",\n    \"currency\": \"string\",\n    \"max_daily_hours_e4\": 0,\n    \"max_expense_line_minor\": 0,\n    \"max_invoice_total_minor\": 0,\n    \"max_rate_minor_by_class\": {},\n    \"max_single_entry_hours_e4\": 0,\n    \"require_tenth_hours\": false\n  }\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocg",
+                "rulesets"
+              ],
+              "raw": "{{baseUrl}}/v1/ocg/rulesets"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a custom OCG ruleset",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocg",
+                "rulesets",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/ocg/rulesets/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Replace/update a custom OCG ruleset",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"description\": \"string\",\n  \"name\": \"string\",\n  \"rules\": {\n    \"banned_keywords\": [\n      {}\n    ],\n    \"banned_utbms_codes\": [\n      {}\n    ],\n    \"block_billing_severity\": \"error\",\n    \"currency\": \"string\",\n    \"max_daily_hours_e4\": 0,\n    \"max_expense_line_minor\": 0,\n    \"max_invoice_total_minor\": 0,\n    \"max_rate_minor_by_class\": {},\n    \"max_single_entry_hours_e4\": 0,\n    \"require_tenth_hours\": false\n  }\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocg",
+                "rulesets",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/ocg/rulesets/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a custom OCG ruleset",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocg",
+                "rulesets",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/ocg/rulesets/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List @in.ledeshook.dev SMTP-to-webhook routes",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes"
+              ],
+              "raw": "{{baseUrl}}/v1/routes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create @in.ledeshook.dev SMTP-to-webhook route",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_senders\": [\n    \"string\"\n  ],\n  \"name\": \"string\",\n  \"pii_strict\": false,\n  \"profile\": \"standard\",\n  \"repair\": \"string\",\n  \"webhook_url\": \"https://example.com/webhook\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes"
+              ],
+              "raw": "{{baseUrl}}/v1/routes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get an SMTP-to-webhook route",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update an SMTP-to-webhook route",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_senders\": [\n    \"string\"\n  ],\n  \"enabled\": false,\n  \"name\": \"string\",\n  \"pii_strict\": false,\n  \"profile\": \"standard\",\n  \"repair\": \"string\",\n  \"webhook_url\": \"https://example.com/webhook\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete an SMTP-to-webhook route",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send a synthetic test webhook delivery for a route",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id",
+                "test"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id/test",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Routes & Partners"
+    },
+    {
+      "item": [
+        {
+          "name": "List zero-disk sftp.ledeshook.dev push-only SFTP inboxes",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create sftp.ledeshook.dev push-only SFTP inbox (lds_<slug>)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_cidrs\": [\n    \"string\"\n  ],\n  \"error_webhook_url\": \"string\",\n  \"hold_temp_files\": false,\n  \"label\": \"string\",\n  \"password_auth_disabled\": false,\n  \"pii_strict\": false,\n  \"profile\": \"standard\",\n  \"public_keys\": [\n    \"string\"\n  ],\n  \"reject_empty_files\": false,\n  \"repair\": \"string\",\n  \"slug\": \"string\",\n  \"strict\": false,\n  \"sync_reject_invalid\": false,\n  \"username\": \"string\",\n  \"webhook_secret\": \"string\",\n  \"webhook_url\": \"https://example.com/webhook\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get an SFTP inbox",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update an SFTP inbox",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_cidrs\": [\n    \"string\"\n  ],\n  \"disabled\": false,\n  \"error_webhook_url\": \"string\",\n  \"hold_temp_files\": false,\n  \"label\": \"string\",\n  \"password_auth_disabled\": false,\n  \"pii_strict\": false,\n  \"profile\": \"standard\",\n  \"reject_empty_files\": false,\n  \"repair\": \"string\",\n  \"strict\": false,\n  \"sync_reject_invalid\": false,\n  \"webhook_secret\": \"string\",\n  \"webhook_url\": \"https://example.com/webhook\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete an SFTP inbox",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add an SSH public key to an SFTP inbox",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"label\": \"string\",\n  \"public_key\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id",
+                "keys"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id/keys",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove an SSH public key from an SFTP inbox",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id",
+                "keys",
+                ":key_id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id/keys/:key_id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                },
+                {
+                  "key": "key_id",
+                  "value": "example_key_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rotate or re-enable SFTP inbox password",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id",
+                "rotate-password"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id/rotate-password",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Managed SFTP Pull sources and quotas",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a Managed SFTP Pull source backed by Cloud KMS SSH keys",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"file_glob\": \"string\",\n  \"host\": \"string\",\n  \"inbox_id\": \"string\",\n  \"max_file_bytes\": 0,\n  \"pinned_host_keys\": [\n    \"string\"\n  ],\n  \"poll_interval_sec\": 0,\n  \"port\": 22,\n  \"protection_level\": \"SOFTWARE\",\n  \"remote_dir\": \"string\",\n  \"username\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Probe SSH host-key fingerprints for Managed SFTP Pull pinning",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"host\": \"string\",\n  \"port\": 22\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                "probe-hostkey"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/probe-hostkey"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Pause Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "pause"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/pause",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Trigger immediate poll",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "poll-now"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/poll-now",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Promote pending SSH key to active",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "promote-key"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/promote-key",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Generate pending SSH key for rotation",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "rotate-key"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/rotate-key",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "SFTP"
+    },
+    {
+      "item": [
+        {
+          "name": "Deterministically repair delimiters, line numbers, IF/IE units, billing dates, and int64 rounding/totals",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "raw": "<root/>"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/xml"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "autofix"
+              ],
+              "query": [
+                {
+                  "description": "Optional tenant OCG ruleset ID to enforce (paid plans only)",
+                  "disabled": true,
+                  "key": "ocg_ruleset",
+                  "value": ""
+                },
+                {
+                  "description": "Strict consumer PII scan mode (rejects SSN/PAN patterns)",
+                  "disabled": true,
+                  "key": "pii",
+                  "value": ""
+                },
+                {
+                  "description": "Corporate e-billing portal conformance profile",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                },
+                {
+                  "description": "Target LEDES output dialect",
+                  "disabled": true,
+                  "key": "target",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/autofix"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Compile CSV or JSON invoices into validated LEDES 1998B / 98BI with UTBMS & exact int64 math checks",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"csv\": \"string\",\n  \"format\": \"json\",\n  \"payload\": {},\n  \"profile\": \"string\",\n  \"target\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "compile"
+              ],
+              "query": [
+                {
+                  "description": "Corporate e-billing portal conformance profile",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                },
+                {
+                  "description": "When true, return HTTP 422 without output or billing if validation errors exist",
+                  "disabled": true,
+                  "key": "strict",
+                  "value": ""
+                },
+                {
+                  "description": "Target LEDES output dialect",
+                  "disabled": true,
+                  "key": "target",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/compile"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Lossless cross-dialect LEDES conversion (with optional JSON currency/tax overlay)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"overlay\": {\n    \"client_country\": \"string\",\n    \"client_name\": \"string\",\n    \"client_tax_id\": \"string\",\n    \"currency\": \"string\",\n    \"default_tax_rate\": \"string\",\n    \"default_tax_type\": \"string\",\n    \"extend_headers\": [\n      {}\n    ],\n    \"law_firm_country\": \"string\",\n    \"law_firm_name\": \"string\",\n    \"law_firm_reg_num\": \"string\",\n    \"matter_name\": \"string\",\n    \"matter_tax_id\": \"string\",\n    \"po_number\": \"string\",\n    \"regulatory_statements\": [\n      {}\n    ]\n  },\n  \"raw\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "convert"
+              ],
+              "query": [
+                {
+                  "description": "Optional ISO 4217 currency override when upgrading dialect",
+                  "disabled": true,
+                  "key": "currency",
+                  "value": ""
+                },
+                {
+                  "description": "Strict consumer PII scan mode (rejects SSN/PAN patterns)",
+                  "disabled": true,
+                  "key": "pii",
+                  "value": ""
+                },
+                {
+                  "description": "Corporate e-billing portal conformance profile",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                },
+                {
+                  "description": "Comma-separated framing repair flags (none, mojibake, pipes, mojibake,pipes, all)",
+                  "disabled": true,
+                  "key": "repair",
+                  "value": ""
+                },
+                {
+                  "description": "Target LEDES output dialect",
+                  "disabled": true,
+                  "key": "target",
+                  "value": ""
+                },
+                {
+                  "description": "Optional default decimal tax rate overlay (e.g. 0.200000)",
+                  "disabled": true,
+                  "key": "tax_rate",
+                  "value": ""
+                },
+                {
+                  "description": "Optional default tax type label (e.g. VAT, GST)",
+                  "disabled": true,
+                  "key": "tax_type",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/convert"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Serialize ledeshook.invoice/v1 JSON into deterministic 1998B, 98BI V2, or XML 2.1",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"invoices\": [\n    {}\n  ],\n  \"profile\": \"string\",\n  \"schema\": \"string\",\n  \"target_dialect\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "generate"
+              ],
+              "query": [
+                {
+                  "description": "Strict consumer PII scan mode (rejects SSN/PAN patterns)",
+                  "disabled": true,
+                  "key": "pii",
+                  "value": ""
+                },
+                {
+                  "description": "Corporate e-billing portal conformance profile",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                },
+                {
+                  "description": "Target LEDES output dialect",
+                  "disabled": true,
+                  "key": "target",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/generate"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Parse LEDES 1998B / 98BI V2 / XML 2.0/2.1 into ledeshook.invoice/v1 JSON + portal diagnostics",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "raw": "<root/>"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/xml"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "parse"
+              ],
+              "query": [
+                {
+                  "description": "Optional tenant OCG ruleset ID to enforce (paid plans only)",
+                  "disabled": true,
+                  "key": "ocg_ruleset",
+                  "value": ""
+                },
+                {
+                  "description": "Strict consumer PII scan mode (rejects SSN/PAN patterns)",
+                  "disabled": true,
+                  "key": "pii",
+                  "value": ""
+                },
+                {
+                  "description": "Corporate e-billing portal conformance profile",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                },
+                {
+                  "description": "Comma-separated framing repair flags (none, mojibake, pipes, mojibake,pipes, all)",
+                  "disabled": true,
+                  "key": "repair",
+                  "value": ""
+                },
+                {
+                  "description": "Return HTTP 422 ERR_CONFORMANCE_FAILED if portal errors_count > 0",
+                  "disabled": true,
+                  "key": "strict",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/parse"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Run portal pre-flight conformance and math checks without echoing narratives",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "raw": "<root/>"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/xml"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "validate"
+              ],
+              "query": [
+                {
+                  "description": "Optional tenant OCG ruleset ID to enforce (paid plans only)",
+                  "disabled": true,
+                  "key": "ocg_ruleset",
+                  "value": ""
+                },
+                {
+                  "description": "Strict consumer PII scan mode (rejects SSN/PAN patterns)",
+                  "disabled": true,
+                  "key": "pii",
+                  "value": ""
+                },
+                {
+                  "description": "Corporate e-billing portal conformance profile",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                },
+                {
+                  "description": "Comma-separated framing repair flags (none, mojibake, pipes, mojibake,pipes, all)",
+                  "disabled": true,
+                  "key": "repair",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/validate"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Core API"
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "type": "string",
+      "value": "https://api.ledeshook.dev"
+    },
+    {
+      "key": "apiKey",
+      "type": "string",
+      "value": ""
+    }
+  ]
+}

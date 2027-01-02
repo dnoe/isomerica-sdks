@@ -1,0 +1,1274 @@
+{
+  "auth": {
+    "bearer": [
+      {
+        "key": "token",
+        "type": "string",
+        "value": "{{apiKey}}"
+      }
+    ],
+    "type": "bearer"
+  },
+  "info": {
+    "description": "Domain-Normalized JSON (Not Raw Segment ASTs) + EU Retail (EANCOM) & Ocean/Container (SMDG/DCSA) + Unrestricted SaaS/OEM Embedding Included. Zero payload retention.",
+    "name": "edifacthook API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "0.1.0"
+  },
+  "item": [
+    {
+      "item": [
+        {
+          "name": "List published Ed25519 proof-of-receipt verification keys",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                ".well-known",
+                "receipt-keys.json"
+              ],
+              "raw": "{{baseUrl}}/.well-known/receipt-keys.json"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Liveness health check",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "healthz"
+              ],
+              "raw": "{{baseUrl}}/healthz"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Health & Meta"
+    },
+    {
+      "item": [
+        {
+          "name": "Issue free 100-unit/mo sandbox API key",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "sandbox-key"
+              ],
+              "raw": "{{baseUrl}}/v1/auth/sandbox-key"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unauthenticated bidirectional JSON -> UN/EDIFACT compiler (32 KB max, 20 req/min/IP, 0 units)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"interchange\": {\n    \"control_ref\": \"string\",\n    \"dec_mark\": \"string\",\n    \"delimiters\": {},\n    \"group_ref\": \"string\",\n    \"has_una\": false,\n    \"include_una\": false,\n    \"line_ending\": \"string\",\n    \"prep_datetime\": \"string\",\n    \"receiver_id\": \"string\",\n    \"receiver_qual\": \"string\",\n    \"receiver_routing\": \"string\",\n    \"sender_id\": \"string\",\n    \"sender_qual\": \"string\",\n    \"sender_routing\": \"string\",\n    \"syntax_id\": \"string\",\n    \"syntax_ver\": \"string\",\n    \"use_group\": false\n  },\n  \"messages\": [\n    {\n      \"agency\": {},\n      \"assoc_code\": {},\n      \"domain\": {},\n      \"msg_ref\": {},\n      \"msg_type\": {},\n      \"release\": {},\n      \"version\": {}\n    }\n  ]\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "generate"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/generate"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unauthenticated Loopback Inspector (32 KB max, 20 req/min/IP, 0 units)",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "inspect"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "ack",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "ack_detail",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "format",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/demo/inspect"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Demo & Sandbox"
+    },
+    {
+      "item": [
+        {
+          "name": "Redirect to Stripe Checkout Session (?plan=metered_pro|platform_oem&interval=monthly|annual)",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "checkout"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "email",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "interval",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "plan",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/billing/checkout"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Stripe Checkout Session for Metered Pro ($39/mo or $390/yr) or Platform / OEM ($199/mo or $1,990/yr)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"string\",\n  \"interval\": \"monthly\",\n  \"plan\": \"metered_pro\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "checkout"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/checkout"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Redirect to Stripe Billing Portal session",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "portal"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/portal"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Stripe Billing Portal session",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "portal"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/portal"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Receive signed Stripe billing webhook events",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stripe",
+                "webhook"
+              ],
+              "raw": "{{baseUrl}}/v1/stripe/webhook"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Live period usage, spend cap, and estimated accrued invoice",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "usage"
+              ],
+              "raw": "{{baseUrl}}/v1/usage"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update hard_spend_cap_cents (min 3900 for metered_pro, 19900 for platform_oem, 0 for edi_suite, or null) and alert_webhook_url",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"alert_webhook_secret\": \"string\",\n  \"alert_webhook_url\": \"string\",\n  \"hard_spend_cap_cents\": {}\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "usage",
+                "cap"
+              ],
+              "raw": "{{baseUrl}}/v1/usage/cap"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Auth & Billing"
+    },
+    {
+      "item": [
+        {
+          "name": "List @in.edifacthook.dev SMTP-to-webhook routes",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes"
+              ],
+              "raw": "{{baseUrl}}/v1/routes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create an SSRF-validated @in.edifacthook.dev SMTP-to-webhook route",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_senders\": [\n    \"string\"\n  ],\n  \"assertions\": {},\n  \"map_config\": {},\n  \"maphook_api_key\": \"string\",\n  \"name\": \"string\",\n  \"output_format\": \"domain\",\n  \"webhook_url\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes"
+              ],
+              "raw": "{{baseUrl}}/v1/routes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a single SMTP-to-webhook route",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update an SMTP-to-webhook route",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_senders\": [\n    \"string\"\n  ],\n  \"assertions\": {},\n  \"enabled\": false,\n  \"map_config\": {},\n  \"maphook_api_key\": \"string\",\n  \"name\": \"string\",\n  \"output_format\": \"domain\",\n  \"webhook_url\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete an SMTP-to-webhook route",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send a signed test webhook event to a route's webhook_url",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id",
+                "test"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id/test",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Routes & Partners"
+    },
+    {
+      "item": [
+        {
+          "name": "List push-only SFTP intake inboxes for the authenticated paid tenant",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a push-only SFTP intake inbox (edif_<slug>) on sftp.edifacthook.dev",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"ack_mode\": \"\",\n  \"allowed_cidrs\": [\n    \"string\"\n  ],\n  \"assertions\": {},\n  \"error_webhook_url\": \"string\",\n  \"hold_temp_files\": false,\n  \"label\": \"string\",\n  \"map_config\": {},\n  \"maphook_api_key\": \"string\",\n  \"output_format\": \"domain\",\n  \"password_auth_disabled\": false,\n  \"public_keys\": [\n    \"string\"\n  ],\n  \"reject_empty_files\": false,\n  \"slug\": \"string\",\n  \"strict\": false,\n  \"sync_reject_invalid\": false,\n  \"username\": \"string\",\n  \"webhook_secret\": \"string\",\n  \"webhook_url\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a single SFTP intake inbox",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update webhook_url, error_webhook_url, output_format (domain|dcsa), ack_mode (contrl|aperak), allowed_cidrs, or disabled state",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"ack_mode\": \"\",\n  \"allowed_cidrs\": [\n    \"string\"\n  ],\n  \"assertions\": {},\n  \"disabled\": false,\n  \"error_webhook_url\": \"string\",\n  \"hold_temp_files\": false,\n  \"label\": \"string\",\n  \"map_config\": {},\n  \"maphook_api_key\": \"string\",\n  \"output_format\": \"domain\",\n  \"password_auth_disabled\": false,\n  \"reject_empty_files\": false,\n  \"strict\": false,\n  \"sync_reject_invalid\": false,\n  \"webhook_secret\": \"string\",\n  \"webhook_url\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete an SFTP intake inbox and release its edif_<slug> username",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Attach an authorized SSH public key to an SFTP inbox",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"label\": \"string\",\n  \"public_key\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id",
+                "keys"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id/keys",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revoke and delete an SSH public key from an SFTP inbox",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id",
+                "keys",
+                ":key_id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id/keys/:key_id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                },
+                {
+                  "key": "key_id",
+                  "value": "example_key_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rotate the SFTP inbox password and invalidate prior password sessions",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id",
+                "rotate-password"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id/rotate-password",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List tenant Managed SFTP Pull sources and KMS/HSM quotas",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a Managed SFTP Pull source backed by Cloud KMS or FIPS 140-2 L3 HSM",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Probe and fetch SSH host-key fingerprints for Managed SFTP Pull pinning",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                "probe-hostkey"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/probe-hostkey"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update mutable Managed SFTP Pull source settings",
+          "request": {
+            "header": [],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Pause Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "pause"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/pause",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Trigger immediate poll on Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "poll-now"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/poll-now",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Promote pending SSH key to active",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "promote-key"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/promote-key",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Generate pending SSH key version for zero-downtime rotation",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "rotate-key"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/rotate-key",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deliver an outbound UN/EDIFACT file via Managed SFTP Push (static egress IPv4 136.108.205.89)",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "push"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/push"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "SFTP"
+    },
+    {
+      "item": [
+        {
+          "name": "Issue a signed isomerica.receipt/v1 Ed25519 proof-of-receipt certificate",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"document_type\": \"string\",\n  \"external_ref\": \"string\",\n  \"payload\": \"string\",\n  \"payload_bytes\": 0,\n  \"payload_sha256\": \"string\",\n  \"protocol\": \"string\",\n  \"status\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "receipts",
+                "issue"
+              ],
+              "raw": "{{baseUrl}}/v1/receipts/issue"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify an isomerica.receipt/v1 Ed25519 signature and optional payload digest",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"payload\": \"string\",\n  \"payload_sha256\": \"string\",\n  \"receipt\": {\n    \"ack_timestamp_unix\": 0,\n    \"algorithm\": \"string\",\n    \"document_type\": \"string\",\n    \"external_ref\": \"string\",\n    \"issued_at\": \"string\",\n    \"key_id\": \"string\",\n    \"payload_bytes\": 0,\n    \"payload_sha256\": \"string\",\n    \"protocol\": \"string\",\n    \"public_key_b64\": \"string\",\n    \"receipt_id\": \"string\",\n    \"schema\": \"string\",\n    \"service\": \"string\",\n    \"signature_b64\": \"string\",\n    \"status\": \"string\"\n  }\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "receipts",
+                "verify"
+              ],
+              "raw": "{{baseUrl}}/v1/receipts/verify"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Receipts & Shares"
+    },
+    {
+      "item": [
+        {
+          "name": "Synthesize standalone CONTRL or APERAK acknowledgment (0 billable units)",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ack"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "ack",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "ack_detail",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "type",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/ack"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Serialize canonical Domain JSON to deterministic raw UN/EDIFACT",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"interchange\": {\n    \"control_ref\": \"string\",\n    \"dec_mark\": \"string\",\n    \"delimiters\": {},\n    \"group_ref\": \"string\",\n    \"has_una\": false,\n    \"include_una\": false,\n    \"line_ending\": \"string\",\n    \"prep_datetime\": \"string\",\n    \"receiver_id\": \"string\",\n    \"receiver_qual\": \"string\",\n    \"receiver_routing\": \"string\",\n    \"sender_id\": \"string\",\n    \"sender_qual\": \"string\",\n    \"sender_routing\": \"string\",\n    \"syntax_id\": \"string\",\n    \"syntax_ver\": \"string\",\n    \"use_group\": false\n  },\n  \"messages\": [\n    {\n      \"agency\": {},\n      \"assoc_code\": {},\n      \"domain\": {},\n      \"msg_ref\": {},\n      \"msg_type\": {},\n      \"release\": {},\n      \"version\": {}\n    }\n  ]\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "generate"
+              ],
+              "raw": "{{baseUrl}}/v1/generate"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Parse raw UN/EDIFACT into domain JSON (or DCSA JSON) + optional CONTRL/APERAK Ack",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "parse"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "ack",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "ack_detail",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "format",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "strict",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/parse"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Core API"
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "type": "string",
+      "value": "https://api.edifacthook.dev"
+    },
+    {
+      "key": "apiKey",
+      "type": "string",
+      "value": ""
+    }
+  ]
+}

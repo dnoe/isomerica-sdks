@@ -1,0 +1,1626 @@
+{
+  "auth": {
+    "bearer": [
+      {
+        "key": "token",
+        "type": "string",
+        "value": "{{apiKey}}"
+      }
+    ],
+    "type": "bearer"
+  },
+  "info": {
+    "description": "Headless cXML 1.2 & SAP OCI PunchOut, Purchase Order, Confirmation, ASN, and 3-way-matched E-Invoice gateway with Zero Payload Retention and exact int64 currency math.",
+    "name": "cxmlhook.dev API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "0.1.0"
+  },
+  "item": [
+    {
+      "item": [
+        {
+          "name": "List published Ed25519 proof-of-receipt verification keys",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                ".well-known",
+                "receipt-keys.json"
+              ],
+              "raw": "{{baseUrl}}/.well-known/receipt-keys.json"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Service health check",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "healthz"
+              ],
+              "raw": "{{baseUrl}}/healthz"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Health & Meta"
+    },
+    {
+      "item": [
+        {
+          "name": "Provision a free Sandbox API key by email (gated by lab.isomerica.net)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "sandbox-key"
+              ],
+              "raw": "{{baseUrl}}/v1/auth/sandbox-key"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Virtual Buyer Harness \u2014 simulate cart return, OrderRequest, InvoiceDetailRequest + 3-way match, or custom XML audit",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "buyer-harness",
+                "roundtrip"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/buyer-harness/roundtrip"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Virtual Ariba/Coupa/OCI Buyer Harness \u2014 generate PunchOutSetupRequest and sealed demo token",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "buyer-harness",
+                "setup"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/buyer-harness/setup"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Public demo translator for Shopify and WooCommerce PunchOut carts and cXML OrderRequests",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "connectors",
+                "translate"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/connectors/translate"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Public unauthenticated pre-flight workbench for cXML 1.2 and SAP OCI payloads (48 KiB max)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "inspect"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "rounding",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/demo/inspect"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PunchOut Simulator \u2014 deliver cart payload to built-in loopback receiver or SSRF-checked HTTPS webhook",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "punchout-sim",
+                "deliver"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/punchout-sim/deliver"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PunchOut Simulator \u2014 build PunchOutOrderMessage XML or SAP OCI NEW_ITEM HTML auto-post form from mock cart",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "punchout-sim",
+                "return"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/punchout-sim/return"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PunchOut Simulator \u2014 generate simulated PunchOutSetupRequest or SAP OCI launch params and sealed token",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "punchout-sim",
+                "setup"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/punchout-sim/setup"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Demo & Sandbox"
+    },
+    {
+      "item": [
+        {
+          "name": "Mint a new API key and revoke prior keys for the authenticated tenant",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "rotate-key"
+              ],
+              "raw": "{{baseUrl}}/v1/auth/rotate-key"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a Stripe Checkout session for Metered Pro or Platform / OEM",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\",\n  \"interval\": \"monthly\",\n  \"plan\": \"metered_pro\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "checkout"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/checkout"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a Stripe Customer Portal session for the authenticated tenant",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "portal"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/portal"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inbound Stripe webhook signed with Stripe-Signature for PO-matched cXML invoice translation",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "inbound",
+                ":tenant_id",
+                "stripe"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "dispatch",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "from_identity",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "ignore_non_po",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "partner_id",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "target_url",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "to_identity",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/inbound/:tenant_id/stripe",
+              "variable": [
+                {
+                  "key": "tenant_id",
+                  "value": "example_tenant_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Translate Stripe invoice.finalized webhook to Coupa/Ariba InvoiceDetailRequest",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stripe-bridge"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "dispatch",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "from_identity",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "ignore_non_po",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "partner_id",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "target_url",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "to_identity",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/stripe-bridge"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Stripe billing lifecycle webhook receiver",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stripe",
+                "webhook"
+              ],
+              "raw": "{{baseUrl}}/v1/stripe/webhook"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Current period usage and spend breakdown",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "usage"
+              ],
+              "raw": "{{baseUrl}}/v1/usage"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Set hard USD spend cap, alert webhook URL, and Stripe Bridge webhook secret",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"alert_webhook_url\": \"string\",\n  \"hard_spend_cap_cents\": {},\n  \"stripe_bridge_webhook_secret\": {}\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "usage",
+                "cap"
+              ],
+              "raw": "{{baseUrl}}/v1/usage/cap"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Auth & Billing"
+    },
+    {
+      "item": [
+        {
+          "name": "List buyer partners",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "partners"
+              ],
+              "raw": "{{baseUrl}}/v1/partners"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create buyer partner",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_return_url_prefixes\": [\n    \"string\"\n  ],\n  \"allowed_start_url_prefixes\": [\n    \"string\"\n  ],\n  \"assertions\": {},\n  \"buyer_domain\": \"string\",\n  \"buyer_identity\": \"string\",\n  \"cxml_endpoint_url\": \"string\",\n  \"encoding\": \"urlencoded\",\n  \"map_config\": {},\n  \"maphook_api_key\": \"string\",\n  \"name\": \"string\",\n  \"outbound_shared_secret\": \"string\",\n  \"profile\": \"standard\",\n  \"punchout_webhook_url\": \"string\",\n  \"shared_secret\": \"string\",\n  \"strict_reject\": false,\n  \"supplier_domain\": \"string\",\n  \"supplier_identity\": \"string\",\n  \"webhook_url\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "partners"
+              ],
+              "raw": "{{baseUrl}}/v1/partners"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get buyer partner by ID",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "partners",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/partners/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update buyer partner by ID",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_return_url_prefixes\": [\n    \"string\"\n  ],\n  \"allowed_start_url_prefixes\": [\n    \"string\"\n  ],\n  \"assertions\": {},\n  \"buyer_domain\": \"string\",\n  \"buyer_identity\": \"string\",\n  \"cxml_endpoint_url\": \"string\",\n  \"enabled\": false,\n  \"encoding\": \"urlencoded\",\n  \"map_config\": {},\n  \"maphook_api_key\": \"string\",\n  \"name\": \"string\",\n  \"outbound_shared_secret\": \"string\",\n  \"profile\": \"standard\",\n  \"punchout_webhook_url\": \"string\",\n  \"shared_secret\": \"string\",\n  \"strict_reject\": false,\n  \"supplier_domain\": \"string\",\n  \"supplier_identity\": \"string\",\n  \"webhook_url\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "partners",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/partners/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete buyer partner by ID",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "partners",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/partners/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List @in.cxmlhook.dev SMTP routes",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes"
+              ],
+              "raw": "{{baseUrl}}/v1/routes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create SMTP route",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_senders\": [\n    \"string\"\n  ],\n  \"name\": \"string\",\n  \"profile\": \"standard\",\n  \"webhook_url\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes"
+              ],
+              "raw": "{{baseUrl}}/v1/routes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get SMTP route by ID",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update SMTP route by ID",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_senders\": [\n    \"string\"\n  ],\n  \"enabled\": false,\n  \"name\": \"string\",\n  \"profile\": \"standard\",\n  \"webhook_url\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete SMTP route by ID",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send a signed test webhook event to an SMTP route's webhook URL",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id",
+                "test"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id/test",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Routes & Partners"
+    },
+    {
+      "item": [
+        {
+          "name": "List Managed SFTP Pull sources and quotas",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a Managed SFTP Pull source delivering parsed cXML webhooks",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Probe SSH host-key fingerprints for Managed SFTP Pull pinning",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                "probe-hostkey"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/probe-hostkey"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Pause Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "pause"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/pause",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Trigger immediate poll",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "poll-now"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/poll-now",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Promote pending SSH key to active",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "promote-key"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/promote-key",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Generate pending SSH key for rotation",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "rotate-key"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/rotate-key",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "SFTP"
+    },
+    {
+      "item": [
+        {
+          "name": "Issue a signed isomerica.receipt/v1 Ed25519 proof-of-receipt certificate",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"document_type\": \"string\",\n  \"external_ref\": \"string\",\n  \"payload\": \"string\",\n  \"payload_bytes\": 0,\n  \"payload_sha256\": \"string\",\n  \"protocol\": \"string\",\n  \"status\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "receipts",
+                "issue"
+              ],
+              "raw": "{{baseUrl}}/v1/receipts/issue"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify an isomerica.receipt/v1 Ed25519 signature and optional payload digest",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"payload\": \"string\",\n  \"payload_sha256\": \"string\",\n  \"receipt\": {\n    \"ack_timestamp_unix\": 0,\n    \"algorithm\": \"string\",\n    \"document_type\": \"string\",\n    \"environment\": \"string\",\n    \"external_ref\": \"string\",\n    \"issued_at\": \"string\",\n    \"key_id\": \"string\",\n    \"payload_bytes\": 0,\n    \"payload_sha256\": \"string\",\n    \"protocol\": \"string\",\n    \"public_key_b64\": \"string\",\n    \"receipt_id\": \"string\",\n    \"schema\": \"string\",\n    \"service\": \"string\",\n    \"signature_b64\": \"string\",\n    \"status\": \"string\"\n  }\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "receipts",
+                "verify"
+              ],
+              "raw": "{{baseUrl}}/v1/receipts/verify"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Receipts & Shares"
+    },
+    {
+      "item": [
+        {
+          "name": "Convert Shopify /cart.js JSON + punchout_token into a PunchOut return payload (1 unit)",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "connectors",
+                "shopify",
+                "cart-return"
+              ],
+              "raw": "{{baseUrl}}/v1/connectors/shopify/cart-return"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Convert cXML OrderRequest or canonical JSON into Shopify Admin Draft Order JSON (1 unit)",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "connectors",
+                "shopify",
+                "draft-order"
+              ],
+              "raw": "{{baseUrl}}/v1/connectors/shopify/draft-order"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Convert WooCommerce Store API cart JSON + punchout_token into a PunchOut return payload (1 unit)",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "connectors",
+                "woocommerce",
+                "cart-return"
+              ],
+              "raw": "{{baseUrl}}/v1/connectors/woocommerce/cart-return"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Convert cXML OrderRequest or canonical JSON into WooCommerce REST v3 Order JSON (1 unit)",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "connectors",
+                "woocommerce",
+                "order"
+              ],
+              "raw": "{{baseUrl}}/v1/connectors/woocommerce/order"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Connectors"
+    },
+    {
+      "item": [
+        {
+          "name": "Generate reconciled cXML 1.2 from cxmlhook.document/v1 JSON",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"confirmation\": {\n    \"comments\": \"string\",\n    \"confirm_id\": \"string\",\n    \"extrinsics\": {},\n    \"items\": {},\n    \"notice_date\": \"string\",\n    \"operation\": \"string\",\n    \"order_date\": \"string\",\n    \"order_id\": \"string\",\n    \"order_payload_id\": \"string\",\n    \"type\": \"string\"\n  },\n  \"deployment_mode\": \"string\",\n  \"doc_type\": \"PunchOutSetupRequest\",\n  \"header\": {\n    \"from_credentials\": [\n      {}\n    ],\n    \"sender_credentials\": [\n      {}\n    ],\n    \"to_credentials\": [\n      {}\n    ],\n    \"user_agent\": \"string\"\n  },\n  \"invoice\": {\n    \"agreement_id\": \"string\",\n    \"comments\": \"string\",\n    \"currency\": \"string\",\n    \"extrinsics\": {},\n    \"invoice_date\": \"string\",\n    \"invoice_id\": \"string\",\n    \"is_discount_in_line\": false,\n    \"is_header_level\": false,\n    \"is_information_only\": false,\n    \"is_shipping_in_line\": false,\n    \"is_special_handling_in_line\": false,\n    \"is_tax_in_line\": false,\n    \"items\": {},\n    \"operation\": \"string\",\n    \"order_date\": \"string\",\n    \"order_id\": \"string\",\n    \"order_payload_id\": \"string\",\n    \"orders\": [\n      {}\n    ],\n    \"partners\": [\n      {}\n    ],\n    \"payment_term_days\": 0,\n    \"purpose\": \"string\",\n    \"summary\": {}\n  },\n  \"order\": {\n    \"bill_to\": {},\n    \"comments\": \"string\",\n    \"computed_subtotal\": \"string\",\n    \"computed_subtotal_minor\": 0,\n    \"computed_total\": \"string\",\n    \"computed_total_minor\": 0,\n    \"contacts\": [\n      {}\n    ],\n    \"currency\": \"string\",\n    \"extrinsics\": {},\n    \"items\": {},\n    \"minor_unit_scale\": 0,\n    \"order_date\": \"string\",\n    \"order_id\": \"string\",\n    \"order_type\": \"string\",\n    \"order_version\": \"string\",\n    \"payment_term_days\": 0,\n    \"reconciled\": false,\n    \"reported_total\": \"string\",\n    \"reported_total_minor\": 0,\n    \"ship_to\": {},\n    \"shipping\": \"string\",\n    \"shipping_minor\": 0,\n    \"tax\": \"string\",\n    \"tax_minor\": 0,\n    \"type\": \"string\"\n  },\n  \"partner_id\": \"string\",\n  \"payload_id\": \"string\",\n  \"profile\": \"standard\",\n  \"punchout_order\": {\n    \"buyer_cookie\": \"string\",\n    \"computed_total\": \"string\",\n    \"computed_total_minor\": 0,\n    \"currency\": \"string\",\n    \"items\": {},\n    \"minor_unit_scale\": 0,\n    \"operation_allowed\": \"string\",\n    \"reconciled\": false,\n    \"reported_total\": \"string\",\n    \"reported_total_minor\": 0\n  },\n  \"punchout_setup\": {\n    \"browser_form_post_url\": \"string\",\n    \"buyer_cookie\": \"string\",\n    \"contacts\": [\n      {}\n    ],\n    \"extrinsics\": {},\n    \"operation\": \"string\",\n    \"selected_part_aux_id\": \"string\",\n    \"selected_part_id\": \"string\",\n    \"ship_to\": {},\n    \"supplier_setup_url\": \"string\"\n  },\n  \"response\": {\n    \"effective_date\": \"string\",\n    \"last_refresh\": \"string\",\n    \"start_url\": \"string\",\n    \"status_body\": \"string\",\n    \"status_code\": 0,\n    \"status_text\": \"string\",\n    \"transactions\": [\n      {}\n    ]\n  },\n  \"shared_secret\": \"string\",\n  \"ship_notice\": {\n    \"carrier_domain\": \"string\",\n    \"carrier_identifier\": \"string\",\n    \"comments\": \"string\",\n    \"delivery_date\": \"string\",\n    \"extrinsics\": {},\n    \"items\": {},\n    \"notice_date\": \"string\",\n    \"operation\": \"string\",\n    \"order_date\": \"string\",\n    \"order_id\": \"string\",\n    \"order_payload_id\": \"string\",\n    \"portions\": [\n      {}\n    ],\n    \"shipment_id\": \"string\",\n    \"tracking_number\": \"string\"\n  },\n  \"status_update\": {\n    \"code\": 0,\n    \"document_payload_id\": \"string\",\n    \"invoice_status_type\": \"string\",\n    \"message\": \"string\",\n    \"payment_status_type\": \"string\",\n    \"text\": \"string\"\n  },\n  \"timestamp\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "generate"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "format",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/generate"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inbound Ariba/Coupa/Jaggaer cXML 1.2 webhook endpoint",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "<root/>"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/xml"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "inbound",
+                ":tenant_id",
+                "cxml"
+              ],
+              "raw": "{{baseUrl}}/v1/inbound/:tenant_id/cxml",
+              "variable": [
+                {
+                  "key": "tenant_id",
+                  "value": "example_tenant_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inbound SAP OCI 4.0/5.0 PunchOut form POST redirect endpoint",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "inbound",
+                ":tenant_id",
+                "oci"
+              ],
+              "raw": "{{baseUrl}}/v1/inbound/:tenant_id/oci",
+              "variable": [
+                {
+                  "key": "tenant_id",
+                  "value": "example_tenant_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Parse cXML or multipart/related into cxmlhook.document/v1",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "raw": "<root/>"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/xml"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "parse"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "rounding",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "strict_pii",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/parse"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Exchange sealed ptok_v1_... token + cart JSON for cXML or SAP OCI auto-post HTML",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"currency\": \"string\",\n  \"encoding\": \"urlencoded\",\n  \"items\": [\n    {\n      \"description\": {},\n      \"extrinsics\": {},\n      \"lead_time_days\": {},\n      \"long_text\": {},\n      \"manufacturer_name\": {},\n      \"manufacturer_part_id\": {},\n      \"quantity\": {},\n      \"supplier_part_aux_id\": {},\n      \"supplier_part_id\": {},\n      \"unit_of_measure\": {},\n      \"unit_price\": {},\n      \"unspsc\": {}\n    }\n  ],\n  \"punchout_token\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "punchout",
+                "return"
+              ],
+              "raw": "{{baseUrl}}/v1/punchout/return"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Dispatch validated cXML to partner endpoint and parse synchronous Response",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"cxml\": \"string\",\n  \"document\": {\n    \"confirmation\": {},\n    \"deployment_mode\": \"string\",\n    \"doc_type\": {},\n    \"header\": {},\n    \"invoice\": {},\n    \"order\": {},\n    \"partner_id\": \"string\",\n    \"payload_id\": \"string\",\n    \"profile\": {},\n    \"punchout_order\": {},\n    \"punchout_setup\": {},\n    \"response\": {},\n    \"shared_secret\": \"string\",\n    \"ship_notice\": {},\n    \"status_update\": {},\n    \"timestamp\": \"string\"\n  },\n  \"partner_id\": \"string\",\n  \"profile\": \"standard\",\n  \"shared_secret\": \"string\",\n  \"target_url\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "send"
+              ],
+              "raw": "{{baseUrl}}/v1/send"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Run buyer-network pre-flight checks (Ariba, Coupa, Jaggaer, Oracle)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "raw": "<root/>"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/xml"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "validate"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "rounding",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "strict_pii",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/validate"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Core API"
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "type": "string",
+      "value": "https://api.cxmlhook.dev"
+    },
+    {
+      "key": "apiKey",
+      "type": "string",
+      "value": ""
+    }
+  ]
+}

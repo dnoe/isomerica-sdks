@@ -1,0 +1,1490 @@
+{
+  "auth": {
+    "bearer": [
+      {
+        "key": "token",
+        "type": "string",
+        "value": "{{apiKey}}"
+      }
+    ],
+    "type": "bearer"
+  },
+  "info": {
+    "description": "Zero-retention, zero-float64 output-shaped webhook schema mapper, 1->N splitter, Tier 1 & Tier 2 crosswalk engine, switch+tee router, and 6-format renderer.",
+    "name": "MapHook API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "0.1.0"
+  },
+  "item": [
+    {
+      "item": [
+        {
+          "name": "Service health check",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "healthz"
+              ],
+              "raw": "{{baseUrl}}/healthz"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Health & Meta"
+    },
+    {
+      "item": [
+        {
+          "name": "Deterministically infer a zero-float MapSpec JSON program from sample input and desired output JSON",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"desired_output\": {},\n  \"output_id\": \"string\",\n  \"sample_input\": {}\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "infer"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/infer"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Demo & Sandbox"
+    },
+    {
+      "item": [
+        {
+          "name": "Create a Stripe Checkout session for Pro or Scale plans",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"bundle\": false,\n  \"email\": \"dev@example.com\",\n  \"interval\": \"monthly\",\n  \"plan\": \"pro\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "checkout"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/checkout"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a Stripe Billing Portal session for the authenticated tenant",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "portal"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/portal"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Receive and verify signed Stripe subscription and checkout webhook events",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stripe",
+                "webhook"
+              ],
+              "raw": "{{baseUrl}}/v1/stripe/webhook"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Auth & Billing"
+    },
+    {
+      "item": [
+        {
+          "name": "List mapping routes and delivery telemetry",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes"
+              ],
+              "raw": "{{baseUrl}}/v1/routes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create an output-shaped mapping, splitting, and routing endpoint",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"auth_mode\": \"none\",\n  \"enabled\": false,\n  \"forward_max_retries\": 0,\n  \"inbound_secret\": \"string\",\n  \"max_payload_bytes\": 0,\n  \"name\": \"string\",\n  \"outbound_secret\": \"string\",\n  \"program\": {},\n  \"signing_secret\": \"string\",\n  \"unmapped_policy\": \"reject_422\",\n  \"unmatched_policy\": \"drop_200\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes"
+              ],
+              "raw": "{{baseUrl}}/v1/routes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect route configuration and decrypted program",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Atomically update route program, policies, or secrets",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"auth_mode\": \"none\",\n  \"enabled\": false,\n  \"forward_max_retries\": 0,\n  \"inbound_secret\": \"string\",\n  \"max_payload_bytes\": 0,\n  \"name\": \"string\",\n  \"outbound_secret\": \"string\",\n  \"program\": {},\n  \"signing_secret\": \"string\",\n  \"unmapped_policy\": \"reject_422\",\n  \"unmatched_policy\": \"drop_200\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete route",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Dry-run a route against a sample payload and live Tier 2 shared dictionaries",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id",
+                "test"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id/test",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Routes & Partners"
+    },
+    {
+      "item": [
+        {
+          "name": "List push-only map_ SFTP inboxes for tenant (Pro/Scale)",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create push-only map_ SFTP inbox and trigger on-demand SFTP ingress (Pro/Scale)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_cidrs\": [\n    \"string\"\n  ],\n  \"default_route_id\": \"string\",\n  \"error_webhook_secret\": \"string\",\n  \"error_webhook_url\": \"string\",\n  \"hold_temp_files\": false,\n  \"label\": \"string\",\n  \"password_auth_disabled\": false,\n  \"public_keys\": [\n    \"string\"\n  ],\n  \"reject_empty_files\": false,\n  \"slug\": \"string\",\n  \"sync_reject_invalid\": false,\n  \"username\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect an SFTP inbox configuration",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update SFTP inbox default route, CIDRs, error webhook, or flags",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_cidrs\": [\n    \"string\"\n  ],\n  \"default_route_id\": \"string\",\n  \"disabled\": false,\n  \"error_webhook_secret\": \"string\",\n  \"error_webhook_url\": \"string\",\n  \"hold_temp_files\": false,\n  \"label\": \"string\",\n  \"password_auth_disabled\": false,\n  \"reject_empty_files\": false,\n  \"sync_reject_invalid\": false\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete an SFTP inbox",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Attach an SSH public key to an SFTP inbox",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"label\": \"string\",\n  \"public_key\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id",
+                "keys"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id/keys",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revoke an SSH public key from an SFTP inbox",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id",
+                "keys",
+                ":key_id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id/keys/:key_id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                },
+                {
+                  "key": "key_id",
+                  "value": "example_key_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rotate or disable the fallback SFTP password token",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"disable\": false\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id",
+                "rotate-password"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id/rotate-password",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List tenant Managed SFTP Pull sources and plan quotas",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a Managed SFTP Pull source bound to an inbox with default_route_id",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Probe and fetch SSH host-key fingerprints for Managed SFTP Pull pinning",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                "probe-hostkey"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/probe-hostkey"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect a Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update mutable Managed SFTP Pull source settings",
+          "request": {
+            "header": [],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Pause Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "pause"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/pause",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Trigger immediate poll on Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "poll-now"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/poll-now",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Promote pending SSH key to active",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "promote-key"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/promote-key",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Generate pending SSH key version for zero-downtime rotation",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "rotate-key"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/rotate-key",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deliver an outbound file via Managed SFTP Push (static egress IPv4 136.108.205.89)",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "push"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/push"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "SFTP"
+    },
+    {
+      "item": [
+        {
+          "name": "Update monthly overage spend cap and threshold alert webhook",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"alert_webhook_url\": \"string\",\n  \"spend_cap_cents\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "account",
+                "spend-controls"
+              ],
+              "raw": "{{baseUrl}}/v1/account/spend-controls"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update monthly overage spend cap and threshold alert webhook",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"alert_webhook_url\": \"string\",\n  \"spend_cap_cents\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "account",
+                "spend-controls"
+              ],
+              "raw": "{{baseUrl}}/v1/account/spend-controls"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Tier 2 shared crosswalk dictionaries and plan quota usage",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "dictionaries"
+              ],
+              "raw": "{{baseUrl}}/v1/dictionaries"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Retrieve decrypted Tier 2 shared crosswalk dictionary (Pro/Scale)",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "dictionaries",
+                ":name"
+              ],
+              "raw": "{{baseUrl}}/v1/dictionaries/:name",
+              "variable": [
+                {
+                  "key": "name",
+                  "value": "example_name"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create or replace an AES-256-GCM encrypted Tier 2 shared crosswalk dictionary (Pro/Scale)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "dictionaries",
+                ":name"
+              ],
+              "raw": "{{baseUrl}}/v1/dictionaries/:name",
+              "variable": [
+                {
+                  "key": "name",
+                  "value": "example_name"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a Tier 2 shared crosswalk dictionary (Pro/Scale)",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "dictionaries",
+                ":name"
+              ],
+              "raw": "{{baseUrl}}/v1/dictionaries/:name",
+              "variable": [
+                {
+                  "key": "name",
+                  "value": "example_name"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Export Tier 2 crosswalk dictionary as RFC 4180 CSV (Pro/Scale)",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "dictionaries",
+                ":name",
+                "csv"
+              ],
+              "raw": "{{baseUrl}}/v1/dictionaries/:name/csv",
+              "variable": [
+                {
+                  "key": "name",
+                  "value": "example_name"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Bulk import/sync Tier 2 crosswalk dictionary from CSV (replace or merge mode, Pro/Scale)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"csv\": \"string\",\n  \"description\": \"string\",\n  \"key_column\": \"string\",\n  \"mode\": \"replace\",\n  \"value_column\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "dictionaries",
+                ":name",
+                "csv"
+              ],
+              "raw": "{{baseUrl}}/v1/dictionaries/:name/csv",
+              "variable": [
+                {
+                  "key": "name",
+                  "value": "example_name"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Perform single forward or reverse crosswalk dictionary lookup (Pro/Scale)",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "dictionaries",
+                ":name",
+                "lookup"
+              ],
+              "raw": "{{baseUrl}}/v1/dictionaries/:name/lookup",
+              "variable": [
+                {
+                  "key": "name",
+                  "value": "example_name"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Perform batch (1..250 keys) forward or reverse crosswalk lookup (Pro/Scale)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"direction\": \"forward\",\n  \"keys\": [\n    \"string\"\n  ]\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "dictionaries",
+                ":name",
+                "lookup"
+              ],
+              "raw": "{{baseUrl}}/v1/dictionaries/:name/lookup",
+              "variable": [
+                {
+                  "key": "name",
+                  "value": "example_name"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Restore a prior immutable dictionary snapshot as a new monotonic version (Pro/Scale)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"version\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "dictionaries",
+                ":name",
+                "rollback"
+              ],
+              "raw": "{{baseUrl}}/v1/dictionaries/:name/rollback",
+              "variable": [
+                {
+                  "key": "name",
+                  "value": "example_name"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List immutable version snapshots for a Tier 2 crosswalk dictionary (Pro/Scale)",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "dictionaries",
+                ":name",
+                "versions"
+              ],
+              "raw": "{{baseUrl}}/v1/dictionaries/:name/versions",
+              "variable": [
+                {
+                  "key": "name",
+                  "value": "example_name"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Zero-retention webhook ingest, split, transform, and primary/tee dispatch",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "in",
+                ":route_id"
+              ],
+              "raw": "{{baseUrl}}/v1/in/:route_id",
+              "variable": [
+                {
+                  "key": "route_id",
+                  "value": "example_route_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Evaluate an output-shaped mapping program against sample JSON",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"dictionaries\": {},\n  \"headers\": {},\n  \"payload\": {},\n  \"program\": {}\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "playground",
+                "evaluate"
+              ],
+              "raw": "{{baseUrl}}/v1/playground/evaluate"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Provision a free Sandbox API key",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\",\n  \"website\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "signup"
+              ],
+              "raw": "{{baseUrl}}/v1/signup"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect authenticated tenant and unified iso_suite_* bundle status",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "suite",
+                "status"
+              ],
+              "raw": "{{baseUrl}}/v1/suite/status"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List curated ERP output mapping templates with optional erp/q filters",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "templates"
+              ],
+              "raw": "{{baseUrl}}/v1/templates"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Retrieve a single curated ERP output mapping template",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "templates",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/templates/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Transform JSON synchronously using an inline MapSpec program or a saved route_id (bills 1 metered unit)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"dictionaries\": {},\n  \"headers\": {},\n  \"payload\": {},\n  \"program\": {},\n  \"route_id\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "transform"
+              ],
+              "raw": "{{baseUrl}}/v1/transform"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Core API"
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "type": "string",
+      "value": "https://api.maphook.dev"
+    },
+    {
+      "key": "apiKey",
+      "type": "string",
+      "value": ""
+    }
+  ]
+}

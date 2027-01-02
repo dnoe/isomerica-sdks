@@ -1,0 +1,796 @@
+{
+  "auth": {
+    "bearer": [
+      {
+        "key": "token",
+        "type": "string",
+        "value": "{{apiKey}}"
+      }
+    ],
+    "type": "bearer"
+  },
+  "info": {
+    "description": "Zero-retention JSON webhook filter, exact-decimal AST evaluator, JSONPath deduplicator, and GCS object-hash deduplication proxy.",
+    "name": "SieveHook API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "0.1.0"
+  },
+  "item": [
+    {
+      "item": [
+        {
+          "name": "Service liveness check",
+          "request": {
+            "description": "Returns service health status without touching database state.",
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "healthz"
+              ],
+              "raw": "{{baseUrl}}/healthz"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Health & Meta"
+    },
+    {
+      "item": [
+        {
+          "name": "Create a Stripe Checkout session for Pro or Scale plans",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"bundle\": false,\n  \"email\": \"dev@example.com\",\n  \"interval\": \"monthly\",\n  \"plan\": \"pro\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "checkout"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/checkout"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a Stripe Billing Portal session for the authenticated tenant",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "portal"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/portal"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update monthly spend cap and alert webhook URL",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"alert_webhook_url\": \"string\",\n  \"spend_cap_cents\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "spend-controls"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/spend-controls"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update monthly spend cap and alert webhook URL",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"alert_webhook_url\": \"string\",\n  \"spend_cap_cents\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "spend-controls"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/spend-controls"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Handle signed Stripe subscription and checkout lifecycle webhooks",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"data\": {\n    \"object\": {}\n  },\n  \"type\": \"string\"\n}"
+            },
+            "description": "Verifies Stripe-Signature HMAC header and updates tenant plan and API keys.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stripe",
+                "webhook"
+              ],
+              "raw": "{{baseUrl}}/v1/stripe/webhook"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Auth & Billing"
+    },
+    {
+      "item": [
+        {
+          "name": "List configured filter routes",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes"
+              ],
+              "raw": "{{baseUrl}}/v1/routes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a filter & deduplication route",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"auth_mode\": \"bearer\",\n  \"contract_guard\": {\n    \"enabled\": false,\n    \"mode\": \"quarantine\",\n    \"quarantine_url\": \"string\",\n    \"schema\": {}\n  },\n  \"custom_headers\": {},\n  \"dedupe_header\": \"string\",\n  \"dedupe_jsonpath\": \"string\",\n  \"dedupe_missing_policy\": \"forward\",\n  \"dedupe_window_sec\": 0,\n  \"drop_status_code\": 200,\n  \"enabled\": false,\n  \"forward_dedupe_header\": false,\n  \"forward_headers\": [\n    \"string\"\n  ],\n  \"forward_max_retries\": 0,\n  \"gcs_dedupe\": {\n    \"allowed_buckets\": [\n      {}\n    ],\n    \"auth_mode\": \"signed_url\",\n    \"bucket_jsonpath\": \"string\",\n    \"enabled\": false,\n    \"forward_content_headers\": false,\n    \"generation_jsonpath\": \"string\",\n    \"hash_mode\": \"crc32c_size\",\n    \"impersonate_sa\": \"string\",\n    \"max_chase_bytes\": 0,\n    \"missing_policy\": \"forward\",\n    \"object_jsonpath\": \"string\",\n    \"on_error\": \"fail_upstream\",\n    \"timeout_sec\": 0,\n    \"uri_jsonpath\": \"string\",\n    \"verified_at\": 0\n  },\n  \"inbound_secret\": \"string\",\n  \"max_payload_bytes\": 0,\n  \"mode\": \"filter_out\",\n  \"name\": \"string\",\n  \"outbound_secret\": \"string\",\n  \"rules\": [\n    {\n      \"description\": {},\n      \"enabled\": {},\n      \"id\": {},\n      \"match\": {},\n      \"name\": {}\n    }\n  ],\n  \"signing_secret\": \"string\",\n  \"target_url\": \"https://example.com/webhook\"\n}"
+            },
+            "description": "Configure target_url, mode (filter_out|allow_only), AST rules, dedupe_jsonpath, auth_mode, outbound_secret, and optional gcs_dedupe.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes"
+              ],
+              "raw": "{{baseUrl}}/v1/routes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get route configuration and live statistics",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":route_id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:route_id",
+              "variable": [
+                {
+                  "key": "route_id",
+                  "value": "example_route_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update a filter & deduplication route",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"auth_mode\": \"bearer\",\n  \"contract_guard\": {\n    \"enabled\": false,\n    \"mode\": \"quarantine\",\n    \"quarantine_url\": \"string\",\n    \"schema\": {}\n  },\n  \"custom_headers\": {},\n  \"dedupe_header\": \"string\",\n  \"dedupe_jsonpath\": \"string\",\n  \"dedupe_missing_policy\": \"forward\",\n  \"dedupe_window_sec\": 0,\n  \"drop_status_code\": 200,\n  \"enabled\": false,\n  \"forward_dedupe_header\": false,\n  \"forward_headers\": [\n    \"string\"\n  ],\n  \"forward_max_retries\": 0,\n  \"gcs_dedupe\": {\n    \"allowed_buckets\": [\n      {}\n    ],\n    \"auth_mode\": \"signed_url\",\n    \"bucket_jsonpath\": \"string\",\n    \"enabled\": false,\n    \"forward_content_headers\": false,\n    \"generation_jsonpath\": \"string\",\n    \"hash_mode\": \"crc32c_size\",\n    \"impersonate_sa\": \"string\",\n    \"max_chase_bytes\": 0,\n    \"missing_policy\": \"forward\",\n    \"object_jsonpath\": \"string\",\n    \"on_error\": \"fail_upstream\",\n    \"timeout_sec\": 0,\n    \"uri_jsonpath\": \"string\",\n    \"verified_at\": 0\n  },\n  \"inbound_secret\": \"string\",\n  \"max_payload_bytes\": 0,\n  \"mode\": \"filter_out\",\n  \"name\": \"string\",\n  \"outbound_secret\": \"string\",\n  \"rules\": [\n    {\n      \"description\": {},\n      \"enabled\": {},\n      \"id\": {},\n      \"match\": {},\n      \"name\": {}\n    }\n  ],\n  \"signing_secret\": \"string\",\n  \"target_url\": \"https://example.com/webhook\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":route_id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:route_id",
+              "variable": [
+                {
+                  "key": "route_id",
+                  "value": "example_route_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a route",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":route_id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:route_id",
+              "variable": [
+                {
+                  "key": "route_id",
+                  "value": "example_route_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reset active dedupe hashes for a route",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":route_id",
+                "dedupe"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:route_id/dedupe",
+              "variable": [
+                {
+                  "key": "route_id",
+                  "value": "example_route_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify GCS bucket access marker for SA impersonation object dedupe",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":route_id",
+                "gcs",
+                "verify"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:route_id/gcs/verify",
+              "variable": [
+                {
+                  "key": "route_id",
+                  "value": "example_route_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect egress bytes saved and per-rule drop counts",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":route_id",
+                "stats"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:route_id/stats",
+              "variable": [
+                {
+                  "key": "route_id",
+                  "value": "example_route_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Dry-run stored route rules against sample JSON",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"headers\": {},\n  \"payload\": {}\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":route_id",
+                "test"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:route_id/test",
+              "variable": [
+                {
+                  "key": "route_id",
+                  "value": "example_route_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Routes & Partners"
+    },
+    {
+      "item": [
+        {
+          "name": "List 1-click inbound provider webhook signature verification presets",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "auth-presets"
+              ],
+              "raw": "{{baseUrl}}/v1/auth-presets"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Submit a product feature request or issue report",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"details\": \"string\",\n  \"email\": \"dev@example.com\",\n  \"kind\": \"feature\",\n  \"page_url\": \"string\",\n  \"title\": \"string\",\n  \"website\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "feedback"
+              ],
+              "raw": "{{baseUrl}}/v1/feedback"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ingest and filter a JSON webhook (up to 256 KiB)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "in",
+                ":route_id"
+              ],
+              "raw": "{{baseUrl}}/v1/in/:route_id",
+              "variable": [
+                {
+                  "key": "route_id",
+                  "value": "example_route_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Dry-run AST filter rules and dedupe key extraction statelessly",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"contract_schema\": {},\n  \"dedupe_header\": \"string\",\n  \"dedupe_jsonpath\": \"string\",\n  \"dedupe_missing_policy\": \"forward\",\n  \"headers\": {},\n  \"mode\": \"filter_out\",\n  \"payload\": {},\n  \"rules\": [\n    {\n      \"description\": {},\n      \"enabled\": {},\n      \"id\": {},\n      \"match\": {},\n      \"name\": {}\n    }\n  ]\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "playground",
+                "evaluate"
+              ],
+              "raw": "{{baseUrl}}/v1/playground/evaluate"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List curated filter AST and Contract-Guard webhook recipes",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "recipes"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "category",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "q",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/recipes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a curated filter & contract-guard recipe by ID",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "recipes",
+                ":recipe_id"
+              ],
+              "raw": "{{baseUrl}}/v1/recipes/:recipe_id",
+              "variable": [
+                {
+                  "key": "recipe_id",
+                  "value": "example_recipe_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Provision a free Sandbox tenant and API key",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\",\n  \"website\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "signup"
+              ],
+              "raw": "{{baseUrl}}/v1/signup"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Record signup-closed CTA click analytics",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"interval\": \"string\",\n  \"page_url\": \"string\",\n  \"plan\": \"string\",\n  \"referrer\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "signup",
+                "declined"
+              ],
+              "raw": "{{baseUrl}}/v1/signup/declined"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check current signup gate availability",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "signup",
+                "gate"
+              ],
+              "raw": "{{baseUrl}}/v1/signup/gate"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Join the signup waitlist when signups are closed",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\",\n  \"interval\": \"string\",\n  \"page_url\": \"string\",\n  \"plan\": \"string\",\n  \"referrer\": \"string\",\n  \"website\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "signup",
+                "waitlist"
+              ],
+              "raw": "{{baseUrl}}/v1/signup/waitlist"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect authenticated tenant and unified iso_suite_* bundle status",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "suite",
+                "status"
+              ],
+              "raw": "{{baseUrl}}/v1/suite/status"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Core API"
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "type": "string",
+      "value": "https://api.sievehook.dev"
+    },
+    {
+      "key": "apiKey",
+      "type": "string",
+      "value": ""
+    }
+  ]
+}

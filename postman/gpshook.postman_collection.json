@@ -1,0 +1,1132 @@
+{
+  "auth": {
+    "bearer": [
+      {
+        "key": "token",
+        "type": "string",
+        "value": "{{apiKey}}"
+      }
+    ],
+    "type": "bearer"
+  },
+  "info": {
+    "description": "Zero-storage Teltonika, Queclink, Concox GT06, and CalAmp TCP/UDP-to-Webhook gateway and decode API.",
+    "name": "GpsHook Hardware GPS Gateway API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "item": [
+    {
+      "item": [
+        {
+          "name": "Service health probe",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "healthz"
+              ],
+              "raw": "{{baseUrl}}/healthz"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Health & Meta"
+    },
+    {
+      "item": [
+        {
+          "name": "Request 5-device sandbox API key",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "sandbox-key"
+              ],
+              "raw": "{{baseUrl}}/v1/auth/sandbox-key"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Public hex/ASCII packet dissector for the web workbench",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"packet\": \"string\",\n  \"proto\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "inspect"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/inspect"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Calculate exact monthly bill breakdown for a plan and device count",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "pricing"
+              ],
+              "query": [
+                {
+                  "description": "Monthly active device count",
+                  "disabled": true,
+                  "key": "devices",
+                  "value": ""
+                },
+                {
+                  "description": "Pricing tier identifier",
+                  "disabled": true,
+                  "key": "plan",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/demo/pricing"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Simulate OpenStreetMap fleet routes and derived events (trip.started, trip.ended, idle.exceeded, geofence.dwell) without storage",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "simulate"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/simulate"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Request 5-device sandbox API key (alias of /v1/auth/sandbox-key)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sandbox",
+                "key"
+              ],
+              "raw": "{{baseUrl}}/v1/sandbox/key"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Demo & Sandbox"
+    },
+    {
+      "item": [
+        {
+          "name": "Create Stripe Checkout Session for starter, fleet, or scale",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\",\n  \"interval\": \"monthly\",\n  \"plan\": \"starter\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "checkout"
+              ],
+              "query": [
+                {
+                  "description": "Billing interval",
+                  "disabled": true,
+                  "key": "interval",
+                  "value": ""
+                },
+                {
+                  "description": "Paid plan tier",
+                  "disabled": true,
+                  "key": "plan",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/billing/checkout"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Redirect to customer-scoped Stripe Billing Portal session",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "portal"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/portal"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create customer-scoped Stripe Billing Portal session",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "portal"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/portal"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Stripe billing webhook receiver",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stripe",
+                "webhook"
+              ],
+              "raw": "{{baseUrl}}/v1/stripe/webhook"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Monthly active devices, packet count, and hard spend cap",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "usage"
+              ],
+              "raw": "{{baseUrl}}/v1/usage"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Set hard monthly spend cap in USD cents",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"alert_webhook_url\": \"string\",\n  \"hard_spend_cap_cents\": {}\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "usage",
+                "cap"
+              ],
+              "raw": "{{baseUrl}}/v1/usage/cap"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Auth & Billing"
+    },
+    {
+      "item": [
+        {
+          "name": "List webhook routes",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes"
+              ],
+              "raw": "{{baseUrl}}/v1/routes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create HMAC-SHA256 webhook destination",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"ack_mode\": \"ack_on_parse\",\n  \"batch_max_events\": 0,\n  \"batch_max_wait_ms\": 0,\n  \"derived_events\": false,\n  \"dwell_threshold_sec\": 0,\n  \"format\": \"canonical\",\n  \"idle_threshold_sec\": 0,\n  \"name\": \"string\",\n  \"webhook_url\": \"https://example.com/webhook\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes"
+              ],
+              "raw": "{{baseUrl}}/v1/routes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get webhook route metadata (secret omitted)",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update webhook route settings",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"ack_mode\": \"ack_on_parse\",\n  \"batch_max_events\": 0,\n  \"batch_max_wait_ms\": 0,\n  \"derived_events\": false,\n  \"dwell_threshold_sec\": 0,\n  \"enabled\": false,\n  \"format\": \"canonical\",\n  \"idle_threshold_sec\": 0,\n  \"webhook_url\": \"https://example.com/webhook\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete webhook route",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rotate HMAC-SHA256 webhook signing secret",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id",
+                "rotate-secret"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id/rotate-secret",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send a synthetic signed test telemetry event without enqueueing retries",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id",
+                "test"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id/test",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Routes & Partners"
+    },
+    {
+      "item": [
+        {
+          "name": "Verify an Ed25519 proof-of-receipt certificate and optional payload SHA-256 digest",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"payload\": \"string\",\n  \"payload_sha256\": \"string\",\n  \"receipt\": {}\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "receipts",
+                "verify"
+              ],
+              "raw": "{{baseUrl}}/v1/receipts/verify"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Receipts & Shares"
+    },
+    {
+      "item": [
+        {
+          "name": "Ingest OsmAnd / Traccar HTTP GET tracker fix",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ingest",
+                "osmand"
+              ],
+              "raw": "{{baseUrl}}/ingest/osmand"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ingest OsmAnd / Traccar HTTP POST tracker fix",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ingest",
+                "osmand"
+              ],
+              "raw": "{{baseUrl}}/ingest/osmand"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Stateless hex/binary/ASCII decode to gpshook.telemetry/v1 or GeoJSON",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/octet-stream"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "decode"
+              ],
+              "query": [
+                {
+                  "description": "Output format (canonical or geojson)",
+                  "disabled": true,
+                  "key": "format",
+                  "value": ""
+                },
+                {
+                  "description": "Optional protocol parser hint",
+                  "disabled": true,
+                  "key": "proto",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/decode"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List registered masked devices",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "devices"
+              ],
+              "raw": "{{baseUrl}}/v1/devices"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register tracker IMEI (SHA-256 allowlist)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_ips\": [\n    \"string\"\n  ],\n  \"imei\": \"string\",\n  \"label\": \"string\",\n  \"proto\": \"string\",\n  \"protocol_password\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "devices"
+              ],
+              "raw": "{{baseUrl}}/v1/devices"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deregister device IMEI and close active socket",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "devices",
+                ":imei"
+              ],
+              "raw": "{{baseUrl}}/v1/devices/:imei",
+              "variable": [
+                {
+                  "key": "imei",
+                  "value": "example_imei"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send downlink Codec 12 or Queclink AT+GT command",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"command\": \"string\",\n  \"type\": \"teltonika_codec12\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "devices",
+                ":imei",
+                "command"
+              ],
+              "raw": "{{baseUrl}}/v1/devices/:imei/command",
+              "variable": [
+                {
+                  "key": "imei",
+                  "value": "example_imei"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Live volatile-RAM socket health",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "devices",
+                ":imei",
+                "status"
+              ],
+              "raw": "{{baseUrl}}/v1/devices/:imei/status",
+              "variable": [
+                {
+                  "key": "imei",
+                  "value": "example_imei"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List circle and polygon geofences (Fleet / Scale)",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "geofences"
+              ],
+              "raw": "{{baseUrl}}/v1/geofences"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a circle or polygon geofence using integer 1e-7 degree coordinates (Fleet / Scale)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "geofences"
+              ],
+              "raw": "{{baseUrl}}/v1/geofences"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Evaluate geofence enter/exit transitions and ignition-to-ignition trip rollups on a batch of telemetry events",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "geofences",
+                "evaluate"
+              ],
+              "raw": "{{baseUrl}}/v1/geofences/evaluate"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a geofence",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "geofences",
+                ":geofence_id"
+              ],
+              "raw": "{{baseUrl}}/v1/geofences/:geofence_id",
+              "variable": [
+                {
+                  "key": "geofence_id",
+                  "value": "example_geofence_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update a geofence",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "geofences",
+                ":geofence_id"
+              ],
+              "raw": "{{baseUrl}}/v1/geofences/:geofence_id",
+              "variable": [
+                {
+                  "key": "geofence_id",
+                  "value": "example_geofence_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a geofence",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "geofences",
+                ":geofence_id"
+              ],
+              "raw": "{{baseUrl}}/v1/geofences/:geofence_id",
+              "variable": [
+                {
+                  "key": "geofence_id",
+                  "value": "example_geofence_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List API keys for the authenticated tenant",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "keys"
+              ],
+              "raw": "{{baseUrl}}/v1/keys"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mint a new API key with optional revocation of the caller key",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "keys",
+                "rotate"
+              ],
+              "raw": "{{baseUrl}}/v1/keys/rotate"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revoke an API key by prefix (cannot revoke the last active key)",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "keys",
+                ":prefix"
+              ],
+              "raw": "{{baseUrl}}/v1/keys/:prefix",
+              "variable": [
+                {
+                  "key": "prefix",
+                  "value": "example_prefix"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Core API"
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "type": "string",
+      "value": "https://api.gpshook.dev"
+    },
+    {
+      "key": "apiKey",
+      "type": "string",
+      "value": ""
+    }
+  ]
+}

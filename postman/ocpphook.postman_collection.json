@@ -1,0 +1,2032 @@
+{
+  "auth": {
+    "bearer": [
+      {
+        "key": "token",
+        "type": "string",
+        "value": "{{apiKey}}"
+      }
+    ],
+    "type": "bearer"
+  },
+  "info": {
+    "description": "Zero-storage OCPP 1.6-J & 2.0.1 WebSocket-to-Webhook gateway, edge Heartbeat absorber, synchronous Authorize router, and 1-in-flight downlink CALL proxy.",
+    "name": "OcppHook EV Charger OCPP Gateway API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "item": [
+    {
+      "item": [
+        {
+          "name": "Liveness and service version health check",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "healthz"
+              ],
+              "raw": "{{baseUrl}}/healthz"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Health & Meta"
+    },
+    {
+      "item": [
+        {
+          "name": "Issue free 2-charger sandbox API key",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "sandbox-key"
+              ],
+              "raw": "{{baseUrl}}/v1/auth/sandbox-key"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Simulate exact int64 EV charging session billing and Stripe PaymentIntent/MeterEvent payload",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"energy_wh\": 0,\n  \"idle_minutes\": 0,\n  \"preset\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "billing",
+                "simulate"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/billing/simulate"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unauthenticated virtual charger / RPC inspector endpoint",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"packet\": \"string\",\n  \"proto\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "inspect"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/inspect"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unauthenticated Eichrecht OCMF signature & energy delta verifier (20 req/min)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"ocmf\": \"string\",\n  \"public_key\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "ocmf"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/ocmf"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sign an ISO 15118 Plug & Charge CSR with an ephemeral sandbox V2G Sub-CA",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"ca_cert_pem\": \"string\",\n  \"ca_key_pem\": \"string\",\n  \"certificate_type\": \"ChargingStationCertificate\",\n  \"cp_id\": \"string\",\n  \"csr_pem\": \"string\",\n  \"preset\": \"string\",\n  \"push_to_cp_id\": \"string\",\n  \"use_sandbox_ca\": false,\n  \"validity_days\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "pnc",
+                "sign"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/pnc/sign"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Calculate monthly bill breakdown for a plan and charger count",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "pricing"
+              ],
+              "query": [
+                {
+                  "description": "Monthly active Charge Point count (defaults to 15).",
+                  "disabled": true,
+                  "key": "chargers",
+                  "value": ""
+                },
+                {
+                  "description": "Include the OCPI 2.2.1 Roaming add-on (+$49/mo).",
+                  "disabled": true,
+                  "key": "ocpi",
+                  "value": ""
+                },
+                {
+                  "description": "Additional OCPI roaming partners beyond the 1 included (0-50, +$25/mo each).",
+                  "disabled": true,
+                  "key": "ocpi_partners",
+                  "value": ""
+                },
+                {
+                  "description": "Pricing plan tier.",
+                  "disabled": true,
+                  "key": "plan",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/demo/pricing"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Generate vendor-specific OCPP WebSocket provisioning instructions and QR code matrix",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "setup-wizard"
+              ],
+              "query": [
+                {
+                  "description": "Charge Point ID",
+                  "disabled": true,
+                  "key": "cp_id",
+                  "value": ""
+                },
+                {
+                  "description": "OCPP version (1.6 or 2.0.1)",
+                  "disabled": true,
+                  "key": "ocpp_version",
+                  "value": ""
+                },
+                {
+                  "description": "Tenant slug",
+                  "disabled": true,
+                  "key": "tenant_slug",
+                  "value": ""
+                },
+                {
+                  "description": "Hardware vendor ID",
+                  "disabled": true,
+                  "key": "vendor",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/demo/setup-wizard"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Issue free 2-charger sandbox API key",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sandbox",
+                "key"
+              ],
+              "raw": "{{baseUrl}}/v1/sandbox/key"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Demo & Sandbox"
+    },
+    {
+      "item": [
+        {
+          "name": "Attach, update, or remove the OCPI 2.2.1 Roaming add-on (+$49/mo + $25/mo extra partner) or start standalone ocpi_only checkout",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"action\": \"attach\",\n  \"email\": \"dev@example.com\",\n  \"enabled\": false,\n  \"interval\": \"monthly\",\n  \"ocpi_partners\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "addons",
+                "ocpi"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/addons/ocpi"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Stripe Checkout Session for starter, network, or scale",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\",\n  \"interval\": \"monthly\",\n  \"ocpi\": false,\n  \"ocpi_partners\": 0,\n  \"plan\": \"starter\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "checkout"
+              ],
+              "query": [
+                {
+                  "description": "Billing interval (defaults to monthly).",
+                  "disabled": true,
+                  "key": "interval",
+                  "value": ""
+                },
+                {
+                  "description": "Paid plan tier (defaults to starter).",
+                  "disabled": true,
+                  "key": "plan",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/billing/checkout"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create customer-scoped Stripe Billing Portal session",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "portal"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/portal"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Process signed Stripe billing lifecycle webhook events",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stripe",
+                "webhook"
+              ],
+              "raw": "{{baseUrl}}/v1/stripe/webhook"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Monthly active chargers and hard spend cap",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "usage"
+              ],
+              "raw": "{{baseUrl}}/v1/usage"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Set hard monthly spend cap in USD cents",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"alert_webhook_url\": \"string\",\n  \"hard_spend_cap_cents\": {}\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "usage",
+                "cap"
+              ],
+              "raw": "{{baseUrl}}/v1/usage/cap"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Auth & Billing"
+    },
+    {
+      "item": [
+        {
+          "name": "List OCPI 2.2.1 roaming partners and quota",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocpi",
+                "partners"
+              ],
+              "raw": "{{baseUrl}}/v1/ocpi/partners"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create an OCPI 2.2.1 partner and mint one-time TOKEN_A",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"country_code\": \"string\",\n  \"name\": \"string\",\n  \"party_id\": \"string\",\n  \"realtime_auth\": false\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocpi",
+                "partners"
+              ],
+              "raw": "{{baseUrl}}/v1/ocpi/partners"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get OCPI partner status and push counters",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocpi",
+                "partners",
+                ":partner_id"
+              ],
+              "raw": "{{baseUrl}}/v1/ocpi/partners/:partner_id",
+              "variable": [
+                {
+                  "key": "partner_id",
+                  "value": "example_partner_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update OCPI partner display name or realtime Authorize flag",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"name\": \"string\",\n  \"realtime_auth\": false\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocpi",
+                "partners",
+                ":partner_id"
+              ],
+              "raw": "{{baseUrl}}/v1/ocpi/partners/:partner_id",
+              "variable": [
+                {
+                  "key": "partner_id",
+                  "value": "example_partner_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete OCPI partner and revoke tokens",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocpi",
+                "partners",
+                ":partner_id"
+              ],
+              "raw": "{{baseUrl}}/v1/ocpi/partners/:partner_id",
+              "variable": [
+                {
+                  "key": "partner_id",
+                  "value": "example_partner_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Initiate outbound OCPI 2.2.1 credentials handshake using partner versions_url and token_a",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"token_a\": \"string\",\n  \"versions_url\": \"https://example.com/webhook\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocpi",
+                "partners",
+                ":partner_id",
+                "connect"
+              ],
+              "raw": "{{baseUrl}}/v1/ocpi/partners/:partner_id/connect",
+              "variable": [
+                {
+                  "key": "partner_id",
+                  "value": "example_partner_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rotate OCPI partner handshake TOKEN_A",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocpi",
+                "partners",
+                ":partner_id",
+                "rotate"
+              ],
+              "raw": "{{baseUrl}}/v1/ocpi/partners/:partner_id/rotate",
+              "variable": [
+                {
+                  "key": "partner_id",
+                  "value": "example_partner_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Push all published locations and tariffs to an active OCPI partner",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocpi",
+                "partners",
+                ":partner_id",
+                "sync"
+              ],
+              "raw": "{{baseUrl}}/v1/ocpi/partners/:partner_id/sync",
+              "variable": [
+                {
+                  "key": "partner_id",
+                  "value": "example_partner_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List webhook routes",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes"
+              ],
+              "raw": "{{baseUrl}}/v1/routes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create HMAC-SHA256 webhook and Authorize callout route",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"authorize_webhook_url\": \"string\",\n  \"batch_max_events\": 0,\n  \"batch_max_wait_ms\": 0,\n  \"fallback_policy\": \"allowlist\",\n  \"include_raw_frame\": false,\n  \"name\": \"string\",\n  \"pnc_webhook_url\": \"string\",\n  \"webhook_url\": \"https://example.com/webhook\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes"
+              ],
+              "raw": "{{baseUrl}}/v1/routes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get route",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update route",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"authorize_webhook_url\": \"string\",\n  \"batch_max_events\": 0,\n  \"batch_max_wait_ms\": 0,\n  \"enabled\": false,\n  \"fallback_policy\": \"allowlist\",\n  \"include_raw_frame\": false,\n  \"pnc_webhook_url\": \"string\",\n  \"webhook_url\": \"https://example.com/webhook\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete route",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send signed ocpphook.event/v1 test webhook",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id",
+                "test"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id/test",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Routes & Partners"
+    },
+    {
+      "item": [
+        {
+          "name": "Get tenant Stripe EV session billing bridge tariff config (redacted)",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing-bridge"
+              ],
+              "raw": "{{baseUrl}}/v1/billing-bridge"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Configure tenant Stripe EV session billing bridge rates and encrypted Stripe key (paid plans)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"auto_dispatch_on_stop\": false,\n  \"currency\": \"string\",\n  \"default_stripe_customer_id\": \"string\",\n  \"idle_fee_per_min_cents\": 0,\n  \"min_charge_cents\": 0,\n  \"mode\": \"payment_intent\",\n  \"price_per_kwh_cents\": 0,\n  \"require_ocmf\": false,\n  \"session_fee_cents\": 0,\n  \"stripe_api_key\": \"string\",\n  \"stripe_meter_event_name\": \"string\",\n  \"tax_bps\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing-bridge"
+              ],
+              "raw": "{{baseUrl}}/v1/billing-bridge"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete tenant Stripe EV session billing bridge config",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing-bridge"
+              ],
+              "raw": "{{baseUrl}}/v1/billing-bridge"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rate an EV charging session (Wh/OCMF/frame) and optionally dispatch to Stripe (paid plans)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"cp_id\": \"string\",\n  \"dispatch\": false,\n  \"energy_wh\": 0,\n  \"idle_minutes\": 0,\n  \"ocmf_payload\": \"string\",\n  \"ocmf_public_key\": \"string\",\n  \"stripe_customer_id\": \"string\",\n  \"transaction_id\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing-bridge",
+                "charge"
+              ],
+              "raw": "{{baseUrl}}/v1/billing-bridge/charge"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List registered Charge Point IDs",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "chargers"
+              ],
+              "raw": "{{baseUrl}}/v1/chargers"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Provision Charge Point ID and Basic Auth credentials",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"cp_id\": \"string\",\n  \"label\": \"string\",\n  \"password\": \"string\",\n  \"proto_hint\": \"\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "chargers"
+              ],
+              "raw": "{{baseUrl}}/v1/chargers"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List live WebSocket ONLINE/OFFLINE presence for all tenant chargers",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "chargers",
+                "status"
+              ],
+              "raw": "{{baseUrl}}/v1/chargers/status"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rotate charger Basic Auth password or metadata",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"label\": \"string\",\n  \"password\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "chargers",
+                ":cp_id"
+              ],
+              "raw": "{{baseUrl}}/v1/chargers/:cp_id",
+              "variable": [
+                {
+                  "key": "cp_id",
+                  "value": "example_cp_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete registered Charge Point ID",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "chargers",
+                ":cp_id"
+              ],
+              "raw": "{{baseUrl}}/v1/chargers/:cp_id",
+              "variable": [
+                {
+                  "key": "cp_id",
+                  "value": "example_cp_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send serialized unified or raw downlink OCPP CALL",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"action\": \"string\",\n  \"availability\": \"string\",\n  \"certificate\": \"string\",\n  \"certificate_chain\": \"string\",\n  \"certificate_hash_data\": {},\n  \"certificate_type\": \"string\",\n  \"certificate_types\": [\n    \"string\"\n  ],\n  \"charging_profile\": {},\n  \"command\": \"string\",\n  \"connector_id\": {},\n  \"evse_id\": {},\n  \"id_tag\": \"string\",\n  \"id_token_type\": \"string\",\n  \"ocpp_action\": \"string\",\n  \"payload\": {},\n  \"profile_id\": {},\n  \"purpose\": \"string\",\n  \"requested_message\": \"string\",\n  \"reset_type\": \"string\",\n  \"stack_level\": {},\n  \"timeout_ms\": 0,\n  \"transaction_id\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "chargers",
+                ":cp_id",
+                "call"
+              ],
+              "raw": "{{baseUrl}}/v1/chargers/:cp_id/call",
+              "variable": [
+                {
+                  "key": "cp_id",
+                  "value": "example_cp_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get vendor provisioning steps, QR matrix, and live WebSocket status for one charger",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "chargers",
+                ":cp_id",
+                "setup"
+              ],
+              "query": [
+                {
+                  "description": "OCPP version",
+                  "disabled": true,
+                  "key": "ocpp_version",
+                  "value": ""
+                },
+                {
+                  "description": "Hardware vendor ID",
+                  "disabled": true,
+                  "key": "vendor",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/chargers/:cp_id/setup",
+              "variable": [
+                {
+                  "key": "cp_id",
+                  "value": "example_cp_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Live volatile-RAM charger WebSocket status",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "chargers",
+                ":cp_id",
+                "status"
+              ],
+              "raw": "{{baseUrl}}/v1/chargers/:cp_id/status",
+              "variable": [
+                {
+                  "key": "cp_id",
+                  "value": "example_cp_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sync up to 50,000 SHA-256(idTag) tokens for edge Authorize fallback",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"tags\": [\n    {\n      \"expires_at\": \"string\",\n      \"id_tag\": \"string\",\n      \"label\": \"string\",\n      \"sha256\": \"string\"\n    }\n  ]\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "id-tags"
+              ],
+              "raw": "{{baseUrl}}/v1/id-tags"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete pre-hashed idTag token",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "id-tags",
+                ":sha256_hex"
+              ],
+              "raw": "{{baseUrl}}/v1/id-tags/:sha256_hex",
+              "variable": [
+                {
+                  "key": "sha256_hex",
+                  "value": "example_sha256_hex"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List dynamic site load-balancing groups (Network / Scale)",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "load-groups"
+              ],
+              "raw": "{{baseUrl}}/v1/load-groups"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a dynamic site load-balancing group (Network / Scale)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"group_id\": \"string\",\n  \"members\": [\n    {}\n  ],\n  \"min_per_charger_watts\": 0,\n  \"name\": \"string\",\n  \"phases\": 1,\n  \"safety_margin_watts\": 0,\n  \"site_limit_watts\": 0,\n  \"strategy\": \"equal\",\n  \"unit\": \"A\",\n  \"voltage_v\": 0,\n  \"wiring\": \"ll\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "load-groups"
+              ],
+              "raw": "{{baseUrl}}/v1/load-groups"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a load group",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "load-groups",
+                ":group_id"
+              ],
+              "raw": "{{baseUrl}}/v1/load-groups/:group_id",
+              "variable": [
+                {
+                  "key": "group_id",
+                  "value": "example_group_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update a load group",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"group_id\": \"string\",\n  \"members\": [\n    {}\n  ],\n  \"min_per_charger_watts\": 0,\n  \"name\": \"string\",\n  \"phases\": 1,\n  \"safety_margin_watts\": 0,\n  \"site_limit_watts\": 0,\n  \"strategy\": \"equal\",\n  \"unit\": \"A\",\n  \"voltage_v\": 0,\n  \"wiring\": \"ll\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "load-groups",
+                ":group_id"
+              ],
+              "raw": "{{baseUrl}}/v1/load-groups/:group_id",
+              "variable": [
+                {
+                  "key": "group_id",
+                  "value": "example_group_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a load group",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "load-groups",
+                ":group_id"
+              ],
+              "raw": "{{baseUrl}}/v1/load-groups/:group_id",
+              "variable": [
+                {
+                  "key": "group_id",
+                  "value": "example_group_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Compute water-filling site power limits and dispatch OCPP SetChargingProfile",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "load-groups",
+                ":group_id",
+                "rebalance"
+              ],
+              "raw": "{{baseUrl}}/v1/load-groups/:group_id/rebalance",
+              "variable": [
+                {
+                  "key": "group_id",
+                  "value": "example_group_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Stateless OCPP 1.6-J / 2.0.1 frame normalization and trace linting",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "normalize"
+              ],
+              "query": [
+                {
+                  "description": "Optional Charge Point ID to embed in the normalized event.",
+                  "disabled": true,
+                  "key": "cp_id",
+                  "value": ""
+                },
+                {
+                  "description": "Optional OCPP dialect hint (1.6 or 2.0.1).",
+                  "disabled": true,
+                  "key": "proto",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/normalize"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify German Eichrecht OCMF ECDSA signed metering frame (paid plans)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"ocmf\": \"string\",\n  \"public_key\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocmf",
+                "verify"
+              ],
+              "raw": "{{baseUrl}}/v1/ocmf/verify"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get OCPI 2.2.1 CPO identity, open-data feed flag, and ZDR pull proxy settings",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocpi",
+                "config"
+              ],
+              "raw": "{{baseUrl}}/v1/ocpi/config"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update OCPI 2.2.1 CPO identity, open-data feed flag, and ZDR pull proxy webhook",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"business_name\": \"string\",\n  \"country_code\": \"string\",\n  \"ocpi_versions_url\": \"https://example.com/webhook\",\n  \"party_id\": \"string\",\n  \"public_feed\": false,\n  \"pull_secret\": \"string\",\n  \"pull_webhook_url\": \"https://example.com/webhook\",\n  \"website\": \"https://example.com/webhook\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocpi",
+                "config"
+              ],
+              "raw": "{{baseUrl}}/v1/ocpi/config"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Emit OCPI 2.2.1 Location, Session, or CDR object from exact integer EVSE units",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"cdr\": {},\n  \"kind\": \"location\",\n  \"location\": {},\n  \"session\": {}\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocpi",
+                "emit"
+              ],
+              "raw": "{{baseUrl}}/v1/ocpi/emit"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List static OCPI 2.2.1 locations and EVSE-to-cp_id mappings",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocpi",
+                "locations"
+              ],
+              "raw": "{{baseUrl}}/v1/ocpi/locations"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create or update an OCPI 2.2.1 location and EVSE-to-cp_id mapping",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"address\": \"string\",\n  \"city\": \"string\",\n  \"country\": \"string\",\n  \"evses\": [\n    {}\n  ],\n  \"latitude_e7\": 0,\n  \"location_id\": \"string\",\n  \"longitude_e7\": 0,\n  \"name\": \"string\",\n  \"publish\": false,\n  \"time_zone\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocpi",
+                "locations"
+              ],
+              "raw": "{{baseUrl}}/v1/ocpi/locations"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get one OCPI location mapping",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocpi",
+                "locations",
+                ":location_id"
+              ],
+              "raw": "{{baseUrl}}/v1/ocpi/locations/:location_id",
+              "variable": [
+                {
+                  "key": "location_id",
+                  "value": "example_location_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Upsert an OCPI location by ID",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"address\": \"string\",\n  \"city\": \"string\",\n  \"country\": \"string\",\n  \"evses\": [\n    {}\n  ],\n  \"latitude_e7\": 0,\n  \"location_id\": \"string\",\n  \"longitude_e7\": 0,\n  \"name\": \"string\",\n  \"publish\": false,\n  \"time_zone\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocpi",
+                "locations",
+                ":location_id"
+              ],
+              "raw": "{{baseUrl}}/v1/ocpi/locations/:location_id",
+              "variable": [
+                {
+                  "key": "location_id",
+                  "value": "example_location_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete an OCPI location mapping",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocpi",
+                "locations",
+                ":location_id"
+              ],
+              "raw": "{{baseUrl}}/v1/ocpi/locations/:location_id",
+              "variable": [
+                {
+                  "key": "location_id",
+                  "value": "example_location_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List static OCPI 2.2.1 tariffs",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocpi",
+                "tariffs"
+              ],
+              "raw": "{{baseUrl}}/v1/ocpi/tariffs"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Validate and upsert an OCPI 2.2.1 tariff and push to active partners",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"currency\": \"string\",\n  \"elements\": [\n    {}\n  ],\n  \"last_updated\": \"string\",\n  \"tariff_id\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocpi",
+                "tariffs"
+              ],
+              "raw": "{{baseUrl}}/v1/ocpi/tariffs"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get one OCPI tariff",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocpi",
+                "tariffs",
+                ":tariff_id"
+              ],
+              "raw": "{{baseUrl}}/v1/ocpi/tariffs/:tariff_id",
+              "variable": [
+                {
+                  "key": "tariff_id",
+                  "value": "example_tariff_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Upsert an OCPI tariff by ID",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"currency\": \"string\",\n  \"elements\": [\n    {}\n  ],\n  \"last_updated\": \"string\",\n  \"tariff_id\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocpi",
+                "tariffs",
+                ":tariff_id"
+              ],
+              "raw": "{{baseUrl}}/v1/ocpi/tariffs/:tariff_id",
+              "variable": [
+                {
+                  "key": "tariff_id",
+                  "value": "example_tariff_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete an OCPI tariff",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ocpi",
+                "tariffs",
+                ":tariff_id"
+              ],
+              "raw": "{{baseUrl}}/v1/ocpi/tariffs/:tariff_id",
+              "variable": [
+                {
+                  "key": "tariff_id",
+                  "value": "example_tariff_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sign an ISO 15118 Plug & Charge CSR and optionally push CertificateSigned to a live charger (paid plans)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"ca_cert_pem\": \"string\",\n  \"ca_key_pem\": \"string\",\n  \"certificate_type\": \"ChargingStationCertificate\",\n  \"cp_id\": \"string\",\n  \"csr_pem\": \"string\",\n  \"preset\": \"string\",\n  \"push_to_cp_id\": \"string\",\n  \"use_sandbox_ca\": false,\n  \"validity_days\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "pnc",
+                "sign-csr"
+              ],
+              "raw": "{{baseUrl}}/v1/pnc/sign-csr"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Core API"
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "type": "string",
+      "value": "https://api.ocpphook.dev"
+    },
+    {
+      "key": "apiKey",
+      "type": "string",
+      "value": ""
+    }
+  ]
+}

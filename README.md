@@ -1,8 +1,8 @@
 # Isomerica SDKs & No-Code Connectors (MIT License)
 
-Auto-generated **zero-dependency** typed TypeScript/ESM and Python SDKs, **Make.com** scenario blueprints, and **Zapier Platform CLI** app definitions for all 17 [isomerica labs](https://isomerica.net) `*hook.dev` APIs — generated straight from live `openapi.json` specs (`733` typed operations).
+Auto-generated **zero-dependency** typed TypeScript/ESM and Python SDKs, **Make.com** scenario blueprints, and **Zapier Platform CLI** app definitions for all 18 [isomerica labs](https://isomerica.net) `*hook.dev` APIs — generated straight from live `openapi.json` specs (`747` typed operations).
 
-## Included Services (17)
+## Included Services (18)
 
 | Service | TypeScript / ESM | Python | Postman v2.1 | Bruno v1 |
 |---|---|---|---|---|
@@ -23,6 +23,7 @@ Auto-generated **zero-dependency** typed TypeScript/ESM and Python SDKs, **Make.
 | [`joinhook.dev`](https://joinhook.dev) | `@isomerica/joinhook` | `isomerica-joinhook` | [`/postman.json`](https://joinhook.dev/postman.json) | [`/bruno.json`](https://joinhook.dev/bruno.json) |
 | [`epcishook.dev`](https://epcishook.dev) | `@isomerica/epcishook` | `isomerica-epcishook` | [`/postman.json`](https://epcishook.dev/postman.json) | [`/bruno.json`](https://epcishook.dev/bruno.json) |
 | [`railhook.dev`](https://railhook.dev) | `@isomerica/railhook` | `isomerica-railhook` | [`/postman.json`](https://railhook.dev/postman.json) | [`/bruno.json`](https://railhook.dev/bruno.json) |
+| [`dpphook.dev`](https://dpphook.dev) | `@isomerica/dpphook` | `isomerica-dpphook` | [`/postman.json`](https://dpphook.dev/postman.json) | [`/bruno.json`](https://dpphook.dev/bruno.json) |
 
 ## Webhook Signature Verification
 
@@ -30,8 +31,9 @@ Every TypeScript SDK exports `verifyHookSignature` (sync `node:crypto` `timingSa
 
 ## No-Code Connectors
 
-- **Make.com:** [`connectors/make/`](connectors/make/) — 17 per-service scenario blueprints plus `00-webhook-pipeline-blueprint.json` (`SieveHook -> MapHook -> JoinHook -> SpoolHook`).
-- **Zapier Platform CLI:** [`connectors/zapier/`](connectors/zapier/) — 17 ready-to-push Zapier CLI apps (`authentication.js`, webhook trigger, and API actions).
+- **Make.com:** [`connectors/make/`](connectors/make/) — 18 per-service scenario blueprints plus `00-webhook-pipeline-blueprint.json` (`SieveHook -> MapHook -> JoinHook -> SpoolHook`).
+- **Zapier Platform CLI:** [`connectors/zapier/`](connectors/zapier/) — 18 ready-to-push Zapier CLI apps (`authentication.js`, webhook trigger, and API actions).
+- **Postman v2.1 Collections:** [`postman/`](postman/) — 18 verified collections plus `scripts/export_postman.py`.
 - **n8n Templates:** [`github.com/dnoe/isomerica-n8n-templates`](https://github.com/dnoe/isomerica-n8n-templates).
 
 ## Regenerate & Test

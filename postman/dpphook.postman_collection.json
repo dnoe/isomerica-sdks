@@ -1,0 +1,310 @@
+{
+  "auth": {
+    "bearer": [
+      {
+        "key": "token",
+        "type": "string",
+        "value": "{{apiKey}}"
+      }
+    ],
+    "type": "bearer"
+  },
+  "info": {
+    "description": "Zero-retention, zero-float EU Regulation (EU) 2023/1542 Annex XIII Battery Passport & ESPR Digital Product Passport validation, role-based view splitting, ISO/IEC 18004 Art. 13 QR generation, and Ed25519 verification receipts.",
+    "name": "dpphook API \u2014 EU Battery Passport & ESPR Digital Product Passport",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "0.1.0"
+  },
+  "item": [
+    {
+      "item": [
+        {
+          "name": "Decode GS1 Digital Link URI or barcode string (demo)",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "decode"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/decode"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Generate an Art. 13 GS1 Digital Link QR code SVG (demo)",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "qr"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/qr"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deterministically redact identifiers preserving Mod-10 check digits (demo)",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "redact"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/redact"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Split a Battery Passport into public/recycler/authority view (demo)",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "split"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/split"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Validate a DPP JSON-LD payload (unbilled demo, 1 MiB max)",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "validate"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/validate"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Demo & Sandbox"
+    },
+    {
+      "item": [
+        {
+          "name": "Inspect current period passport unit usage and bill",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "usage"
+              ],
+              "raw": "{{baseUrl}}/v1/usage"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update monthly hard spend cap in cents",
+          "request": {
+            "header": [],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "usage",
+                "cap"
+              ],
+              "raw": "{{baseUrl}}/v1/usage/cap"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Auth & Billing"
+    },
+    {
+      "item": [
+        {
+          "name": "List inbound webhook routes",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes"
+              ],
+              "raw": "{{baseUrl}}/v1/routes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create inbound webhook route",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes"
+              ],
+              "raw": "{{baseUrl}}/v1/routes"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Routes & Partners"
+    },
+    {
+      "item": [
+        {
+          "name": "Decode GS1 Digital Link or barcode (authenticated)",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "decode"
+              ],
+              "raw": "{{baseUrl}}/v1/decode"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Generate Art. 13 QR SVG or PNG (authenticated)",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "qr"
+              ],
+              "raw": "{{baseUrl}}/v1/qr"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Redact DPP identifiers (authenticated)",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "redact"
+              ],
+              "raw": "{{baseUrl}}/v1/redact"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Split Battery Passport by Annex XIII role (authenticated)",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "split"
+              ],
+              "raw": "{{baseUrl}}/v1/split"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Validate DPP JSON-LD (authenticated, optional Ed25519 receipt)",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "validate"
+              ],
+              "raw": "{{baseUrl}}/v1/validate"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Core API"
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "type": "string",
+      "value": "https://api.dpphook.dev"
+    },
+    {
+      "key": "apiKey",
+      "type": "string",
+      "value": ""
+    }
+  ]
+}

@@ -1,0 +1,1584 @@
+{
+  "auth": {
+    "bearer": [
+      {
+        "key": "token",
+        "type": "string",
+        "value": "{{apiKey}}"
+      }
+    ],
+    "type": "bearer"
+  },
+  "info": {
+    "description": "Volatile-RAM IATA Cargo-IMP, Cargo-XML, ONE Record JSON-LD, SMTP-to-webhook, and SFTP-to-webhook API, with opt-in TTL-scoped Hosted ONE Record and persisted AWB timeline storage.",
+    "name": "CargoHook Air-Cargo Protocol API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "item": [
+    {
+      "item": [
+        {
+          "name": "Service health check",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "healthz"
+              ],
+              "raw": "{{baseUrl}}/healthz"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Health & Meta"
+    },
+    {
+      "item": [
+        {
+          "name": "Public IATA AWB Mod-7 check-digit validator",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"awb\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "awb"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/awb"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Public Cargo-IMP / Type B sandbox inspector (32 KiB max)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "inspect"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "audit",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/demo/inspect"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Public monthly CargoHook vs legacy VAN pricing calculator",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"plan\": \"sandbox\",\n  \"units\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "pricing"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/pricing"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check IATA SHC codes or raw FWB/FFM for DGR segregation & lithium-battery warnings (unauthenticated demo)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "shc-check"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/shc-check"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Stitch demo presets or mixed Cargo-IMP/Cargo-XML payloads into AWB timelines (unauthenticated demo)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"messages\": [\n    \"string\"\n  ],\n  \"preset\": \"emirates-happy-path\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "timeline",
+                "stitch"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/timeline/stitch"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Issue a free Sandbox API key (250 units/mo)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sandbox",
+                "key"
+              ],
+              "raw": "{{baseUrl}}/v1/sandbox/key"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Demo & Sandbox"
+    },
+    {
+      "item": [
+        {
+          "name": "302 redirect to Stripe Checkout for ?plan=starter|production|scale&interval=monthly|annual",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "checkout"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "interval",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "plan",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/billing/checkout"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create dynamic Stripe Checkout session for starter, production, or scale (monthly or annual)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\",\n  \"interval\": \"monthly\",\n  \"plan\": \"starter\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "checkout"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "interval",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "plan",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/billing/checkout"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create customer-scoped Stripe Billing Portal session using Bearer API key",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "portal"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/portal"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get current billing period usage and spend cap",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "usage"
+              ],
+              "raw": "{{baseUrl}}/v1/usage"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Set hard monthly spend cap in USD cents",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"alert_webhook_url\": \"string\",\n  \"hard_spend_cap_cents\": {}\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "usage",
+                "cap"
+              ],
+              "raw": "{{baseUrl}}/v1/usage/cap"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Receive signed Stripe subscription & invoice lifecycle webhooks",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "webhooks",
+                "stripe"
+              ],
+              "raw": "{{baseUrl}}/v1/webhooks/stripe"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Auth & Billing"
+    },
+    {
+      "item": [
+        {
+          "name": "List inbound SMTP-to-webhook routes",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes"
+              ],
+              "raw": "{{baseUrl}}/v1/routes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create an @in.cargohook.dev SMTP-to-webhook route",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_senders\": [\n    \"string\"\n  ],\n  \"name\": \"string\",\n  \"output_format\": \"json\",\n  \"stitch_timelines\": false,\n  \"webhook_url\": \"https://example.com/webhook\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes"
+              ],
+              "raw": "{{baseUrl}}/v1/routes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get an inbound SMTP-to-webhook route",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update an inbound SMTP-to-webhook route",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_senders\": [\n    \"string\"\n  ],\n  \"enabled\": false,\n  \"name\": \"string\",\n  \"output_format\": \"json\",\n  \"stitch_timelines\": false,\n  \"webhook_url\": \"https://example.com/webhook\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete an inbound SMTP-to-webhook route",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send a signed test webhook delivery for an inbound route",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id",
+                "test"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id/test",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Routes & Partners"
+    },
+    {
+      "item": [
+        {
+          "name": "List zero-disk sftp.cargohook.dev push-only SFTP inboxes",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create sftp.cargohook.dev push-only SFTP inbox (crg_<slug>, 10 MiB)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_cidrs\": [\n    \"string\"\n  ],\n  \"error_webhook_url\": \"string\",\n  \"hold_temp_files\": false,\n  \"label\": \"string\",\n  \"output_format\": \"json\",\n  \"password_auth_disabled\": false,\n  \"public_keys\": [\n    \"string\"\n  ],\n  \"reject_empty_files\": false,\n  \"slug\": \"string\",\n  \"sync_reject_invalid\": false,\n  \"username\": \"string\",\n  \"webhook_secret\": \"string\",\n  \"webhook_url\": \"https://example.com/webhook\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get an SFTP inbox",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update an SFTP inbox",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_cidrs\": [\n    \"string\"\n  ],\n  \"disabled\": false,\n  \"error_webhook_url\": \"string\",\n  \"hold_temp_files\": false,\n  \"label\": \"string\",\n  \"output_format\": \"json\",\n  \"password_auth_disabled\": false,\n  \"reject_empty_files\": false,\n  \"sync_reject_invalid\": false,\n  \"webhook_secret\": \"string\",\n  \"webhook_url\": \"https://example.com/webhook\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete an SFTP inbox",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add an SSH public key to an SFTP inbox",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"label\": \"string\",\n  \"public_key\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id",
+                "keys"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id/keys",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove an SSH public key from an SFTP inbox",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id",
+                "keys",
+                ":key_id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id/keys/:key_id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                },
+                {
+                  "key": "key_id",
+                  "value": "example_key_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rotate or enable SFTP inbox password",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id",
+                "rotate-password"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id/rotate-password",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List tenant Managed SFTP Pull sources and quotas",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a Managed SFTP Pull source backed by Cloud KMS SSH keys",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Probe and fetch SSH host-key fingerprints for Managed SFTP Pull pinning",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                "probe-hostkey"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/probe-hostkey"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update mutable Managed SFTP Pull source settings",
+          "request": {
+            "header": [],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Pause Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "pause"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/pause",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Trigger immediate poll on Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "poll-now"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/poll-now",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Promote pending SSH key to active",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "promote-key"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/promote-key",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Generate pending SSH key version for zero-downtime rotation",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "rotate-key"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/rotate-key",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "SFTP"
+    },
+    {
+      "item": [
+        {
+          "name": "Public read-only IATA ONE Record JSON-LD LogisticsObject dereference endpoint",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "one-record",
+                "logistics-objects",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/one-record/logistics-objects/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Run EU ICS2 Release 3 and US ACAS CBP 7+1 pre-loading security readiness audit",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "audit"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "audit",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/audit"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Convert between Cargo-IMP, Cargo-XML (XFWB/XFHL/XFSU), ONE Record JSON-LD, and Domain JSON",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"awb\": {\n    \"airline_name\": \"string\",\n    \"check_digit\": \"string\",\n    \"formatted\": \"string\",\n    \"prefix\": \"string\",\n    \"serial\": \"string\",\n    \"valid\": false\n  },\n  \"compliance_audit\": {\n    \"acas_ready\": false,\n    \"errors\": [\n      {}\n    ],\n    \"ics2_ready\": false,\n    \"message_type\": \"string\",\n    \"profile\": \"ics2\",\n    \"ready\": false,\n    \"score\": 0,\n    \"summary\": \"string\",\n    \"warnings\": [\n      {}\n    ]\n  },\n  \"envelope\": {\n    \"origin\": \"string\",\n    \"origin_timestamp\": \"string\",\n    \"priority\": \"string\",\n    \"recipients\": [\n      {}\n    ]\n  },\n  \"ffm\": {\n    \"consignments\": {},\n    \"date\": \"string\",\n    \"flight\": \"string\",\n    \"loading_station\": \"string\",\n    \"sequence_number\": \"string\",\n    \"ulds\": [\n      {}\n    ]\n  },\n  \"ffr\": {\n    \"booking_ref\": \"string\",\n    \"destination\": \"string\",\n    \"flights\": [\n      {}\n    ],\n    \"nature_of_goods\": \"string\",\n    \"origin\": \"string\",\n    \"pieces\": 0,\n    \"special_handling_codes\": [\n      {}\n    ],\n    \"weight\": {}\n  },\n  \"fhl\": {\n    \"houses\": {},\n    \"master_destination\": \"string\",\n    \"master_origin\": \"string\",\n    \"master_pieces\": 0,\n    \"master_weight\": {}\n  },\n  \"fma\": {\n    \"echoed_message_type\": \"string\",\n    \"echoed_raw\": \"string\",\n    \"echoed_version\": \"string\",\n    \"reasons\": [\n      {}\n    ],\n    \"status\": \"rejected\"\n  },\n  \"fna\": {\n    \"echoed_message_type\": \"string\",\n    \"echoed_raw\": \"string\",\n    \"echoed_version\": \"string\",\n    \"reasons\": [\n      {}\n    ],\n    \"status\": \"rejected\"\n  },\n  \"fsu\": {\n    \"destination\": \"string\",\n    \"events\": {},\n    \"origin\": \"string\",\n    \"osi\": [\n      {}\n    ],\n    \"pieces\": 0,\n    \"weight\": {}\n  },\n  \"fwb\": {\n    \"agent\": {},\n    \"charge_code\": \"string\",\n    \"charges\": [\n      {}\n    ],\n    \"consignee\": {},\n    \"currency\": \"string\",\n    \"declared_value_carriage\": \"string\",\n    \"declared_value_customs\": \"string\",\n    \"destination\": \"string\",\n    \"flights\": [\n      {}\n    ],\n    \"gross_weight\": {},\n    \"issuer_date\": \"string\",\n    \"issuer_place\": \"string\",\n    \"notify\": {},\n    \"oci\": [\n      {}\n    ],\n    \"origin\": \"string\",\n    \"osi\": [\n      {}\n    ],\n    \"payment_other_charges\": \"string\",\n    \"payment_weight_valuation\": \"string\",\n    \"pieces\": 0,\n    \"rate_lines\": [\n      {}\n    ],\n    \"shipper\": {},\n    \"special_handling_codes\": [\n      {}\n    ],\n    \"special_handling_details\": [\n      {}\n    ],\n    \"ssr\": [\n      {}\n    ]\n  },\n  \"ics2_audit\": {\n    \"diagnostics\": [\n      {}\n    ],\n    \"has_hs6\": false,\n    \"has_oci\": false,\n    \"ready\": false\n  },\n  \"idempotency_hash\": \"string\",\n  \"ldm\": {\n    \"flight\": \"string\",\n    \"lines\": {},\n    \"registration\": \"string\"\n  },\n  \"message_type\": \"string\",\n  \"mvt\": {\n    \"actual_arrival\": \"string\",\n    \"actual_departure\": \"string\",\n    \"day\": \"string\",\n    \"delays\": [\n      {}\n    ],\n    \"estimated_arrival\": \"string\",\n    \"flight\": \"string\",\n    \"next_station\": \"string\",\n    \"passengers\": \"string\",\n    \"registration\": \"string\",\n    \"station\": \"string\",\n    \"supplementary_info\": [\n      {}\n    ]\n  },\n  \"schema\": \"string\",\n  \"version\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "convert"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "to",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/convert"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Generate 69-char wrapped Cargo-IMP from Canonical JSON",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"awb\": {\n    \"airline_name\": \"string\",\n    \"check_digit\": \"string\",\n    \"formatted\": \"string\",\n    \"prefix\": \"string\",\n    \"serial\": \"string\",\n    \"valid\": false\n  },\n  \"compliance_audit\": {\n    \"acas_ready\": false,\n    \"errors\": [\n      {}\n    ],\n    \"ics2_ready\": false,\n    \"message_type\": \"string\",\n    \"profile\": \"ics2\",\n    \"ready\": false,\n    \"score\": 0,\n    \"summary\": \"string\",\n    \"warnings\": [\n      {}\n    ]\n  },\n  \"envelope\": {\n    \"origin\": \"string\",\n    \"origin_timestamp\": \"string\",\n    \"priority\": \"string\",\n    \"recipients\": [\n      {}\n    ]\n  },\n  \"ffm\": {\n    \"consignments\": {},\n    \"date\": \"string\",\n    \"flight\": \"string\",\n    \"loading_station\": \"string\",\n    \"sequence_number\": \"string\",\n    \"ulds\": [\n      {}\n    ]\n  },\n  \"ffr\": {\n    \"booking_ref\": \"string\",\n    \"destination\": \"string\",\n    \"flights\": [\n      {}\n    ],\n    \"nature_of_goods\": \"string\",\n    \"origin\": \"string\",\n    \"pieces\": 0,\n    \"special_handling_codes\": [\n      {}\n    ],\n    \"weight\": {}\n  },\n  \"fhl\": {\n    \"houses\": {},\n    \"master_destination\": \"string\",\n    \"master_origin\": \"string\",\n    \"master_pieces\": 0,\n    \"master_weight\": {}\n  },\n  \"fma\": {\n    \"echoed_message_type\": \"string\",\n    \"echoed_raw\": \"string\",\n    \"echoed_version\": \"string\",\n    \"reasons\": [\n      {}\n    ],\n    \"status\": \"rejected\"\n  },\n  \"fna\": {\n    \"echoed_message_type\": \"string\",\n    \"echoed_raw\": \"string\",\n    \"echoed_version\": \"string\",\n    \"reasons\": [\n      {}\n    ],\n    \"status\": \"rejected\"\n  },\n  \"fsu\": {\n    \"destination\": \"string\",\n    \"events\": {},\n    \"origin\": \"string\",\n    \"osi\": [\n      {}\n    ],\n    \"pieces\": 0,\n    \"weight\": {}\n  },\n  \"fwb\": {\n    \"agent\": {},\n    \"charge_code\": \"string\",\n    \"charges\": [\n      {}\n    ],\n    \"consignee\": {},\n    \"currency\": \"string\",\n    \"declared_value_carriage\": \"string\",\n    \"declared_value_customs\": \"string\",\n    \"destination\": \"string\",\n    \"flights\": [\n      {}\n    ],\n    \"gross_weight\": {},\n    \"issuer_date\": \"string\",\n    \"issuer_place\": \"string\",\n    \"notify\": {},\n    \"oci\": [\n      {}\n    ],\n    \"origin\": \"string\",\n    \"osi\": [\n      {}\n    ],\n    \"payment_other_charges\": \"string\",\n    \"payment_weight_valuation\": \"string\",\n    \"pieces\": 0,\n    \"rate_lines\": [\n      {}\n    ],\n    \"shipper\": {},\n    \"special_handling_codes\": [\n      {}\n    ],\n    \"special_handling_details\": [\n      {}\n    ],\n    \"ssr\": [\n      {}\n    ]\n  },\n  \"ics2_audit\": {\n    \"diagnostics\": [\n      {}\n    ],\n    \"has_hs6\": false,\n    \"has_oci\": false,\n    \"ready\": false\n  },\n  \"idempotency_hash\": \"string\",\n  \"ldm\": {\n    \"flight\": \"string\",\n    \"lines\": {},\n    \"registration\": \"string\"\n  },\n  \"message_type\": \"string\",\n  \"mvt\": {\n    \"actual_arrival\": \"string\",\n    \"actual_departure\": \"string\",\n    \"day\": \"string\",\n    \"delays\": [\n      {}\n    ],\n    \"estimated_arrival\": \"string\",\n    \"flight\": \"string\",\n    \"next_station\": \"string\",\n    \"passengers\": \"string\",\n    \"registration\": \"string\",\n    \"station\": \"string\",\n    \"supplementary_info\": [\n      {}\n    ]\n  },\n  \"schema\": \"string\",\n  \"version\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "generate"
+              ],
+              "raw": "{{baseUrl}}/v1/generate"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List tenant-hosted read-only IATA ONE Record JSON-LD objects (paid plans)",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "one-record",
+                "objects"
+              ],
+              "raw": "{{baseUrl}}/v1/one-record/objects"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Publish Cargo-IMP, Cargo-XML, or ONE Record JSON-LD to a hosted read-only /one-record/logistics-objects/{id} endpoint (paid plans)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "one-record",
+                "objects"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "ttl_hours",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/one-record/objects"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect a tenant-hosted ONE Record object (paid plans)",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "one-record",
+                "objects",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/one-record/objects/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revoke and delete a hosted ONE Record object (paid plans)",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "one-record",
+                "objects",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/one-record/objects/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Parse Cargo-IMP (FWB, FHL, FSU, FFM, FFR, MVT, LDM, FNA, FMA) or inbound Cargo-XML (XFWB, XFHL, XFZB, XFSU) to Domain JSON",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "raw": "<root/>"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/xml"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "parse"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "audit",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "batch",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/parse"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check IATA SHC codes or raw FWB/FFM for DGR segregation & lithium-battery warnings (authenticated, 1 unit)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "shc",
+                "check"
+              ],
+              "raw": "{{baseUrl}}/v1/shc/check"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List persisted stateful AWB timelines for the authenticated tenant",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "timelines"
+              ],
+              "raw": "{{baseUrl}}/v1/timelines"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Stitch mixed Cargo-IMP and Cargo-XML messages into deduplicated AWB milestone timelines",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"messages\": [\n    \"string\"\n  ],\n  \"persist\": false\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "timelines",
+                "stitch"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "persist",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/timelines/stitch"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Fetch a persisted stateful AWB milestone timeline",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "timelines",
+                ":awb"
+              ],
+              "raw": "{{baseUrl}}/v1/timelines/:awb",
+              "variable": [
+                {
+                  "key": "awb",
+                  "value": "example_awb"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a persisted stateful AWB milestone timeline",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "timelines",
+                ":awb"
+              ],
+              "raw": "{{baseUrl}}/v1/timelines/:awb",
+              "variable": [
+                {
+                  "key": "awb",
+                  "value": "example_awb"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Core API"
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "type": "string",
+      "value": "https://api.cargohook.dev"
+    },
+    {
+      "key": "apiKey",
+      "type": "string",
+      "value": ""
+    }
+  ]
+}

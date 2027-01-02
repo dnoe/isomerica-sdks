@@ -1,0 +1,1588 @@
+{
+  "auth": {
+    "bearer": [
+      {
+        "key": "token",
+        "type": "string",
+        "value": "{{apiKey}}"
+      }
+    ],
+    "type": "bearer"
+  },
+  "info": {
+    "description": "Zero-retention Primavera P6 .xer and MS Project MSPDI .xml parser, DCMA 14-Point validator, schedule diff API, SFTP intake, and @in.xerhook.dev webhook gateway.",
+    "name": "xerhook.dev API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "0.1.0"
+  },
+  "item": [
+    {
+      "item": [
+        {
+          "name": "Liveness health check",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "healthz"
+              ],
+              "raw": "{{baseUrl}}/healthz"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Health & Meta"
+    },
+    {
+      "item": [
+        {
+          "name": "Provision a free Sandbox API key for an email address",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "sandbox-key"
+              ],
+              "raw": "{{baseUrl}}/v1/auth/sandbox-key"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unauthenticated sandbox baseline vs. update schedule diff",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"baseline\": \"string\",\n  \"update\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "diff"
+              ],
+              "raw": "{{baseUrl}}/v1/demo/diff"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unauthenticated 64 KiB sandbox schedule parser and DCMA inspector",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/octet-stream"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "inspect"
+              ],
+              "query": [
+                {
+                  "description": "Conformance profile: dcma14, usace_nas, dot_highway, or owner_strict.",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                },
+                {
+                  "description": "Comma-separated repair flags (e.g. mojibake,pobs).",
+                  "disabled": true,
+                  "key": "repair",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/demo/inspect"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unauthenticated sandbox executive DCMA 14-Point & TIA PDF report generator",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"baseline\": \"string\",\n  \"update\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "report",
+                "pdf"
+              ],
+              "query": [
+                {
+                  "description": "Output format: pdf (default) or json (base64 envelope).",
+                  "disabled": true,
+                  "key": "format",
+                  "value": ""
+                },
+                {
+                  "description": "Conformance profile: dcma14, usace_nas, dot_highway, or owner_strict.",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                },
+                {
+                  "description": "Comma-separated repair flags (e.g. mojibake,pobs).",
+                  "disabled": true,
+                  "key": "repair",
+                  "value": ""
+                },
+                {
+                  "description": "Optional report title.",
+                  "disabled": true,
+                  "key": "title",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/demo/report/pdf"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unauthenticated sandbox .xer sanitizer (strip POBS/RISKTYPE bloat and repair CP1252)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/octet-stream"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "demo",
+                "sanitize"
+              ],
+              "query": [
+                {
+                  "description": "Output format: xer (default) or json.",
+                  "disabled": true,
+                  "key": "format",
+                  "value": ""
+                },
+                {
+                  "description": "Repair Windows-1252 mojibake bytes to UTF-8 (default true).",
+                  "disabled": true,
+                  "key": "repair_mojibake",
+                  "value": ""
+                },
+                {
+                  "description": "Strip %T POBS orphan bloat table (default true).",
+                  "disabled": true,
+                  "key": "strip_pobs",
+                  "value": ""
+                },
+                {
+                  "description": "Strip %T RISKTYPE table (default false).",
+                  "disabled": true,
+                  "key": "strip_risk_type",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/demo/sanitize"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Demo & Sandbox"
+    },
+    {
+      "item": [
+        {
+          "name": "Create a Stripe Checkout session and return a session URL (JSON) or redirect (form)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\",\n  \"interval\": \"monthly\",\n  \"plan\": \"metered_pro\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "checkout"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/checkout"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a Stripe Billing Portal session for the authenticated tenant",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "portal"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/portal"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Receive signed Stripe billing webhook events",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stripe",
+                "webhook"
+              ],
+              "raw": "{{baseUrl}}/v1/stripe/webhook"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get current billing period usage and cap",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "usage"
+              ],
+              "raw": "{{baseUrl}}/v1/usage"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update monthly hard spend cap and spend alert webhook URL",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"alert_webhook_url\": {},\n  \"hard_spend_cap_cents\": {}\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "usage",
+                "cap"
+              ],
+              "raw": "{{baseUrl}}/v1/usage/cap"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Auth & Billing"
+    },
+    {
+      "item": [
+        {
+          "name": "List @in.xerhook.dev SMTP routes",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes"
+              ],
+              "raw": "{{baseUrl}}/v1/routes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create @in.xerhook.dev SMTP route",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_senders\": [\n    \"string\"\n  ],\n  \"name\": \"string\",\n  \"pii_strict\": false,\n  \"profile\": \"string\",\n  \"repair\": \"string\",\n  \"webhook_url\": \"https://example.com/webhook\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes"
+              ],
+              "raw": "{{baseUrl}}/v1/routes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get an @in.xerhook.dev SMTP route",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update an @in.xerhook.dev SMTP route",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_senders\": [\n    \"string\"\n  ],\n  \"enabled\": false,\n  \"name\": \"string\",\n  \"pii_strict\": false,\n  \"profile\": \"string\",\n  \"repair\": \"string\",\n  \"webhook_url\": \"https://example.com/webhook\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete an @in.xerhook.dev SMTP route",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send a signed xer.route.test webhook delivery to a route",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "routes",
+                ":id",
+                "test"
+              ],
+              "raw": "{{baseUrl}}/v1/routes/:id/test",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Routes & Partners"
+    },
+    {
+      "item": [
+        {
+          "name": "List zero-disk sftp.xerhook.dev push-only SFTP inboxes",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create sftp.xerhook.dev push-only SFTP inbox (xer_<slug>, 24 MiB)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_cidrs\": [\n    \"string\"\n  ],\n  \"error_webhook_url\": \"string\",\n  \"hold_temp_files\": false,\n  \"label\": \"string\",\n  \"password_auth_disabled\": false,\n  \"pii_strict\": false,\n  \"profile\": \"string\",\n  \"public_keys\": [\n    \"string\"\n  ],\n  \"reject_empty_files\": false,\n  \"repair\": \"string\",\n  \"slug\": \"string\",\n  \"strict\": false,\n  \"sync_reject_invalid\": false,\n  \"username\": \"string\",\n  \"webhook_secret\": \"string\",\n  \"webhook_url\": \"https://example.com/webhook\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get an SFTP inbox",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update an SFTP inbox",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_cidrs\": [\n    \"string\"\n  ],\n  \"disabled\": false,\n  \"error_webhook_url\": \"string\",\n  \"hold_temp_files\": false,\n  \"label\": \"string\",\n  \"password_auth_disabled\": false,\n  \"pii_strict\": false,\n  \"profile\": \"string\",\n  \"reject_empty_files\": false,\n  \"repair\": \"string\",\n  \"strict\": false,\n  \"sync_reject_invalid\": false,\n  \"webhook_secret\": \"string\",\n  \"webhook_url\": \"https://example.com/webhook\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete an SFTP inbox",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add an SSH public key to an SFTP inbox",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"label\": \"string\",\n  \"public_key\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id",
+                "keys"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id/keys",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove an SSH public key from an SFTP inbox",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id",
+                "keys",
+                ":key_id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id/keys/:key_id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                },
+                {
+                  "key": "key_id",
+                  "value": "example_key_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rotate or enable SFTP inbox password",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "inboxes",
+                ":id",
+                "rotate-password"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/inboxes/:id/rotate-password",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Managed SFTP Pull sources and quotas",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a Managed SFTP Pull source backed by Cloud KMS SSH keys",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Probe SSH host-key fingerprints for Managed SFTP Pull pinning",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                "probe-hostkey"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/probe-hostkey"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Pause Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "pause"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/pause",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Trigger immediate poll on Managed SFTP Pull source",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "poll-now"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/poll-now",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Promote pending SSH key to active",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "promote-key"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/promote-key",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Generate pending SSH key for rotation",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sftp",
+                "pull-sources",
+                ":id",
+                "rotate-key"
+              ],
+              "raw": "{{baseUrl}}/v1/sftp/pull-sources/:id/rotate-key",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "SFTP"
+    },
+    {
+      "item": [
+        {
+          "name": "List read-only TIA and schedule diff share links",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "shares"
+              ],
+              "raw": "{{baseUrl}}/v1/shares"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a time-limited, revocable read-only TIA / schedule diff share packet",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"baseline\": \"string\",\n  \"baseline_b64\": \"string\",\n  \"baseline_base64\": \"string\",\n  \"baseline_text\": \"string\",\n  \"diff_payload\": {\n    \"added_tasks\": [\n      {}\n    ],\n    \"baseline_data_date\": \"string\",\n    \"baseline_project\": \"string\",\n    \"baseline_task_count\": 0,\n    \"constraint_changes\": [\n      {}\n    ],\n    \"critical_entered\": [\n      {}\n    ],\n    \"critical_exited\": [\n      {}\n    ],\n    \"critical_path_slip_hours_e4\": 0,\n    \"data_date_delta_days\": 0,\n    \"dcma_delta\": {},\n    \"deleted_tasks\": [\n      {}\n    ],\n    \"duration_changes\": [\n      {}\n    ],\n    \"finish_slip_days\": 0,\n    \"finish_slip_working_min\": 0,\n    \"float_erosion\": [\n      {}\n    ],\n    \"logic_changes\": [\n      {}\n    ],\n    \"milestones_slipped\": 0,\n    \"out_of_sequence_tasks\": [\n      {}\n    ],\n    \"schema\": \"xerhook.diff/v1\",\n    \"update_data_date\": \"string\",\n    \"update_project\": \"string\",\n    \"update_task_count\": 0\n  },\n  \"kind\": \"tia\",\n  \"label\": \"string\",\n  \"profile\": \"string\",\n  \"redact_names\": false,\n  \"schedule\": \"string\",\n  \"schedule_b64\": \"string\",\n  \"schedule_base64\": \"string\",\n  \"schedule_text\": \"string\",\n  \"strict_pii\": false,\n  \"ttl_hours\": 0,\n  \"update\": \"string\",\n  \"update_b64\": \"string\",\n  \"update_base64\": \"string\",\n  \"update_text\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "shares"
+              ],
+              "query": [
+                {
+                  "description": "Set to true to replace activity task names with [REDACTED] in the stored share snapshot.",
+                  "disabled": true,
+                  "key": "redact_names",
+                  "value": ""
+                },
+                {
+                  "description": "Set to true to reject schedules/diff payloads containing consumer SSN or payment PAN patterns.",
+                  "disabled": true,
+                  "key": "strict_pii",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/shares"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revoke a read-only TIA / schedule diff share link",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "shares",
+                ":share_id"
+              ],
+              "raw": "{{baseUrl}}/v1/shares/:share_id",
+              "variable": [
+                {
+                  "key": "share_id",
+                  "value": "example_share_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Receipts & Shares"
+    },
+    {
+      "item": [
+        {
+          "name": "View a read-only TIA / schedule diff audit packet",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "s",
+                ":token"
+              ],
+              "query": [
+                {
+                  "description": "Set to json for machine-readable JSON or pdf for a downloadable executive PDF 1.4 report.",
+                  "disabled": true,
+                  "key": "format",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/s/:token",
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "example_token"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Convert between .xer, MSPDI .xml, and Domain JSON",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/octet-stream"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "convert"
+              ],
+              "query": [
+                {
+                  "description": "Conformance profile: dcma14, usace_nas, dot_highway, or owner_strict.",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                },
+                {
+                  "description": "Comma-separated repair flags (e.g. mojibake,pobs).",
+                  "disabled": true,
+                  "key": "repair",
+                  "value": ""
+                },
+                {
+                  "description": "Set to true to reject schedules containing consumer PII.",
+                  "disabled": true,
+                  "key": "strict_pii",
+                  "value": ""
+                },
+                {
+                  "description": "Target output format (defaults to json).",
+                  "disabled": true,
+                  "key": "to",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/convert"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Compare baseline vs. update schedules into xerhook.diff/v1 JSON",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"baseline\": \"string\",\n  \"baseline_b64\": \"string\",\n  \"update\": \"string\",\n  \"update_b64\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "diff"
+              ],
+              "query": [
+                {
+                  "description": "Set to true to replace activity task names with [REDACTED] in the stored share snapshot.",
+                  "disabled": true,
+                  "key": "redact_names",
+                  "value": ""
+                },
+                {
+                  "description": "Set to true to reject schedules/diff payloads containing consumer SSN or payment PAN patterns.",
+                  "disabled": true,
+                  "key": "strict_pii",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/diff"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Generate clean .xer or MSPDI .xml from Domain JSON",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"calendars\": [\n    {\n      \"clndr_id\": {},\n      \"day_hours_e4\": {},\n      \"holidays\": {},\n      \"is_default\": {},\n      \"minutes_per_day\": {},\n      \"name\": {},\n      \"proj_id\": {},\n      \"type\": {},\n      \"week_minutes\": {},\n      \"workdays\": {}\n    }\n  ],\n  \"header\": {\n    \"currency\": \"string\",\n    \"db_name\": \"string\",\n    \"export_date\": \"string\",\n    \"export_flag\": \"string\",\n    \"export_user\": \"string\",\n    \"user_id\": \"string\",\n    \"version\": \"string\"\n  },\n  \"projects\": [\n    {\n      \"export_flag\": {},\n      \"last_recalc_date\": {},\n      \"name\": {},\n      \"orig_proj_id\": {},\n      \"plan_end_date\": {},\n      \"plan_start_date\": {},\n      \"proj_id\": {},\n      \"scd_end_date\": {},\n      \"short_name\": {},\n      \"sum_base_proj_id\": {}\n    }\n  ],\n  \"relationships\": [\n    {}\n  ],\n  \"resource_assignments\": [\n    {}\n  ],\n  \"resources\": [\n    {}\n  ],\n  \"tasks\": [\n    {\n      \"clndr_id\": \"string\",\n      \"critical\": false,\n      \"free_float_min\": 0,\n      \"phys_complete_bps\": 0,\n      \"remain_drtn_min\": 0,\n      \"status_code\": \"string\",\n      \"target_drtn_min\": 0,\n      \"task_code\": \"string\",\n      \"task_id\": \"string\",\n      \"task_name\": \"string\",\n      \"task_type\": \"string\",\n      \"total_float_min\": 0,\n      \"wbs_id\": \"string\"\n    }\n  ],\n  \"wbs\": [\n    {\n      \"children\": {},\n      \"name\": {},\n      \"proj_node\": {},\n      \"seq_num\": {},\n      \"short_name\": {},\n      \"wbs_id\": {}\n    }\n  ],\n  \"wbs_tree\": [\n    {\n      \"children\": {},\n      \"name\": {},\n      \"proj_node\": {},\n      \"seq_num\": {},\n      \"short_name\": {},\n      \"wbs_id\": {}\n    }\n  ]\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "generate"
+              ],
+              "query": [
+                {
+                  "description": "Output schedule format (defaults to xer).",
+                  "disabled": true,
+                  "key": "target",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/generate"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Parse .xer or MSPDI .xml to xerhook.schedule/v1 JSON",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/octet-stream"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "parse"
+              ],
+              "query": [
+                {
+                  "description": "Conformance profile: dcma14, usace_nas, dot_highway, or owner_strict.",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                },
+                {
+                  "description": "Comma-separated repair flags (e.g. mojibake,pobs).",
+                  "disabled": true,
+                  "key": "repair",
+                  "value": ""
+                },
+                {
+                  "description": "Set to true to reject schedules containing consumer PII.",
+                  "disabled": true,
+                  "key": "strict_pii",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/parse"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Generate an executive DCMA 14-Point & TIA Delay PDF 1.4 report",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"baseline\": \"string\",\n  \"baseline_b64\": \"string\",\n  \"update\": \"string\",\n  \"update_b64\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "report",
+                "pdf"
+              ],
+              "query": [
+                {
+                  "description": "Output format: pdf (default) or json (base64 envelope).",
+                  "disabled": true,
+                  "key": "format",
+                  "value": ""
+                },
+                {
+                  "description": "Alias for title.",
+                  "disabled": true,
+                  "key": "label",
+                  "value": ""
+                },
+                {
+                  "description": "Conformance profile: dcma14, usace_nas, dot_highway, or owner_strict.",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                },
+                {
+                  "description": "Set to true to redact activity names in diff tables.",
+                  "disabled": true,
+                  "key": "redact_names",
+                  "value": ""
+                },
+                {
+                  "description": "Comma-separated repair flags (e.g. mojibake,pobs).",
+                  "disabled": true,
+                  "key": "repair",
+                  "value": ""
+                },
+                {
+                  "description": "Set to true to reject schedules containing consumer PII.",
+                  "disabled": true,
+                  "key": "strict_pii",
+                  "value": ""
+                },
+                {
+                  "description": "Optional report title.",
+                  "disabled": true,
+                  "key": "title",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/report/pdf"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Strip %T POBS bloat and repair CP1252 mojibake in a Primavera P6 .xer file",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/octet-stream"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "sanitize"
+              ],
+              "query": [
+                {
+                  "description": "Output format: xer (default) or json.",
+                  "disabled": true,
+                  "key": "format",
+                  "value": ""
+                },
+                {
+                  "description": "Repair Windows-1252 mojibake bytes to UTF-8 (default true).",
+                  "disabled": true,
+                  "key": "repair_mojibake",
+                  "value": ""
+                },
+                {
+                  "description": "Set to true to reject schedules containing consumer PII.",
+                  "disabled": true,
+                  "key": "strict_pii",
+                  "value": ""
+                },
+                {
+                  "description": "Strip %T POBS orphan bloat table (default true).",
+                  "disabled": true,
+                  "key": "strip_pobs",
+                  "value": ""
+                },
+                {
+                  "description": "Strip %T RISKTYPE table (default false).",
+                  "disabled": true,
+                  "key": "strip_risk_type",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/sanitize"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Run DCMA 14-Point and USACE/DOT conformance diagnostics without task arrays",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/octet-stream"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "validate"
+              ],
+              "query": [
+                {
+                  "description": "Conformance profile: dcma14, usace_nas, dot_highway, or owner_strict.",
+                  "disabled": true,
+                  "key": "profile",
+                  "value": ""
+                },
+                {
+                  "description": "Comma-separated repair flags (e.g. mojibake,pobs).",
+                  "disabled": true,
+                  "key": "repair",
+                  "value": ""
+                },
+                {
+                  "description": "Set to true to reject schedules containing consumer PII.",
+                  "disabled": true,
+                  "key": "strict_pii",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/validate"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Core API"
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "type": "string",
+      "value": "https://api.xerhook.dev"
+    },
+    {
+      "key": "apiKey",
+      "type": "string",
+      "value": ""
+    }
+  ]
+}

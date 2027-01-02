@@ -1,0 +1,148 @@
+{
+  "info": {
+    "description": "Zero-retention, zero-float EU Regulation (EU) 2023/1542 Annex XIII Battery Passport & ESPR Digital Product Passport validation, role-based view splitting, ISO/IEC 18004 Art. 13 QR generation, and Ed25519 verification receipts.",
+    "title": "dpphook API \u2014 EU Battery Passport & ESPR Digital Product Passport",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/v1/decode": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Decoded AI fields"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "summary": "Decode GS1 Digital Link or barcode (authenticated)"
+      }
+    },
+    "/v1/demo/decode": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Decoded identifiers"
+          }
+        },
+        "summary": "Decode GS1 Digital Link URI or barcode string (demo)"
+      }
+    },
+    "/v1/demo/qr": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "QR SVG"
+          }
+        },
+        "summary": "Generate an Art. 13 GS1 Digital Link QR code SVG (demo)"
+      }
+    },
+    "/v1/demo/redact": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Redacted JSON-LD"
+          }
+        },
+        "summary": "Deterministically redact identifiers preserving Mod-10 check digits (demo)"
+      }
+    },
+    "/v1/demo/split": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Role-filtered passport"
+          }
+        },
+        "summary": "Split a Battery Passport into public/recycler/authority view (demo)"
+      }
+    },
+    "/v1/demo/validate": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Validation report"
+          }
+        },
+        "summary": "Validate a DPP JSON-LD payload (unbilled demo, 1 MiB max)"
+      }
+    },
+    "/v1/qr": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "QR code"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "summary": "Generate Art. 13 QR SVG or PNG (authenticated)"
+      }
+    },
+    "/v1/redact": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Redacted JSON-LD"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "summary": "Redact DPP identifiers (authenticated)"
+      }
+    },
+    "/v1/routes": {
+      "get": {
+        "summary": "List inbound webhook routes"
+      },
+      "post": {
+        "summary": "Create inbound webhook route"
+      }
+    },
+    "/v1/split": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Role-filtered payload"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "summary": "Split Battery Passport by Annex XIII role (authenticated)"
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "summary": "Inspect current period passport unit usage and bill"
+      }
+    },
+    "/v1/usage/cap": {
+      "put": {
+        "summary": "Update monthly hard spend cap in cents"
+      }
+    },
+    "/v1/validate": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Validation report"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "summary": "Validate DPP JSON-LD (authenticated, optional Ed25519 receipt)"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.dpphook.dev"
+    }
+  ]
+}

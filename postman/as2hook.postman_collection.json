@@ -1,0 +1,2152 @@
+{
+  "auth": {
+    "bearer": [
+      {
+        "key": "token",
+        "type": "string",
+        "value": "{{apiKey}}"
+      }
+    ],
+    "type": "bearer"
+  },
+  "info": {
+    "description": "Serverless RFC 4130 AS2-to-Webhook & X12 JSON Gateway with envelope-encrypted keys, dual-key rotation, and WORM non-repudiation bundles.",
+    "name": "as2hook API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "0.1.0"
+  },
+  "item": [
+    {
+      "item": [
+        {
+          "name": "List published Ed25519 proof-of-receipt verification keys",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                ".well-known",
+                "receipt-keys.json"
+              ],
+              "raw": "{{baseUrl}}/.well-known/receipt-keys.json"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Liveness health check",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "healthz"
+              ],
+              "raw": "{{baseUrl}}/healthz"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Health & Meta"
+    },
+    {
+      "item": [
+        {
+          "name": "Redirect browser to Stripe Checkout or fallback sandbox",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "billing",
+                "checkout"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "interval",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "plan",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "x12_bundle",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/api/billing/checkout"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Stripe Checkout session URL",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\",\n  \"interval\": \"string\",\n  \"plan\": \"string\",\n  \"x12_bundle\": false\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "billing",
+                "checkout"
+              ],
+              "raw": "{{baseUrl}}/api/billing/checkout"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Request email magic-link login for tenant portal",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "magic-link"
+              ],
+              "raw": "{{baseUrl}}/v1/auth/magic-link"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Render magic-link confirmation form without consuming token",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "verify"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": false,
+                  "key": "token",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/auth/verify"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consume magic-link token and establish portal session cookie",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "verify"
+              ],
+              "raw": "{{baseUrl}}/v1/auth/verify"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Redirect to Stripe Checkout session for the selected plan",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "checkout"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "interval",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "plan",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "x12_bundle",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/billing/checkout"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Redirect authenticated tenant to Stripe Billing Portal",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "portal"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/portal"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Process signed Stripe webhook events",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "stripe-webhook"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/stripe-webhook"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect monthly AS2 usage, estimated overage, and hard spend cap",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "usage"
+              ],
+              "raw": "{{baseUrl}}/v1/usage"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Set or clear monthly hard overage spend cap in USD cents (0 clears)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"hard_spend_cap_cents\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "usage",
+                "cap"
+              ],
+              "raw": "{{baseUrl}}/v1/usage/cap"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Process signed Stripe webhook events (alias)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "webhooks",
+                "stripe"
+              ],
+              "raw": "{{baseUrl}}/webhooks/stripe"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Auth & Billing"
+    },
+    {
+      "item": [
+        {
+          "name": "List stations",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations"
+              ],
+              "raw": "{{baseUrl}}/v1/stations"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create AS2 station with KMS-wrapped RSA-2048 key",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"as2_id\": \"string\",\n  \"webhook_headers\": {},\n  \"webhook_secret\": \"string\",\n  \"webhook_url\": \"https://example.com/webhook\",\n  \"x12_api_key\": \"string\",\n  \"x12_translate_enabled\": false\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations"
+              ],
+              "raw": "{{baseUrl}}/v1/stations"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get station details and inbound AS2 URL",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/stations/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update station webhook or X12 settings",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"webhook_headers\": {},\n  \"webhook_secret\": \"string\",\n  \"webhook_url\": \"string\",\n  \"x12_api_key\": \"string\",\n  \"x12_translate_enabled\": false\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/stations/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete an AS2 station",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/stations/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List partner self-serve certificate exchange invites for a station",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations",
+                ":id",
+                "cert-exchange"
+              ],
+              "raw": "{{baseUrl}}/v1/stations/:id/cert-exchange",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a time-limited partner self-serve certificate exchange invite link",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"label\": \"string\",\n  \"max_submissions\": 0,\n  \"partner_as2_id\": \"string\",\n  \"partner_id\": \"string\",\n  \"target_slot\": \"primary\",\n  \"ttl_hours\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations",
+                ":id",
+                "cert-exchange"
+              ],
+              "raw": "{{baseUrl}}/v1/stations/:id/cert-exchange",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revoke a partner self-serve certificate exchange invite immediately",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations",
+                ":id",
+                "cert-exchange",
+                ":invite_id"
+              ],
+              "raw": "{{baseUrl}}/v1/stations/:id/cert-exchange/:invite_id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                },
+                {
+                  "key": "invite_id",
+                  "value": "example_invite_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Download station public X.509 certificate in PEM format",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations",
+                ":id",
+                "cert.pem"
+              ],
+              "raw": "{{baseUrl}}/v1/stations/:id/cert.pem",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List recent inbound and outbound AS2 messages for a station",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations",
+                ":id",
+                "messages"
+              ],
+              "raw": "{{baseUrl}}/v1/stations/:id/messages",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List station partners",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations",
+                ":id",
+                "partners"
+              ],
+              "raw": "{{baseUrl}}/v1/stations/:id/partners",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register trading partner (enforces 3 Starter / 10 Growth / 30 Compliance cap)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"as2_id\": \"string\",\n  \"async_mdn\": false,\n  \"async_mdn_url\": \"string\",\n  \"cert_pem\": \"string\",\n  \"compress\": false,\n  \"encrypt_alg\": \"string\",\n  \"outbound_url\": \"string\",\n  \"require_encrypted\": false,\n  \"require_signed\": false,\n  \"secondary_cert_pem\": \"string\",\n  \"sign_alg\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations",
+                ":id",
+                "partners"
+              ],
+              "raw": "{{baseUrl}}/v1/stations/:id/partners",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update trading partner certificates, URLs, or AS2 crypto settings",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"async_mdn\": false,\n  \"async_mdn_url\": \"string\",\n  \"cert_pem\": \"string\",\n  \"compress\": false,\n  \"encrypt_alg\": \"string\",\n  \"outbound_url\": \"string\",\n  \"require_encrypted\": false,\n  \"require_signed\": false,\n  \"secondary_cert_pem\": \"string\",\n  \"sign_alg\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations",
+                ":id",
+                "partners",
+                ":partner_id"
+              ],
+              "raw": "{{baseUrl}}/v1/stations/:id/partners/:partner_id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                },
+                {
+                  "key": "partner_id",
+                  "value": "example_partner_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a trading partner",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations",
+                ":id",
+                "partners",
+                ":partner_id"
+              ],
+              "raw": "{{baseUrl}}/v1/stations/:id/partners/:partner_id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                },
+                {
+                  "key": "partner_id",
+                  "value": "example_partner_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rotate station X.509 cert keeping previous key in secondary overlap slot",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations",
+                ":id",
+                "rotate-cert"
+              ],
+              "raw": "{{baseUrl}}/v1/stations/:id/rotate-cert",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Clear secondary certificate overlap slot on a station",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations",
+                ":id",
+                "secondary-cert"
+              ],
+              "raw": "{{baseUrl}}/v1/stations/:id/secondary-cert",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send encrypted, signed, Zlib-compressed outbound AS2 message",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"content_type\": \"string\",\n  \"filename\": \"string\",\n  \"partner_as2_id\": \"string\",\n  \"payload_b64\": \"string\",\n  \"payload_text\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations",
+                ":id",
+                "send"
+              ],
+              "raw": "{{baseUrl}}/v1/stations/:id/send",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Routes & Partners"
+    },
+    {
+      "item": [
+        {
+          "name": "Get AS2 <-> SFTP bridge configuration for a station (Growth / Compliance)",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations",
+                ":id",
+                "sftp-bridge"
+              ],
+              "raw": "{{baseUrl}}/v1/stations/:id/sftp-bridge",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create or update AS2 <-> SFTP bridge configuration (Growth / Compliance)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations",
+                ":id",
+                "sftp-bridge"
+              ],
+              "raw": "{{baseUrl}}/v1/stations/:id/sftp-bridge",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete station AS2 <-> SFTP bridge configuration",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations",
+                ":id",
+                "sftp-bridge"
+              ],
+              "raw": "{{baseUrl}}/v1/stations/:id/sftp-bridge",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List inbound AS2 payloads ready for SFTP bridge delivery",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations",
+                ":id",
+                "sftp-bridge",
+                "manifest"
+              ],
+              "raw": "{{baseUrl}}/v1/stations/:id/sftp-bridge/manifest",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Download .tar.zst non-repudiation audit bundle using station X-Bridge-Token or portal/API auth",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations",
+                ":id",
+                "sftp-bridge",
+                "messages",
+                ":dedup_id",
+                "bundle"
+              ],
+              "raw": "{{baseUrl}}/v1/stations/:id/sftp-bridge/messages/:dedup_id/bundle",
+              "variable": [
+                {
+                  "key": "dedup_id",
+                  "value": "example_dedup_id"
+                },
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Download decrypted inbound payload using station X-Bridge-Token or portal/API auth",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations",
+                ":id",
+                "sftp-bridge",
+                "messages",
+                ":dedup_id",
+                "payload"
+              ],
+              "raw": "{{baseUrl}}/v1/stations/:id/sftp-bridge/messages/:dedup_id/payload",
+              "variable": [
+                {
+                  "key": "dedup_id",
+                  "value": "example_dedup_id"
+                },
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Bridge an outbound SFTP file payload to an AS2 trading partner",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations",
+                ":id",
+                "sftp-bridge",
+                "outbound-enqueue"
+              ],
+              "raw": "{{baseUrl}}/v1/stations/:id/sftp-bridge/outbound-enqueue",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "SFTP"
+    },
+    {
+      "item": [
+        {
+          "name": "List read-only AS2 loopback conformance share links",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "loopback",
+                "shares"
+              ],
+              "raw": "{{baseUrl}}/v1/loopback/shares"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a time-limited, revocable read-only AS2 loopback conformance report",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "loopback",
+                "shares"
+              ],
+              "raw": "{{baseUrl}}/v1/loopback/shares"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revoke a read-only loopback conformance share link",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "loopback",
+                "shares",
+                ":share_id"
+              ],
+              "raw": "{{baseUrl}}/v1/loopback/shares/:share_id",
+              "variable": [
+                {
+                  "key": "share_id",
+                  "value": "example_share_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Issue a signed isomerica.receipt/v1 Ed25519 proof-of-receipt certificate",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"document_type\": \"string\",\n  \"external_ref\": \"string\",\n  \"payload\": \"string\",\n  \"payload_bytes\": 0,\n  \"payload_sha256\": \"string\",\n  \"protocol\": \"string\",\n  \"status\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "receipts",
+                "issue"
+              ],
+              "raw": "{{baseUrl}}/v1/receipts/issue"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify an isomerica.receipt/v1 Ed25519 signature and optional payload digest",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"payload\": \"string\",\n  \"payload_sha256\": \"string\",\n  \"receipt\": {\n    \"ack_timestamp_unix\": 0,\n    \"algorithm\": \"string\",\n    \"document_type\": \"string\",\n    \"external_ref\": \"string\",\n    \"issued_at\": \"string\",\n    \"key_id\": \"string\",\n    \"payload_bytes\": 0,\n    \"payload_sha256\": \"string\",\n    \"protocol\": \"string\",\n    \"public_key_b64\": \"string\",\n    \"receipt_id\": \"string\",\n    \"schema\": \"string\",\n    \"service\": \"string\",\n    \"signature_b64\": \"string\",\n    \"status\": \"string\"\n  }\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "receipts",
+                "verify"
+              ],
+              "raw": "{{baseUrl}}/v1/receipts/verify"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Receipts & Shares"
+    },
+    {
+      "item": [
+        {
+          "name": "Submit product feedback or issue report",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "feedback"
+              ],
+              "raw": "{{baseUrl}}/api/feedback"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Allocate ephemeral 2-hour LOOP-* diagnostic station",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "loopback",
+                "sessions"
+              ],
+              "raw": "{{baseUrl}}/api/loopback/sessions"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect ephemeral loopback session metadata and handshake history",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "loopback",
+                "sessions",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/api/loopback/sessions/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Stream loopback handshake events over Server-Sent Events",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "loopback",
+                "sessions",
+                ":id",
+                "events"
+              ],
+              "raw": "{{baseUrl}}/api/loopback/sessions/:id/events",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Upload or clear partner X.509 certificate for loopback signature verification",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"partner_cert_pem\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "loopback",
+                "sessions",
+                ":id",
+                "partner-cert"
+              ],
+              "raw": "{{baseUrl}}/api/loopback/sessions/:id/partner-cert",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Upload or clear partner X.509 certificate for loopback signature verification",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"partner_cert_pem\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "loopback",
+                "sessions",
+                ":id",
+                "partner-cert"
+              ],
+              "raw": "{{baseUrl}}/api/loopback/sessions/:id/partner-cert",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Execute live loopback AS2 handshake simulation",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"inject_lf_bug\": false\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "loopback",
+                "sessions",
+                ":id",
+                "simulate"
+              ],
+              "raw": "{{baseUrl}}/api/loopback/sessions/:id/simulate",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Record a signup-gate declined/blocked telemetry event",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "signup-blocked"
+              ],
+              "raw": "{{baseUrl}}/api/signup-blocked"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check whether new signups and checkout are currently open",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "signup-status"
+              ],
+              "raw": "{{baseUrl}}/api/signup-status"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Join the early-access waitlist when signups are closed",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "waitlist"
+              ],
+              "raw": "{{baseUrl}}/api/waitlist"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Receive RFC 4130 AS2 message and return synchronous/asynchronous signed MDN",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/octet-stream"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "as2",
+                ":station_id"
+              ],
+              "raw": "{{baseUrl}}/as2/:station_id",
+              "variable": [
+                {
+                  "key": "station_id",
+                  "value": "example_station_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Receive asynchronous RFC 4130 MDN callback for an outbound AS2 transmission",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/pkcs7-mime"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "as2",
+                ":station_id",
+                "mdn"
+              ],
+              "raw": "{{baseUrl}}/as2/:station_id/mdn",
+              "variable": [
+                {
+                  "key": "station_id",
+                  "value": "example_station_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Stripe Checkout session URL (alias for /api/billing/checkout)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\",\n  \"interval\": \"string\",\n  \"plan\": \"string\",\n  \"x12_bundle\": false\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "checkout"
+              ],
+              "raw": "{{baseUrl}}/checkout"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Receive RFC 4130 AS2 loopback message for ephemeral diagnostic inspection",
+          "request": {
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/octet-stream"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "loop",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/loop/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "View a read-only AS2 loopback conformance report or partner self-serve certificate exchange portal",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "s",
+                ":token"
+              ],
+              "raw": "{{baseUrl}}/s/:token",
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "example_token"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Download station primary public X.509 certificate for a valid cert exchange invite",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "s",
+                ":token",
+                "station-cert.pem"
+              ],
+              "raw": "{{baseUrl}}/s/:token/station-cert.pem",
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "example_token"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Download station secondary overlap public X.509 certificate for a valid cert exchange invite",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "s",
+                ":token",
+                "station-secondary-cert.pem"
+              ],
+              "raw": "{{baseUrl}}/s/:token/station-secondary-cert.pem",
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "example_token"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Submit partner public X.509 certificate and optional AS2 endpoint metadata",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"as2_id\": \"string\",\n  \"async_mdn\": false,\n  \"async_mdn_url\": \"https://example.com/webhook\",\n  \"cert_der_b64\": \"string\",\n  \"cert_pem\": \"string\",\n  \"compress\": false,\n  \"encrypt_alg\": \"string\",\n  \"outbound_url\": \"https://example.com/webhook\",\n  \"sign_alg\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "s",
+                ":token",
+                "submit"
+              ],
+              "raw": "{{baseUrl}}/s/:token/submit",
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "example_token"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Allocate ephemeral 2-hour LOOP-* diagnostic station (CLI / v1 format)",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "loopback",
+                "sessions"
+              ],
+              "raw": "{{baseUrl}}/v1/loopback/sessions"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect ephemeral loopback session and diagnostic events",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "loopback",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/loopback/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Download ephemeral loopback station X.509 certificate in PEM format",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "loopback",
+                ":id",
+                "cert.pem"
+              ],
+              "raw": "{{baseUrl}}/v1/loopback/:id/cert.pem",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Stream loopback diagnostic events over Server-Sent Events",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "loopback",
+                ":id",
+                "events"
+              ],
+              "raw": "{{baseUrl}}/v1/loopback/:id/events",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Trigger loopback preset self-test",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"preset\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "loopback",
+                ":id",
+                "selftest"
+              ],
+              "raw": "{{baseUrl}}/v1/loopback/:id/selftest",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Download .tar.zst WORM audit archive",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "messages",
+                ":dedup_id",
+                "bundle"
+              ],
+              "raw": "{{baseUrl}}/v1/messages/:dedup_id/bundle",
+              "variable": [
+                {
+                  "key": "dedup_id",
+                  "value": "example_dedup_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Download raw decrypted payload for >512 KiB webhooks",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "messages",
+                ":dedup_id",
+                "payload"
+              ],
+              "raw": "{{baseUrl}}/v1/messages/:dedup_id/payload",
+              "variable": [
+                {
+                  "key": "dedup_id",
+                  "value": "example_dedup_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Replay webhook from GCS audit bundle (Growth & Compliance plans)",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "messages",
+                ":dedup_id",
+                "replay"
+              ],
+              "raw": "{{baseUrl}}/v1/messages/:dedup_id/replay",
+              "variable": [
+                {
+                  "key": "dedup_id",
+                  "value": "example_dedup_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List station and partner certificate expiry alerts",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "tenant",
+                "cert-alerts"
+              ],
+              "raw": "{{baseUrl}}/v1/tenant/cert-alerts"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Evaluate dual-certificate zero-downtime rollover readiness across stations and partners",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "tenant",
+                "cert-rollover"
+              ],
+              "raw": "{{baseUrl}}/v1/tenant/cert-rollover"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create tenant Bearer API key",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "tenant",
+                "keys"
+              ],
+              "raw": "{{baseUrl}}/v1/tenant/keys"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revoke a tenant Bearer API key",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "tenant",
+                "keys",
+                ":key_hash"
+              ],
+              "raw": "{{baseUrl}}/v1/tenant/keys/:key_hash",
+              "variable": [
+                {
+                  "key": "key_hash",
+                  "value": "example_key_hash"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect tenant quotas, overage counters, and stations",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "tenant",
+                "me"
+              ],
+              "raw": "{{baseUrl}}/v1/tenant/me"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Core API"
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "type": "string",
+      "value": "https://api.as2hook.dev"
+    },
+    {
+      "key": "apiKey",
+      "type": "string",
+      "value": ""
+    }
+  ]
+}

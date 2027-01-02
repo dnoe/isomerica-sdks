@@ -1,0 +1,1032 @@
+{
+  "auth": {
+    "bearer": [
+      {
+        "key": "token",
+        "type": "string",
+        "value": "{{apiKey}}"
+      }
+    ],
+    "type": "bearer"
+  },
+  "info": {
+    "description": "Cross-protocol webhook correlation barrier, zero-float 3-way match reconciler, SLA watchdog engine, and metadata-only inspection API.",
+    "name": "JoinHook API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "0.1.0"
+  },
+  "item": [
+    {
+      "item": [
+        {
+          "name": "Published Ed25519 verification keys for JoinHook proof-of-receipt certificates",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                ".well-known",
+                "receipt-keys.json"
+              ],
+              "raw": "{{baseUrl}}/.well-known/receipt-keys.json"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Liveness probe",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "healthz"
+              ],
+              "raw": "{{baseUrl}}/healthz"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Health & Meta"
+    },
+    {
+      "item": [
+        {
+          "name": "Create a Stripe Checkout Session for Pro, Scale, or the 4-service Webhook Pipeline Bundle",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"bundle\": false,\n  \"email\": \"string\",\n  \"interval\": \"monthly\",\n  \"plan\": \"pro\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "checkout"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/checkout"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a Stripe Customer Portal Session",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "portal"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/portal"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Receive signed Stripe billing webhooks",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stripe",
+                "webhook"
+              ],
+              "raw": "{{baseUrl}}/v1/stripe/webhook"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Auth & Billing"
+    },
+    {
+      "item": [
+        {
+          "name": "List correlation barriers",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "barriers"
+              ],
+              "raw": "{{baseUrl}}/v1/barriers"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a correlation barrier",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"auth_mode\": \"none\",\n  \"enabled\": false,\n  \"exception_hold\": false,\n  \"exception_ttl_sec\": 0,\n  \"inbound_secret\": \"string\",\n  \"max_attempts\": 0,\n  \"max_payload_bytes\": 0,\n  \"name\": \"string\",\n  \"signing_secret\": \"string\",\n  \"sla_warnings\": {\n    \"warn_at_percents\": [\n      {}\n    ],\n    \"warn_url\": \"string\"\n  },\n  \"slot_secrets\": {},\n  \"spec\": \"string\",\n  \"tolerance_rules\": [\n    {\n      \"description\": {},\n      \"id\": {},\n      \"left_path\": {},\n      \"max_abs_delta\": {},\n      \"max_pct_bps\": {},\n      \"reconcile_id\": {},\n      \"right_path\": {}\n    }\n  ]\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "barriers"
+              ],
+              "raw": "{{baseUrl}}/v1/barriers"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get barrier config & stats",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "barriers",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/barriers/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update barrier config",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"auth_mode\": \"none\",\n  \"enabled\": false,\n  \"exception_hold\": false,\n  \"exception_ttl_sec\": 0,\n  \"inbound_secret\": \"string\",\n  \"max_attempts\": 0,\n  \"max_payload_bytes\": 0,\n  \"name\": \"string\",\n  \"signing_secret\": \"string\",\n  \"sla_warnings\": {\n    \"warn_at_percents\": [\n      {}\n    ],\n    \"warn_url\": \"string\"\n  },\n  \"slot_secrets\": {},\n  \"spec\": \"string\",\n  \"tolerance_rules\": [\n    {\n      \"description\": {},\n      \"id\": {},\n      \"left_path\": {},\n      \"max_abs_delta\": {},\n      \"max_pct_bps\": {},\n      \"reconcile_id\": {},\n      \"right_path\": {}\n    }\n  ]\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "barriers",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/barriers/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete barrier",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "barriers",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/barriers/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List failed outbox deliveries",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "barriers",
+                ":id",
+                "dlq"
+              ],
+              "raw": "{{baseUrl}}/v1/barriers/:id/dlq",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Replay failed outbox deliveries",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"delivery_ids\": [\n    \"string\"\n  ]\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "barriers",
+                ":id",
+                "dlq",
+                "replay"
+              ],
+              "raw": "{{baseUrl}}/v1/barriers/:id/dlq/replay",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List pending and resolved exception correlations",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "barriers",
+                ":id",
+                "exceptions"
+              ],
+              "raw": "{{baseUrl}}/v1/barriers/:id/exceptions",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revoke an exception review link",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "barriers",
+                ":id",
+                "exceptions",
+                "review-links",
+                ":review_id"
+              ],
+              "raw": "{{baseUrl}}/v1/barriers/:id/exceptions/review-links/:review_id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                },
+                {
+                  "key": "review_id",
+                  "value": "example_review_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resolve a held discrepancy exception with a signed audit receipt",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"action\": \"approve\",\n  \"actor\": \"string\",\n  \"override_fields\": {},\n  \"reason\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "barriers",
+                ":id",
+                "exceptions",
+                ":key_hash",
+                "resolve"
+              ],
+              "raw": "{{baseUrl}}/v1/barriers/:id/exceptions/:key_hash/resolve",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                },
+                {
+                  "key": "key_hash",
+                  "value": "example_key_hash"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mint a time-limited, action-scoped exception review link (/s/rev_<token>)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"allowed_actions\": [\n    \"approve\"\n  ],\n  \"label\": \"string\",\n  \"ttl_hours\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "barriers",
+                ":id",
+                "exceptions",
+                ":key_hash",
+                "review-link"
+              ],
+              "raw": "{{baseUrl}}/v1/barriers/:id/exceptions/:key_hash/review-link",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                },
+                {
+                  "key": "key_hash",
+                  "value": "example_key_hash"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Barrier open/matched/discrepancy/timeout counters",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "barriers",
+                ":id",
+                "stats"
+              ],
+              "raw": "{{baseUrl}}/v1/barriers/:id/stats",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Metadata-only correlation status by raw key (HMAC lookup, zero payload cleartext)",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "barriers",
+                ":id",
+                "status"
+              ],
+              "query": [
+                {
+                  "description": "Raw correlation key (normalized and HMAC-hashed before lookup)",
+                  "disabled": false,
+                  "key": "key",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/barriers/:id/status",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Routes & Partners"
+    },
+    {
+      "item": [
+        {
+          "name": "Issue a signed Ed25519 proof-of-receipt certificate",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"document_type\": \"string\",\n  \"external_ref\": \"string\",\n  \"payload\": \"string\",\n  \"payload_bytes\": 0,\n  \"payload_sha256\": \"string\",\n  \"protocol\": \"string\",\n  \"status\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "receipts",
+                "issue"
+              ],
+              "raw": "{{baseUrl}}/v1/receipts/issue"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify an Ed25519 proof-of-receipt certificate and optional SHA-256 digest",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"payload\": \"string\",\n  \"payload_sha256\": \"string\",\n  \"receipt\": {\n    \"ack_timestamp_unix\": 0,\n    \"algorithm\": \"string\",\n    \"document_type\": \"string\",\n    \"environment\": \"string\",\n    \"external_ref\": \"string\",\n    \"issued_at\": \"string\",\n    \"issued_via\": \"string\",\n    \"key_id\": \"string\",\n    \"payload_bytes\": 0,\n    \"payload_sha256\": \"string\",\n    \"protocol\": \"string\",\n    \"public_key_b64\": \"string\",\n    \"receipt_id\": \"string\",\n    \"schema\": \"string\",\n    \"service\": \"string\",\n    \"signature_b64\": \"string\",\n    \"status\": \"string\"\n  }\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "receipts",
+                "verify"
+              ],
+              "raw": "{{baseUrl}}/v1/receipts/verify"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List read-only share links",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "shares"
+              ],
+              "raw": "{{baseUrl}}/v1/shares"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a time-limited read-only share link",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"barrier_id\": \"string\",\n  \"duration_hours\": 0,\n  \"label\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "shares"
+              ],
+              "raw": "{{baseUrl}}/v1/shares"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revoke a read-only share link",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "shares",
+                ":id"
+              ],
+              "raw": "{{baseUrl}}/v1/shares/:id",
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "example_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Receipts & Shares"
+    },
+    {
+      "item": [
+        {
+          "name": "Configure monthly spend cap cents and threshold alert webhook",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"alert_webhook_url\": \"string\",\n  \"spend_cap_cents\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "account",
+                "spend-controls"
+              ],
+              "raw": "{{baseUrl}}/v1/account/spend-controls"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Configure monthly spend cap cents and threshold alert webhook",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"alert_webhook_url\": \"string\",\n  \"spend_cap_cents\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "account",
+                "spend-controls"
+              ],
+              "raw": "{{baseUrl}}/v1/account/spend-controls"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Stateless virtual-clock timeline simulator",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"barrier\": \"string\",\n  \"timeline\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "eval"
+              ],
+              "raw": "{{baseUrl}}/v1/eval"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Multiplexed slot ingest via X-Hook-Slot or match predicates",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "in",
+                ":barrier_id"
+              ],
+              "raw": "{{baseUrl}}/v1/in/:barrier_id",
+              "variable": [
+                {
+                  "key": "barrier_id",
+                  "value": "example_barrier_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Direct zero-glue per-slot ingest",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "in",
+                ":barrier_id",
+                ":slot"
+              ],
+              "raw": "{{baseUrl}}/v1/in/:barrier_id/:slot",
+              "variable": [
+                {
+                  "key": "barrier_id",
+                  "value": "example_barrier_id"
+                },
+                {
+                  "key": "slot",
+                  "value": "example_slot"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Stateless virtual-clock timeline simulator",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"barrier\": \"string\",\n  \"timeline\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "playground",
+                "evaluate"
+              ],
+              "raw": "{{baseUrl}}/v1/playground/evaluate"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Provision a Sandbox API key",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\",\n  \"website\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "signup"
+              ],
+              "raw": "{{baseUrl}}/v1/signup"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect authenticated tenant and unified iso_suite_* bundle status",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "suite",
+                "status"
+              ],
+              "raw": "{{baseUrl}}/v1/suite/status"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Stateless exact *big.Rat tolerance-band dry-run evaluator",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"payload\": {},\n  \"rules\": [\n    {\n      \"description\": {},\n      \"id\": {},\n      \"left_path\": {},\n      \"max_abs_delta\": {},\n      \"max_pct_bps\": {},\n      \"reconcile_id\": {},\n      \"right_path\": {}\n    }\n  ]\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "tolerance",
+                "evaluate"
+              ],
+              "raw": "{{baseUrl}}/v1/tolerance/evaluate"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Core API"
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "type": "string",
+      "value": "https://api.joinhook.dev"
+    },
+    {
+      "key": "apiKey",
+      "type": "string",
+      "value": ""
+    }
+  ]
+}

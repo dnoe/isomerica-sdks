@@ -1,0 +1,923 @@
+{
+  "auth": {
+    "bearer": [
+      {
+        "key": "token",
+        "type": "string",
+        "value": "{{apiKey}}"
+      }
+    ],
+    "type": "bearer"
+  },
+  "info": {
+    "description": "Encrypted webhook store-and-forward, JSONPath deduplication, per-key FIFO ordering, and behind-NAT long-poll pull API.",
+    "name": "SpoolHook API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "0.1.0"
+  },
+  "item": [
+    {
+      "item": [
+        {
+          "name": "Liveness health check",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "healthz"
+              ],
+              "raw": "{{baseUrl}}/healthz"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Health & Meta"
+    },
+    {
+      "item": [
+        {
+          "name": "Create a Stripe Checkout session for Pro or Scale plans",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"bundle\": false,\n  \"email\": \"dev@example.com\",\n  \"interval\": \"monthly\",\n  \"plan\": \"pro\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "checkout"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/checkout"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a Stripe Billing Portal session",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "billing",
+                "portal"
+              ],
+              "raw": "{{baseUrl}}/v1/billing/portal"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Receive signed Stripe subscription lifecycle webhooks",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "description": "Verifies Stripe-Signature HMAC header and provisions, upgrades, or downgrades tenant subscriptions.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stripe",
+                "webhook"
+              ],
+              "raw": "{{baseUrl}}/v1/stripe/webhook"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Auth & Billing"
+    },
+    {
+      "item": [
+        {
+          "name": "List configured push/pull queues",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "queues"
+              ],
+              "raw": "{{baseUrl}}/v1/queues"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create a push or behind-NAT pull queue",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"archive_sink\": {\n    \"access_key_id\": \"string\",\n    \"account_key\": \"string\",\n    \"account_name\": \"string\",\n    \"bearer_token\": \"string\",\n    \"bucket\": \"string\",\n    \"endpoint\": \"string\",\n    \"on_delivery\": false,\n    \"on_dlq\": false,\n    \"prefix\": \"string\",\n    \"region\": \"string\",\n    \"secret_access_key\": \"string\",\n    \"type\": \"\"\n  },\n  \"dedupe_jsonpath\": \"string\",\n  \"dedupe_window_sec\": 0,\n  \"dlq_alert\": {\n    \"cooldown_sec\": 0,\n    \"format\": \"\",\n    \"target\": \"string\"\n  },\n  \"dlq_ttl_sec\": 0,\n  \"inbound_auth_type\": \"bearer\",\n  \"inbound_secret\": \"string\",\n  \"max_attempts\": 0,\n  \"max_concurrency\": 0,\n  \"mode\": \"push\",\n  \"name\": \"string\",\n  \"ordering_jsonpath\": \"string\",\n  \"outbound_secret\": \"string\",\n  \"rate_per_sec\": 0,\n  \"target_url\": \"https://example.com/webhook\"\n}"
+            },
+            "description": "Configure mode (push|pull), inbound_auth_type, dedupe_jsonpath, ordering_jsonpath, max_concurrency, rate_per_sec, and max_attempts.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "queues"
+              ],
+              "raw": "{{baseUrl}}/v1/queues"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get queue configuration and circuit status",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "queues",
+                ":queue_id"
+              ],
+              "raw": "{{baseUrl}}/v1/queues/:queue_id",
+              "variable": [
+                {
+                  "key": "queue_id",
+                  "value": "example_queue_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update queue shaping, target URL, or paused_until maintenance hold",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"archive_sink\": {\n    \"access_key_id\": \"string\",\n    \"account_key\": \"string\",\n    \"account_name\": \"string\",\n    \"bearer_token\": \"string\",\n    \"bucket\": \"string\",\n    \"endpoint\": \"string\",\n    \"on_delivery\": false,\n    \"on_dlq\": false,\n    \"prefix\": \"string\",\n    \"region\": \"string\",\n    \"secret_access_key\": \"string\",\n    \"type\": \"\"\n  },\n  \"dedupe_jsonpath\": \"string\",\n  \"dedupe_window_sec\": 0,\n  \"dlq_alert\": {\n    \"cooldown_sec\": 0,\n    \"format\": \"\",\n    \"target\": \"string\"\n  },\n  \"dlq_ttl_sec\": 0,\n  \"inbound_auth_type\": \"bearer\",\n  \"inbound_secret\": \"string\",\n  \"max_attempts\": 0,\n  \"max_concurrency\": 0,\n  \"name\": \"string\",\n  \"ordering_jsonpath\": \"string\",\n  \"outbound_secret\": \"string\",\n  \"outbound_secret_grace_sec\": 0,\n  \"paused_until\": 0,\n  \"rate_per_sec\": 0,\n  \"target_url\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "queues",
+                ":queue_id"
+              ],
+              "raw": "{{baseUrl}}/v1/queues/:queue_id",
+              "variable": [
+                {
+                  "key": "queue_id",
+                  "value": "example_queue_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a queue and its pending deliveries",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "queues",
+                ":queue_id"
+              ],
+              "raw": "{{baseUrl}}/v1/queues/:queue_id",
+              "variable": [
+                {
+                  "key": "queue_id",
+                  "value": "example_queue_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Acknowledge a pull lease and immediately crypto-shred payload",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"lease_token\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "queues",
+                ":queue_id",
+                "ack"
+              ],
+              "raw": "{{baseUrl}}/v1/queues/:queue_id/ack",
+              "variable": [
+                {
+                  "key": "queue_id",
+                  "value": "example_queue_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List dead-lettered events",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "queues",
+                ":queue_id",
+                "dlq"
+              ],
+              "query": [
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "error_contains",
+                  "value": ""
+                },
+                {
+                  "description": "Maximum number of DLQ items to return (1..200, default 50)",
+                  "disabled": true,
+                  "key": "limit",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "since",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "status_code",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "status_max",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "status_min",
+                  "value": ""
+                },
+                {
+                  "description": "",
+                  "disabled": true,
+                  "key": "until",
+                  "value": ""
+                }
+              ],
+              "raw": "{{baseUrl}}/v1/queues/:queue_id/dlq",
+              "variable": [
+                {
+                  "key": "queue_id",
+                  "value": "example_queue_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Replay dead-lettered events back into active delivery",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"all\": false,\n  \"dry_run\": false,\n  \"error_contains\": \"string\",\n  \"event_ids\": [\n    \"string\"\n  ],\n  \"limit\": 0,\n  \"since\": 0,\n  \"status_code\": 0,\n  \"status_max\": 0,\n  \"status_min\": 0,\n  \"until\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "queues",
+                ":queue_id",
+                "dlq",
+                "replay"
+              ],
+              "raw": "{{baseUrl}}/v1/queues/:queue_id/dlq/replay",
+              "variable": [
+                {
+                  "key": "queue_id",
+                  "value": "example_queue_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Aggregate dead-lettered event counts by status, error class, and age",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "queues",
+                ":queue_id",
+                "dlq",
+                "stats"
+              ],
+              "raw": "{{baseUrl}}/v1/queues/:queue_id/dlq/stats",
+              "variable": [
+                {
+                  "key": "queue_id",
+                  "value": "example_queue_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a dead-lettered event and clear its dedupe key",
+          "request": {
+            "header": [],
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "queues",
+                ":queue_id",
+                "dlq",
+                ":event_id"
+              ],
+              "raw": "{{baseUrl}}/v1/queues/:queue_id/dlq/:event_id",
+              "variable": [
+                {
+                  "key": "event_id",
+                  "value": "example_event_id"
+                },
+                {
+                  "key": "queue_id",
+                  "value": "example_queue_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Negative-acknowledge a pull lease with backoff or dead-letter",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"delay_sec\": 0,\n  \"http_status\": 0,\n  \"lease_token\": \"string\",\n  \"reason\": \"string\",\n  \"status\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "queues",
+                ":queue_id",
+                "nack"
+              ],
+              "raw": "{{baseUrl}}/v1/queues/:queue_id/nack",
+              "variable": [
+                {
+                  "key": "queue_id",
+                  "value": "example_queue_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Long-poll a batch of encrypted webhooks from behind NAT",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"body_encoding\": \"both\",\n  \"max_events\": 0,\n  \"visibility_timeout_sec\": 0,\n  \"wait_sec\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "queues",
+                ":queue_id",
+                "pull"
+              ],
+              "raw": "{{baseUrl}}/v1/queues/:queue_id/pull",
+              "variable": [
+                {
+                  "key": "queue_id",
+                  "value": "example_queue_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Routes & Partners"
+    },
+    {
+      "item": [
+        {
+          "name": "Verify an isomerica.receipt/v1 Ed25519 proof-of-receipt certificate",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"payload_b64\": \"string\",\n  \"payload_sha256\": \"string\",\n  \"receipt\": {}\n}"
+            },
+            "description": "Statelessly verifies an Ed25519 receipt signature and optional payload SHA-256 digest.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "receipts",
+                "verify"
+              ],
+              "raw": "{{baseUrl}}/v1/receipts/verify"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Receipts & Shares"
+    },
+    {
+      "item": [
+        {
+          "name": "Update monthly spend cap and alert webhook URL",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"alert_webhook_url\": \"string\",\n  \"spend_cap_cents\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "account",
+                "spend-controls"
+              ],
+              "raw": "{{baseUrl}}/v1/account/spend-controls"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update monthly spend cap and alert webhook URL",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"alert_webhook_url\": \"string\",\n  \"spend_cap_cents\": 0\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "account",
+                "spend-controls"
+              ],
+              "raw": "{{baseUrl}}/v1/account/spend-controls"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect delivery status & sanitized attempt history",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "events",
+                ":event_id"
+              ],
+              "raw": "{{baseUrl}}/v1/events/:event_id",
+              "variable": [
+                {
+                  "key": "event_id",
+                  "value": "example_event_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Submit public feature request or bug report",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"details\": \"string\",\n  \"email\": \"string\",\n  \"kind\": \"feature\",\n  \"page_url\": \"string\",\n  \"title\": \"string\",\n  \"website\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "feedback"
+              ],
+              "raw": "{{baseUrl}}/v1/feedback"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ingest a JSON webhook (up to 256 KiB)",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{}"
+            },
+            "description": "Verifies inbound auth/HMAC, evaluates JSONPath dedupe key, seals compressed payload with an ephemeral DEK, and returns 202 Accepted.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "in",
+                ":queue_id"
+              ],
+              "raw": "{{baseUrl}}/v1/in/:queue_id",
+              "variable": [
+                {
+                  "key": "queue_id",
+                  "value": "example_queue_id"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Provision a free Sandbox tenant and API key",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\",\n  \"website\": \"string\"\n}"
+            },
+            "description": "Creates a dedicated tenant DEK. Returns 201 with one-time API key in sandbox/dev mode, or 202 when live keys are emailed.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "signup"
+              ],
+              "raw": "{{baseUrl}}/v1/signup"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Record blocked signup CTA click analytics",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"interval\": \"string\",\n  \"page_url\": \"string\",\n  \"plan\": \"string\",\n  \"referrer\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "signup",
+                "declined"
+              ],
+              "raw": "{{baseUrl}}/v1/signup/declined"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect current signup gate status",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "signup",
+                "gate"
+              ],
+              "raw": "{{baseUrl}}/v1/signup/gate"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Join waitlist when signups are closed",
+          "request": {
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n  \"email\": \"dev@example.com\",\n  \"interval\": \"string\",\n  \"page_url\": \"string\",\n  \"plan\": \"string\",\n  \"referrer\": \"string\",\n  \"website\": \"string\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "signup",
+                "waitlist"
+              ],
+              "raw": "{{baseUrl}}/v1/signup/waitlist"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Inspect authenticated tenant and unified iso_suite_* bundle status",
+          "request": {
+            "header": [],
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "suite",
+                "status"
+              ],
+              "raw": "{{baseUrl}}/v1/suite/status"
+            }
+          },
+          "response": []
+        }
+      ],
+      "name": "Core API"
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "type": "string",
+      "value": "https://api.spoolhook.dev"
+    },
+    {
+      "key": "apiKey",
+      "type": "string",
+      "value": ""
+    }
+  ]
+}
