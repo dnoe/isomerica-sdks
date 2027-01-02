@@ -1,6 +1,6 @@
 module.exports = {
   key: "post_v1_queues",
-  noun: "Request",
+  noun: "Queue",
   display: {
     label: "Create a push or behind-NAT pull queue",
     description: "Create a push or behind-NAT pull queue",

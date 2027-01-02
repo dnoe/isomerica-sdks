@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_ack",
-  noun: "Request",
+  noun: "Acknowledgment",
   display: {
-    label: "Synthesize standalone CONTRL or APERAK acknowledgment (0 bil",
+    label: "Synthesize standalone CONTRL or APERAK",
     description: "Synthesize standalone CONTRL or APERAK acknowledgment (0 billable units)",
   },
   operation: {

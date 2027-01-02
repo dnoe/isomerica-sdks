@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_tolerance_evaluate",
-  noun: "Request",
+  noun: "JoinHook",
   display: {
-    label: "Stateless exact *big.Rat tolerance-band dry-run evaluator",
+    label: "Stateless exact *big.Rat tolerance-band dry-run",
     description: "Stateless exact *big.Rat tolerance-band dry-run evaluator",
   },
   operation: {

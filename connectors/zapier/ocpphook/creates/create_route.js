@@ -1,8 +1,8 @@
 module.exports = {
   key: "create_route",
-  noun: "Request",
+  noun: "Route",
   display: {
-    label: "Create HMAC-SHA256 webhook and Authorize callout route",
+    label: "Create HMAC-SHA256 webhook and Authorize callout",
     description: "Create HMAC-SHA256 webhook and Authorize callout route",
   },
   operation: {

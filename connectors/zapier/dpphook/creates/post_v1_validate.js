@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_validate",
-  noun: "Request",
+  noun: "Validation",
   display: {
-    label: "Validate DPP JSON-LD (authenticated, optional Ed25519 receip",
+    label: "Validate DPP JSON-LD (authenticated, optional",
     description: "Validate DPP JSON-LD (authenticated, optional Ed25519 receipt)",
   },
   operation: {

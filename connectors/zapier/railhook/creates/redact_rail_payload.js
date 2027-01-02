@@ -1,8 +1,8 @@
 module.exports = {
   key: "redact_rail_payload",
-  noun: "Request",
+  noun: "Redaction",
   display: {
-    label: "Authenticated byte-preserving shipper/consignee/city/rate PI",
+    label: "Authenticated byte-preserving",
     description: "Authenticated byte-preserving shipper/consignee/city/rate PII redaction (1 unit)",
   },
   operation: {

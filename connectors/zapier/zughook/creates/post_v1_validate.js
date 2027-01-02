@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_validate",
-  noun: "Request",
+  noun: "Validation",
   display: {
-    label: "Validate inbound ZUGFeRD PDF/A-3 or XRechnung UBL/CII XML vi",
+    label: "Validate inbound ZUGFeRD PDF/A-3 or XRechnung",
     description: "Validate inbound ZUGFeRD PDF/A-3 or XRechnung UBL/CII XML via KoSIT 1.6.3 and Mustang PDF/A-3",
   },
   operation: {

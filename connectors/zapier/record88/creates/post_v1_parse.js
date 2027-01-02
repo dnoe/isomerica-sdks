@@ -1,6 +1,6 @@
 module.exports = {
   key: "post_v1_parse",
-  noun: "Request",
+  noun: "Document",
   display: {
     label: "Parse and reconcile an inbound financial statement",
     description: "Parse and reconcile an inbound financial statement",

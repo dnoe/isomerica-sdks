@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_parse",
-  noun: "Request",
+  noun: "Document",
   display: {
-    label: "Parse raw X12 interchange into domain-normalized JSON + opti",
+    label: "Parse raw X12 interchange into domain-normalized",
     description: "Parse raw X12 interchange into domain-normalized JSON + optional 997/999 Ack",
   },
   operation: {

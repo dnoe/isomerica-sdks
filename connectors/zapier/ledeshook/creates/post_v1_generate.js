@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_generate",
-  noun: "Request",
+  noun: "LedesHook",
   display: {
-    label: "Serialize ledeshook.invoice/v1 JSON into deterministic 1998B",
+    label: "Serialize ledeshook.invoice/v1 JSON",
     description: "Serialize ledeshook.invoice/v1 JSON into deterministic 1998B, 98BI V2, or XML 2.1",
   },
   operation: {

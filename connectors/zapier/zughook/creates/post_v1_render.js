@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_render",
-  noun: "Request",
+  noun: "E-Invoice",
   display: {
-    label: "Render ZUGFeRD 2.5.2 PDF/A-3b or XRechnung 3.0.2 XML from a ",
+    label: "Render ZUGFeRD 2.5.2 PDF/A-3b or XRechnung 3.0.2",
     description: "Render ZUGFeRD 2.5.2 PDF/A-3b or XRechnung 3.0.2 XML from a Stripe invoice payload",
   },
   operation: {

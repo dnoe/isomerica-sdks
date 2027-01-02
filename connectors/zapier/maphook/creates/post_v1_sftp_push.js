@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_sftp_push",
-  noun: "Request",
+  noun: "MapHook",
   display: {
-    label: "Deliver an outbound file via Managed SFTP Push (static egres",
+    label: "Deliver an outbound file via Managed SFTP Push",
     description: "Deliver an outbound file via Managed SFTP Push (static egress IPv4 136.108.205.89)",
   },
   operation: {

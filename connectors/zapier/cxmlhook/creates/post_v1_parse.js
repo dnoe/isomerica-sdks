@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_parse",
-  noun: "Request",
+  noun: "Document",
   display: {
-    label: "Parse cXML or multipart/related into cxmlhook.document/v1",
+    label: "Parse cXML or multipart/related",
     description: "Parse cXML or multipart/related into cxmlhook.document/v1",
   },
   operation: {

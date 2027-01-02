@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_routes",
-  noun: "Request",
+  noun: "Route",
   display: {
-    label: "Create an SSRF-validated @in.edifacthook.dev SMTP-to-webhook",
+    label: "Create an SSRF-validated @in.edifacthook.dev",
     description: "Create an SSRF-validated @in.edifacthook.dev SMTP-to-webhook route",
   },
   operation: {

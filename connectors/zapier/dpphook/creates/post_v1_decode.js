@@ -1,6 +1,6 @@
 module.exports = {
   key: "post_v1_decode",
-  noun: "Request",
+  noun: "DPPHook",
   display: {
     label: "Decode GS1 Digital Link or barcode (authenticated)",
     description: "Decode GS1 Digital Link or barcode (authenticated)",

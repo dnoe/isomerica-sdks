@@ -1,6 +1,6 @@
 module.exports = {
   key: "post_v1_barriers",
-  noun: "Request",
+  noun: "JoinHook",
   display: {
     label: "Create a correlation barrier",
     description: "Create a correlation barrier",

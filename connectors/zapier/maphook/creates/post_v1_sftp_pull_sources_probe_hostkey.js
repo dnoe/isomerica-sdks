@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_sftp_pull_sources_probe_hostkey",
-  noun: "Request",
+  noun: "MapHook",
   display: {
-    label: "Probe and fetch SSH host-key fingerprints for Managed SFTP P",
+    label: "Probe and fetch SSH host-key fingerprints",
     description: "Probe and fetch SSH host-key fingerprints for Managed SFTP Pull pinning",
   },
   operation: {

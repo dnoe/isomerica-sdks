@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_parse",
-  noun: "Request",
+  noun: "Document",
   display: {
-    label: "Parse LEDES 1998B / 98BI V2 / XML 2.0/2.1 into ledeshook.inv",
+    label: "Parse LEDES 1998B / 98BI V2 / XML 2.0/2.1",
     description: "Parse LEDES 1998B / 98BI V2 / XML 2.0/2.1 into ledeshook.invoice/v1 JSON + portal diagnostics",
   },
   operation: {

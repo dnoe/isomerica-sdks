@@ -1,6 +1,6 @@
 module.exports = {
   key: "create_route",
-  noun: "Request",
+  noun: "Route",
   display: {
     label: "Create inbound EPCIS route",
     description: "Create inbound EPCIS route",

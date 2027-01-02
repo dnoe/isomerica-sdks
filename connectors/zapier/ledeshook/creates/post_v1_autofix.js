@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_autofix",
-  noun: "Request",
+  noun: "LedesHook",
   display: {
-    label: "Deterministically repair delimiters, line numbers, IF/IE uni",
+    label: "Deterministically repair delimiters, line",
     description: "Deterministically repair delimiters, line numbers, IF/IE units, billing dates, and int64 rounding/totals",
   },
   operation: {

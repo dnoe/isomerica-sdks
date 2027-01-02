@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_sftp_inboxes",
-  noun: "Request",
+  noun: "MapHook",
   display: {
-    label: "Create push-only map_ SFTP inbox and trigger on-demand SFTP ",
+    label: "Create push-only map_ SFTP inbox and trigger",
     description: "Create push-only map_ SFTP inbox and trigger on-demand SFTP ingress (Pro/Scale)",
   },
   operation: {

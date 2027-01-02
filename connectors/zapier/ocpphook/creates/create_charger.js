@@ -1,8 +1,8 @@
 module.exports = {
   key: "create_charger",
-  noun: "Request",
+  noun: "OcppHook",
   display: {
-    label: "Provision Charge Point ID and Basic Auth credentials",
+    label: "Provision Charge Point ID and Basic Auth",
     description: "Provision Charge Point ID and Basic Auth credentials",
   },
   operation: {

@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_labels",
-  noun: "Request",
+  noun: "Shipping Label",
   display: {
-    label: "Generate 4x6 GS1-128 / UCC-128 ZPL or pure-Go PDF shipping l",
+    label: "Generate 4x6 GS1-128 / UCC-128 ZPL or pure-Go PDF",
     description: "Generate 4x6 GS1-128 / UCC-128 ZPL or pure-Go PDF shipping labels from an X12 856 ASN",
   },
   operation: {

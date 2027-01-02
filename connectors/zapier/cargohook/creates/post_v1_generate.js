@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_generate",
-  noun: "Request",
+  noun: "CargoHook",
   display: {
-    label: "Generate 69-char wrapped Cargo-IMP from Canonical JSON",
+    label: "Generate 69-char wrapped Cargo-IMP from Canonical",
     description: "Generate 69-char wrapped Cargo-IMP from Canonical JSON",
   },
   operation: {

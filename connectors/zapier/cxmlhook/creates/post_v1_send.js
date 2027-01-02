@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_send",
-  noun: "Request",
+  noun: "CxmlHook",
   display: {
-    label: "Dispatch validated cXML to partner endpoint and parse synchr",
+    label: "Dispatch validated cXML to partner endpoint",
     description: "Dispatch validated cXML to partner endpoint and parse synchronous Response",
   },
   operation: {

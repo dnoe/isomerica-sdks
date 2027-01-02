@@ -1460,14 +1460,54 @@ def write_zapier_app(slug: str, title: str, base_url: str, version: str, ops: li
             seen_paths.add(o["path"])
     if not create_ops:
         create_ops = [{"py_name": "invoke_api", "summary": f"Call {title} API", "method": "GET", "path": "/healthz"}]
+    trailing_stop = {"a", "an", "the", "and", "or", "for", "from", "to", "of", "in", "on", "with", "via", "into", "by", "as", "at"}
+
+    def _zapier_label(text: str, limit: int = 50) -> str:
+        clean = " ".join((text or "").replace("\n", " ").split()).strip(" -:,;.")
+        if len(clean) <= limit:
+            words = clean.split()
+        else:
+            cut = clean[:limit].rsplit(" ", 1)[0]
+            words = (cut or clean[:limit]).split()
+        while len(words) > 2 and words[-1].lower().strip(" -:,;.") in trailing_stop:
+            words.pop()
+        out = " ".join(words).strip(" -:,;.")
+        return out or clean[:limit].strip()
+
+    def _zapier_noun(path: str, fallback: str) -> str:
+        p = path.lower()
+        for needle, noun in [
+            ("invoice", "Invoice"),
+            ("datev", "DATEV Export"),
+            ("render", "E-Invoice"),
+            ("receipt", "Receipt"),
+            ("certif", "Certification"),
+            ("label", "Shipping Label"),
+            ("ack", "Acknowledgment"),
+            ("reconcile", "Reconciliation"),
+            ("compile", "Payment File"),
+            ("queue", "Queue"),
+            ("route", "Route"),
+            ("parse", "Document"),
+            ("validate", "Validation"),
+            ("verify", "Verification"),
+            ("lint", "Audit"),
+            ("redact", "Redaction"),
+        ]:
+            if needle in p:
+                return noun
+        return fallback
+
     create_requires = []
     for co in create_ops:
         ckey = co["py_name"]
+        label = _zapier_label(co["summary"], 50)
+        noun = _zapier_noun(co["path"], title)
         cj = f"""module.exports = {{
   key: "{ckey}",
-  noun: "Request",
+  noun: {json.dumps(noun)},
   display: {{
-    label: {json.dumps(co['summary'][:60])},
+    label: {json.dumps(label)},
     description: {json.dumps(co['summary'])},
   }},
   operation: {{

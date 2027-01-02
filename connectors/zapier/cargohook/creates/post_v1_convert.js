@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_convert",
-  noun: "Request",
+  noun: "CargoHook",
   display: {
-    label: "Convert between Cargo-IMP, Cargo-XML (XFWB/XFHL/XFSU), ONE R",
+    label: "Convert between Cargo-IMP, Cargo-XML",
     description: "Convert between Cargo-IMP, Cargo-XML (XFWB/XFHL/XFSU), ONE Record JSON-LD, and Domain JSON",
   },
   operation: {

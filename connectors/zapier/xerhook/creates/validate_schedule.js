@@ -1,8 +1,8 @@
 module.exports = {
   key: "validate_schedule",
-  noun: "Request",
+  noun: "Validation",
   display: {
-    label: "Run DCMA 14-Point and USACE/DOT conformance diagnostics with",
+    label: "Run DCMA 14-Point and USACE/DOT conformance",
     description: "Run DCMA 14-Point and USACE/DOT conformance diagnostics without task arrays",
   },
   operation: {

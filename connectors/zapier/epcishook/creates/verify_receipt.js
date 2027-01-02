@@ -1,6 +1,6 @@
 module.exports = {
   key: "verify_receipt",
-  noun: "Request",
+  noun: "Receipt",
   display: {
     label: "Verify Ed25519 isomerica.receipt/v1 certificate",
     description: "Verify Ed25519 isomerica.receipt/v1 certificate",

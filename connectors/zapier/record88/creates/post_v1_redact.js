@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_redact",
-  noun: "Request",
+  noun: "Redaction",
   display: {
-    label: "Checksum- & Mod-97-preserving deterministic PII redaction",
+    label: "Checksum- & Mod-97-preserving deterministic PII",
     description: "Checksum- & Mod-97-preserving deterministic PII redaction",
   },
   operation: {

@@ -1,8 +1,8 @@
 module.exports = {
   key: "sanitize_xer",
-  noun: "Request",
+  noun: "XerHook",
   display: {
-    label: "Strip %T POBS bloat and repair CP1252 mojibake in a Primaver",
+    label: "Strip %T POBS bloat and repair CP1252 mojibake",
     description: "Strip %T POBS bloat and repair CP1252 mojibake in a Primavera P6 .xer file",
   },
   operation: {

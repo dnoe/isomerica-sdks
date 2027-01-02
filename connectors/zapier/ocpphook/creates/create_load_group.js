@@ -1,8 +1,8 @@
 module.exports = {
   key: "create_load_group",
-  noun: "Request",
+  noun: "OcppHook",
   display: {
-    label: "Create a dynamic site load-balancing group (Network / Scale)",
+    label: "Create a dynamic site load-balancing group",
     description: "Create a dynamic site load-balancing group (Network / Scale)",
   },
   operation: {

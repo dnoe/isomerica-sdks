@@ -1,6 +1,6 @@
 module.exports = {
   key: "decode_gs1_post",
-  noun: "Request",
+  noun: "EpcisHook",
   display: {
     label: "Decode GS1 identifier or barcode via POST body",
     description: "Decode GS1 identifier or barcode via POST body",

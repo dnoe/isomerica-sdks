@@ -1,6 +1,6 @@
 module.exports = {
   key: "post_v1_routes",
-  noun: "Request",
+  noun: "Route",
   display: {
     label: "Create HMAC-SHA256 webhook destination",
     description: "Create HMAC-SHA256 webhook destination",

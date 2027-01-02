@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_certifications",
-  noun: "Request",
+  noun: "Certification",
   display: {
-    label: "Create a time-limited self-serve trading partner certificati",
+    label: "Create a time-limited self-serve trading partner",
     description: "Create a time-limited self-serve trading partner certification link (/s/cert_<token>)",
   },
   operation: {

@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_routes",
-  noun: "Request",
+  noun: "Route",
   display: {
-    label: "Create an output-shaped mapping, splitting, and routing endp",
+    label: "Create an output-shaped mapping, splitting",
     description: "Create an output-shaped mapping, splitting, and routing endpoint",
   },
   operation: {

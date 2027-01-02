@@ -1,8 +1,8 @@
 module.exports = {
   key: "analyze_clmdemurrage",
-  noun: "Request",
+  noun: "RailHook",
   display: {
-    label: "Parse CLM batch and compute constructive vs actual placement",
+    label: "Parse CLM batch and compute constructive vs",
     description: "Parse CLM batch and compute constructive vs actual placement demurrage clocks",
   },
   operation: {

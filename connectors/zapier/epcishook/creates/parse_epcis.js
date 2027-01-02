@@ -1,8 +1,8 @@
 module.exports = {
   key: "parse_epcis",
-  noun: "Request",
+  noun: "Document",
   display: {
-    label: "Parse, audit, and build aggregation tree for an EPCIS 1.2/2.",
+    label: "Parse, audit, and build aggregation tree",
     description: "Parse, audit, and build aggregation tree for an EPCIS 1.2/2.0 document",
   },
   operation: {

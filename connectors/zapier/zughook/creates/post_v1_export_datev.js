@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_export_datev",
-  noun: "Request",
+  noun: "DATEV Export",
   display: {
-    label: "Export DATEV EXTF v700 CSV and XML-Schnittstelle online v6.0",
+    label: "Export DATEV EXTF v700 CSV and XML-Schnittstelle",
     description: "Export DATEV EXTF v700 CSV and XML-Schnittstelle online v6.0 for an authenticated tenant",
   },
   operation: {

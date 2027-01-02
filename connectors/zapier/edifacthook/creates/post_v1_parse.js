@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_parse",
-  noun: "Request",
+  noun: "Document",
   display: {
-    label: "Parse raw UN/EDIFACT into domain JSON (or DCSA JSON) + optio",
+    label: "Parse raw UN/EDIFACT into domain JSON (or DCSA",
     description: "Parse raw UN/EDIFACT into domain JSON (or DCSA JSON) + optional CONTRL/APERAK Ack",
   },
   operation: {

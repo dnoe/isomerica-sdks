@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_split",
-  noun: "Request",
+  noun: "DPPHook",
   display: {
-    label: "Split Battery Passport by Annex XIII role (authenticated)",
+    label: "Split Battery Passport by Annex XIII role",
     description: "Split Battery Passport by Annex XIII role (authenticated)",
   },
   operation: {

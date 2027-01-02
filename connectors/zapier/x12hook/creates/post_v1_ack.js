@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_ack",
-  noun: "Request",
+  noun: "Acknowledgment",
   display: {
-    label: "Synthesize standalone 997 or 999 Functional Acknowledgment (",
+    label: "Synthesize standalone 997 or 999 Functional",
     description: "Synthesize standalone 997 or 999 Functional Acknowledgment (0 billable units)",
   },
   operation: {

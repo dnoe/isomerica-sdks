@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_geofences_evaluate",
-  noun: "Request",
+  noun: "GpsHook",
   display: {
-    label: "Evaluate geofence enter/exit transitions and ignition-to-ign",
+    label: "Evaluate geofence enter/exit transitions",
     description: "Evaluate geofence enter/exit transitions and ignition-to-ignition trip rollups on a batch of telemetry events",
   },
   operation: {

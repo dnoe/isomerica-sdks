@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_parse",
-  noun: "Request",
+  noun: "Document",
   display: {
-    label: "Extract embedded XML (if PDF/A-3) and parse CII/UBL into can",
+    label: "Extract embedded XML (if PDF/A-3) and parse",
     description: "Extract embedded XML (if PDF/A-3) and parse CII/UBL into canonical zughook.invoice/v1 int64 JSON with optional webhook forwarding",
   },
   operation: {

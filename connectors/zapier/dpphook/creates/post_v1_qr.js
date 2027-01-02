@@ -1,6 +1,6 @@
 module.exports = {
   key: "post_v1_qr",
-  noun: "Request",
+  noun: "DPPHook",
   display: {
     label: "Generate Art. 13 QR SVG or PNG (authenticated)",
     description: "Generate Art. 13 QR SVG or PNG (authenticated)",

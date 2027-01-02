@@ -1,8 +1,8 @@
 module.exports = {
   key: "parse_schedule",
-  noun: "Request",
+  noun: "Document",
   display: {
-    label: "Parse .xer or MSPDI .xml to xerhook.schedule/v1 JSON",
+    label: "Parse .xer or MSPDI .xml to xerhook.schedule/v1",
     description: "Parse .xer or MSPDI .xml to xerhook.schedule/v1 JSON",
   },
   operation: {

@@ -1,8 +1,8 @@
 module.exports = {
   key: "validate_evnpost",
-  noun: "Request",
+  noun: "Validation",
   display: {
-    label: "Validate and decode 12-digit UIC European Vehicle Number (Lu",
+    label: "Validate and decode 12-digit UIC European Vehicle",
     description: "Validate and decode 12-digit UIC European Vehicle Number (Luhn) via body",
   },
   operation: {

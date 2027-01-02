@@ -1,6 +1,6 @@
 module.exports = {
   key: "post_v1_generate",
-  noun: "Request",
+  noun: "X12Hook",
   display: {
     label: "Generate deterministic raw X12 from canonical JSON",
     description: "Generate deterministic raw X12 from canonical JSON",

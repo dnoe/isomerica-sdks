@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_compile",
-  noun: "Request",
+  noun: "Payment File",
   display: {
-    label: "Compile and self-audit an outbound ISO 20022 pain.001, Bank ",
+    label: "Compile and self-audit an outbound ISO 20022",
     description: "Compile and self-audit an outbound ISO 20022 pain.001, Bank Positive Pay, or NACHA ACH wire file",
   },
   operation: {

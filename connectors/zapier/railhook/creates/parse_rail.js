@@ -1,8 +1,8 @@
 module.exports = {
   key: "parse_rail",
-  noun: "Request",
+  noun: "Document",
   display: {
-    label: "Auto-detect and parse CLM, AEI tag/consist, EVN, Rail X12, o",
+    label: "Auto-detect and parse CLM, AEI tag/consist, EVN",
     description: "Auto-detect and parse CLM, AEI tag/consist, EVN, Rail X12, or EU TEL TSI XML",
   },
   operation: {

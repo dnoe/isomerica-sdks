@@ -1,6 +1,6 @@
 module.exports = {
   key: "post_v1_routes",
-  noun: "Request",
+  noun: "Route",
   display: {
     label: "Create a filter & deduplication route",
     description: "Create a filter & deduplication route",

@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_geofences",
-  noun: "Request",
+  noun: "GpsHook",
   display: {
-    label: "Create a circle or polygon geofence using integer 1e-7 degre",
+    label: "Create a circle or polygon geofence using integer",
     description: "Create a circle or polygon geofence using integer 1e-7 degree coordinates (Fleet / Scale)",
   },
   operation: {

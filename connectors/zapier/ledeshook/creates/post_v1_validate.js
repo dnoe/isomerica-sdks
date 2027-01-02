@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_validate",
-  noun: "Request",
+  noun: "Validation",
   display: {
-    label: "Run portal pre-flight conformance and math checks without ec",
+    label: "Run portal pre-flight conformance and math checks",
     description: "Run portal pre-flight conformance and math checks without echoing narratives",
   },
   operation: {

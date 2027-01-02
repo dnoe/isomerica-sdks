@@ -1,6 +1,6 @@
 module.exports = {
   key: "post_v1_routes",
-  noun: "Request",
+  noun: "Route",
   display: {
     label: "Create SMTP route",
     description: "Create SMTP route",

@@ -1,6 +1,6 @@
 module.exports = {
   key: "post_v1_devices",
-  noun: "Request",
+  noun: "GpsHook",
   display: {
     label: "Register tracker IMEI (SHA-256 allowlist)",
     description: "Register tracker IMEI (SHA-256 allowlist)",

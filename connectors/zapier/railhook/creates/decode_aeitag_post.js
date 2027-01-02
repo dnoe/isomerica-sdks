@@ -1,8 +1,8 @@
 module.exports = {
   key: "decode_aeitag_post",
-  noun: "Request",
+  noun: "RailHook",
   display: {
-    label: "Decode 128-bit (32 hex) AAR S-918 passive RFID tag via body",
+    label: "Decode 128-bit (32 hex) AAR S-918 passive RFID",
     description: "Decode 128-bit (32 hex) AAR S-918 passive RFID tag via body",
   },
   operation: {

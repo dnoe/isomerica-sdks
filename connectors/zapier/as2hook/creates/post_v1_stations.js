@@ -1,6 +1,6 @@
 module.exports = {
   key: "post_v1_stations",
-  noun: "Request",
+  noun: "AS2Hook",
   display: {
     label: "Create AS2 station with KMS-wrapped RSA-2048 key",
     description: "Create AS2 station with KMS-wrapped RSA-2048 key",

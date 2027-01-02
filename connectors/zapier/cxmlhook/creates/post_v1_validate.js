@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_validate",
-  noun: "Request",
+  noun: "Validation",
   display: {
-    label: "Run buyer-network pre-flight checks (Ariba, Coupa, Jaggaer, ",
+    label: "Run buyer-network pre-flight checks (Ariba",
     description: "Run buyer-network pre-flight checks (Ariba, Coupa, Jaggaer, Oracle)",
   },
   operation: {

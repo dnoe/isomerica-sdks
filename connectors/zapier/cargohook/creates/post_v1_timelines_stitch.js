@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_timelines_stitch",
-  noun: "Request",
+  noun: "CargoHook",
   display: {
-    label: "Stitch mixed Cargo-IMP and Cargo-XML messages into deduplica",
+    label: "Stitch mixed Cargo-IMP and Cargo-XML messages",
     description: "Stitch mixed Cargo-IMP and Cargo-XML messages into deduplicated AWB milestone timelines",
   },
   operation: {

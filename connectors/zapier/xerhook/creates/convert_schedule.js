@@ -1,6 +1,6 @@
 module.exports = {
   key: "convert_schedule",
-  noun: "Request",
+  noun: "XerHook",
   display: {
     label: "Convert between .xer, MSPDI .xml, and Domain JSON",
     description: "Convert between .xer, MSPDI .xml, and Domain JSON",

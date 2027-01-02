@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_receipts_verify",
-  noun: "Request",
+  noun: "Receipt",
   display: {
-    label: "Verify an isomerica.receipt/v1 Ed25519 signature and optiona",
+    label: "Verify an isomerica.receipt/v1 Ed25519 signature",
     description: "Verify an isomerica.receipt/v1 Ed25519 signature and optional payload digest",
   },
   operation: {

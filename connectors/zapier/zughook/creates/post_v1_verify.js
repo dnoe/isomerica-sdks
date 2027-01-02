@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_verify",
-  noun: "Request",
+  noun: "Verification",
   display: {
-    label: "Verify an EN16931 / XRechnung / Factur-X XML document",
+    label: "Verify an EN16931 / XRechnung / Factur-X XML",
     description: "Verify an EN16931 / XRechnung / Factur-X XML document",
   },
   operation: {

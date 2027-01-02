@@ -1,8 +1,8 @@
 module.exports = {
   key: "diff_schedules",
-  noun: "Request",
+  noun: "XerHook",
   display: {
-    label: "Compare baseline vs. update schedules into xerhook.diff/v1 J",
+    label: "Compare baseline vs. update schedules",
     description: "Compare baseline vs. update schedules into xerhook.diff/v1 JSON",
   },
   operation: {

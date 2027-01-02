@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_convert",
-  noun: "Request",
+  noun: "LedesHook",
   display: {
-    label: "Lossless cross-dialect LEDES conversion (with optional JSON ",
+    label: "Lossless cross-dialect LEDES conversion (with",
     description: "Lossless cross-dialect LEDES conversion (with optional JSON currency/tax overlay)",
   },
   operation: {

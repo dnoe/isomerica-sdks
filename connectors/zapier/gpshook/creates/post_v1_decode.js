@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_decode",
-  noun: "Request",
+  noun: "GpsHook",
   display: {
-    label: "Stateless hex/binary/ASCII decode to gpshook.telemetry/v1 or",
+    label: "Stateless hex/binary/ASCII decode",
     description: "Stateless hex/binary/ASCII decode to gpshook.telemetry/v1 or GeoJSON",
   },
   operation: {

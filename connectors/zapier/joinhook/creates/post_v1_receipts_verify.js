@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_receipts_verify",
-  noun: "Request",
+  noun: "Receipt",
   display: {
-    label: "Verify an Ed25519 proof-of-receipt certificate and optional ",
+    label: "Verify an Ed25519 proof-of-receipt certificate",
     description: "Verify an Ed25519 proof-of-receipt certificate and optional SHA-256 digest",
   },
   operation: {

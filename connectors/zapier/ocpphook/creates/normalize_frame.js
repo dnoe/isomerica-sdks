@@ -1,8 +1,8 @@
 module.exports = {
   key: "normalize_frame",
-  noun: "Request",
+  noun: "OcppHook",
   display: {
-    label: "Stateless OCPP 1.6-J / 2.0.1 frame normalization and trace l",
+    label: "Stateless OCPP 1.6-J / 2.0.1 frame normalization",
     description: "Stateless OCPP 1.6-J / 2.0.1 frame normalization and trace linting",
   },
   operation: {

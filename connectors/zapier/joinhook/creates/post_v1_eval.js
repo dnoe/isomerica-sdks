@@ -1,6 +1,6 @@
 module.exports = {
   key: "post_v1_eval",
-  noun: "Request",
+  noun: "JoinHook",
   display: {
     label: "Stateless virtual-clock timeline simulator",
     description: "Stateless virtual-clock timeline simulator",

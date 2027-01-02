@@ -233,4 +233,21 @@ test("all Make.com blueprints and Zapier CLI apps are valid, safe, and secret-fr
       assert.ok(!cCode.includes("api.record88.dev"), `${slug}/creates/${cf} must not reference api.record88.dev`);
     }
   }
+
+  // Top 5 Zapier marketplace submission quality checks.
+  const top5 = ["zughook", "x12hook", "record88", "spoolhook", "sievehook"];
+  const trailingStop = new Set(["a", "an", "the", "and", "or", "for", "from", "to", "of", "in", "on", "with", "via", "into", "by", "as", "at"]);
+  for (const slug of top5) {
+    const createsDir = path.join(ROOT, "connectors", "zapier", slug, "creates");
+    for (const cf of fs.readdirSync(createsDir).filter((f) => f.endsWith(".js"))) {
+      const code = fs.readFileSync(path.join(createsDir, cf), "utf8");
+      const labelMatch = code.match(/label:\s*"([^"]+)"/);
+      assert.ok(labelMatch, `${slug}/${cf} missing display.label`);
+      const label = labelMatch[1];
+      assert.ok(label.length <= 50, `${slug}/${cf} label exceeds 50 chars: ${label}`);
+      const lastWord = label.trim().split(/\s+/).pop().toLowerCase();
+      assert.ok(!trailingStop.has(lastWord), `${slug}/${cf} label ends with dangling word "${lastWord}": ${label}`);
+      assert.ok(!/noun:\s*"Request"/.test(code), `${slug}/${cf} should use a domain noun instead of generic Request`);
+    }
+  }
 });

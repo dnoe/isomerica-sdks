@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_generate",
-  noun: "Request",
+  noun: "EdifactHook",
   display: {
-    label: "Serialize canonical Domain JSON to deterministic raw UN/EDIF",
+    label: "Serialize canonical Domain JSON to deterministic",
     description: "Serialize canonical Domain JSON to deterministic raw UN/EDIFACT",
   },
   operation: {

@@ -1,8 +1,8 @@
 module.exports = {
   key: "verify_ocmf",
-  noun: "Request",
+  noun: "Verification",
   display: {
-    label: "Verify German Eichrecht OCMF ECDSA signed metering frame (pa",
+    label: "Verify German Eichrecht OCMF ECDSA signed",
     description: "Verify German Eichrecht OCMF ECDSA signed metering frame (paid plans)",
   },
   operation: {

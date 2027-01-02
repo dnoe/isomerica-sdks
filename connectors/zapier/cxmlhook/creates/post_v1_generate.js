@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_generate",
-  noun: "Request",
+  noun: "CxmlHook",
   display: {
-    label: "Generate reconciled cXML 1.2 from cxmlhook.document/v1 JSON",
+    label: "Generate reconciled cXML 1.2",
     description: "Generate reconciled cXML 1.2 from cxmlhook.document/v1 JSON",
   },
   operation: {

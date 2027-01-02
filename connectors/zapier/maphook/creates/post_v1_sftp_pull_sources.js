@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_sftp_pull_sources",
-  noun: "Request",
+  noun: "MapHook",
   display: {
-    label: "Create a Managed SFTP Pull source bound to an inbox with def",
+    label: "Create a Managed SFTP Pull source bound",
     description: "Create a Managed SFTP Pull source bound to an inbox with default_route_id",
   },
   operation: {

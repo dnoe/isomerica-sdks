@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_reconcile_returns",
-  noun: "Request",
+  noun: "Reconciliation",
   display: {
-    label: "Reconcile outbound pain.001 or NACHA payments against inboun",
+    label: "Reconcile outbound pain.001 or NACHA payments",
     description: "Reconcile outbound pain.001 or NACHA payments against inbound pain.002, camt.054, or NACHA 799 returns",
   },
   operation: {

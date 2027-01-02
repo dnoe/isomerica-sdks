@@ -1,6 +1,6 @@
 module.exports = {
   key: "post_v1_redact",
-  noun: "Request",
+  noun: "Redaction",
   display: {
     label: "Redact DPP identifiers (authenticated)",
     description: "Redact DPP identifiers (authenticated)",

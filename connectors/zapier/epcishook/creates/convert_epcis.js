@@ -1,8 +1,8 @@
 module.exports = {
   key: "convert_epcis",
-  noun: "Request",
+  noun: "EpcisHook",
   display: {
-    label: "Convert EPCIS between 1.2 XML, 2.0 JSON-LD, and 2.0 XML with",
+    label: "Convert EPCIS between 1.2 XML, 2.0 JSON-LD",
     description: "Convert EPCIS between 1.2 XML, 2.0 JSON-LD, and 2.0 XML with Digital Link or URN identifiers",
   },
   operation: {

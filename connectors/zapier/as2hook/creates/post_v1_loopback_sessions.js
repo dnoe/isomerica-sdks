@@ -1,8 +1,8 @@
 module.exports = {
   key: "post_v1_loopback_sessions",
-  noun: "Request",
+  noun: "Acknowledgment",
   display: {
-    label: "Allocate ephemeral 2-hour LOOP-* diagnostic station (CLI / v",
+    label: "Allocate ephemeral 2-hour LOOP-* diagnostic",
     description: "Allocate ephemeral 2-hour LOOP-* diagnostic station (CLI / v1 format)",
   },
   operation: {
